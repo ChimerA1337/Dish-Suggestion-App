@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: dish-suggestion-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dish}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dish}
+      POSTGRES_DB: ${POSTGRES_DB:-dishdb}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  # Optional: web UI for the database at http://localhost:8080
+  adminer:
+    image: adminer:latest
+    container_name: dish-suggestion-adminer
+    ports:
+      - "${ADMINER_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
