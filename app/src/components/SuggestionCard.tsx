@@ -1,0 +1,158 @@
+import { Ionicons } from '@expo/vector-icons';
+import React from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Suggestion } from '../types';
+import { formatSek } from '../utils';
+import { PriceTag } from './PriceTag';
+
+interface Props {
+  suggestion: Suggestion;
+  onShowRecipe: () => void;
+  onAddToShoppingList: () => void;
+}
+
+export function SuggestionCard({ suggestion, onShowRecipe, onAddToShoppingList }: Props) {
+  const { recipe, expiringSoonCount, missingIngredients } = suggestion;
+  return (
+    <View style={styles.card}>
+      <View style={[styles.imagePlaceholder, { backgroundColor: recipe.imageColor }]}>
+        <Ionicons name="restaurant" size={40} color="#ffffffcc" />
+        <View style={styles.timeChip}>
+          <Ionicons name="time-outline" size={13} color="#fff" />
+          <Text style={styles.timeText}>{recipe.timeMinutes} min</Text>
+        </View>
+      </View>
+
+      <View style={styles.body}>
+        <Text style={styles.title}>{recipe.title}</Text>
+        <Text style={styles.description} numberOfLines={2}>
+          {recipe.description}
+        </Text>
+
+        <View style={styles.metaRow}>
+          <PriceTag amountSek={suggestion.costPerServingSek} label="/portion" emphasize />
+          <Text style={styles.totalText}>Totalt {formatSek(suggestion.totalCostSek)}</Text>
+        </View>
+
+        <View style={styles.metaRow}>
+          <Ionicons name="navigate-outline" size={15} color="#555" />
+          <Text style={styles.metaText}>
+            {suggestion.store.name} · {suggestion.travelMinutes} min
+          </Text>
+        </View>
+
+        {expiringSoonCount > 0 && (
+          <View style={styles.expiringBadge}>
+            <Ionicons name="alert-circle-outline" size={14} color="#d32f2f" />
+            <Text style={styles.expiringText}>
+              {expiringSoonCount} {expiringSoonCount === 1 ? 'vara går' : 'varor går'} ut snart
+            </Text>
+          </View>
+        )}
+
+        {missingIngredients.length > 0 && (
+          <View style={styles.missingContainer}>
+            <Text style={styles.missingLabel}>Saknas hemma:</Text>
+            <View style={styles.chipRow}>
+              {missingIngredients.slice(0, 4).map((m) => (
+                <View key={m} style={styles.chip}>
+                  <Text style={styles.chipText}>{m}</Text>
+                </View>
+              ))}
+              {missingIngredients.length > 4 && (
+                <View style={styles.chip}>
+                  <Text style={styles.chipText}>+{missingIngredients.length - 4}</Text>
+                </View>
+              )}
+            </View>
+          </View>
+        )}
+
+        <View style={styles.buttonRow}>
+          <TouchableOpacity style={[styles.button, styles.primaryButton]} onPress={onShowRecipe}>
+            <Text style={styles.primaryButtonText}>Visa recept</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.button, styles.secondaryButton]} onPress={onAddToShoppingList}>
+            <Ionicons name="cart-outline" size={16} color="#1b5e20" />
+            <Text style={styles.secondaryButtonText}>Inköpslista</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    marginBottom: 16,
+    overflow: 'hidden',
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+  },
+  imagePlaceholder: {
+    height: 130,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  timeChip: {
+    position: 'absolute',
+    right: 10,
+    top: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    backgroundColor: '#00000066',
+    borderRadius: 12,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  timeText: { color: '#fff', fontSize: 12, fontWeight: '600' },
+  body: { padding: 14 },
+  title: { fontSize: 18, fontWeight: '700', color: '#222' },
+  description: { fontSize: 13, color: '#666', marginTop: 4 },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginTop: 8,
+    flexWrap: 'wrap',
+  },
+  totalText: { fontSize: 13, color: '#666' },
+  metaText: { fontSize: 13, color: '#555' },
+  expiringBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 8,
+    backgroundColor: '#fdecea',
+    alignSelf: 'flex-start',
+    borderRadius: 10,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  expiringText: { color: '#d32f2f', fontSize: 12, fontWeight: '700' },
+  missingContainer: { marginTop: 8 },
+  missingLabel: { fontSize: 12, color: '#777', marginBottom: 4 },
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  chip: { backgroundColor: '#f0f0f0', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },
+  chipText: { fontSize: 12, color: '#444' },
+  buttonRow: { flexDirection: 'row', gap: 10, marginTop: 12 },
+  button: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    borderRadius: 10,
+    paddingVertical: 10,
+  },
+  primaryButton: { backgroundColor: '#2e7d32' },
+  primaryButtonText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  secondaryButton: { backgroundColor: '#e8f5e9', borderWidth: 1, borderColor: '#2e7d32' },
+  secondaryButtonText: { color: '#1b5e20', fontWeight: '700', fontSize: 14 },
+});

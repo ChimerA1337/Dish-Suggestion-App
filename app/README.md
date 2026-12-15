@@ -1,0 +1,78 @@
+# Dish Suggestion App — mobilapp (React Native / Expo)
+
+Sverige-anpassad prototype som föreslår maträtter utifrån dina smaker, budget (SEK),
+skafferivaror med utgångsdatum och vad som finns i närheten hos ICA, Hemköp, Coop
+och Willys i Stockholm. Appen kör helt fristående med mock-data — ingen backend behövs.
+
+## Kom igång
+
+```bash
+cd app
+npm install
+npx expo start
+```
+
+Öppna sedan **Expo Go** på din telefon och skanna QR-koden som visas i terminalen.
+
+- Android-emulator: tryck `a` i terminalen (eller `npm run android`)
+- iOS-simulator: tryck `i` i terminalen (eller `npm run ios`, kräver macOS)
+- Webbläsare: tryck `w` i terminalen (eller `npm run web`)
+
+## Typecheck
+
+```bash
+npm run typecheck   # kör tsc --noEmit
+```
+
+## Struktur
+
+```
+app/
+├── App.tsx                     # ingångspunkt: NavigationContainer + root stack
+├── app.json                    # Expo-konfiguration (namn, slug, sdkVersion, plattformar)
+├── package.json
+├── tsconfig.json
+└── src/
+    ├── navigation.ts           # nav-typer (root stack + bottom tabs)
+    ├── types.ts                # User, Preference, PantryItem, Store, Product, Recipe, Suggestion, ShoppingList
+    ├── utils.ts                # formatering: "45,00 kr", utgångsdatum, färgkodning
+    ├── api/
+    │   ├── client.ts           # mock-API (async + konstgjord fördröjning) + scoring
+    │   └── mockData.ts         # svenska mock-data: butiker i Stockholm, produkter i SEK, recept, skafferi
+    ├── components/             # SuggestionCard, PantryItemRow, ExpiryBadge, PriceTag, StoreRow, Slider
+    └── screens/                # Onboarding, Idag, Skafferi, Lägg till vara, Butiker, Recept, Profil
+```
+
+## Flöde
+
+1. **Onboarding** – flerstegsquiz: favoritkök, ogillat, allergier, kosthållning,
+   budget per mål i SEK, hushållsstorlek och transportläge.
+2. **Idag** – förslagskort med pris per portion och totalt i SEK, restid till butik,
+   märkning "X varor går ut snart", saknade ingredienser samt knappar för
+   "Visa recept" och "Lägg till i inköpslista".
+3. **Skafferi** – varor sorterade efter utgångsdatum, färgkodade
+   (röd < 2 dagar, gul < 5 dagar, grön annars) med FAB för att lägga till vara.
+4. **Lägg till vara** – manuellt formulär med smart förvalt utgångsdatum per kategori,
+   samt placeholder-flöden för streckkodsskanning och kvittofoto via expo-camera.
+5. **Butiker** – butiker sorterade efter restid för valt transportläge, med taggen "Billigast just nu".
+6. **Recept** – receptlista och detaljvy med ingredienser ("har jag detta hemma?"), instruktioner och näringsvärden.
+7. **Profil** – budget- och hushållsstorlek-sliders, transportläge, preferensöversikt och Spara.
+
+## Peka appen mot den riktiga backend-servern senare
+
+Mock-lagret i `src/api/client.ts` är avsiktligt strukturerat som ett riktigt API
+(async-funktioner). När FastAPI-backenden körs lokalt, sätt miljövariabeln:
+
+```bash
+EXPO_PUBLIC_API_URL=http://localhost:8000 npx expo start
+```
+
+Läsningen sker redan i `client.ts` via `process.env.EXPO_PUBLIC_API_URL`
+(se `API_URL` längst ner i filen). Ersätt mock-funktionernas kroppar med
+`fetch(`${API_URL}/...`)`-anrop med samma returtyper, så behöver inga skärmar ändras.
+
+## Krav
+
+- Alla priser i SEK, formaterade `45,00 kr` (sv-SE).
+- All UI-text på svenska.
+- Endast Expo-Go-kompatibla beroenden (expo-camera är enda "kameran"-modulen; slidern är byggd på PanResponder).
