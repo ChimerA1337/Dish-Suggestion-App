@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Node / Expo
+node_modules/
+.expo/
+dist/
+
+# Environment & secrets
+.env
+.env.*
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# OS / editor
+.DS_Store
+
+# Coverage & test artifacts
+coverage/
+.coverage
+htmlcov/
+.pytest_cache/
