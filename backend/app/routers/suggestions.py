@@ -69,7 +69,7 @@ def _build_payload(
             {
                 "name": item.name,
                 "quantity": item.quantity,
-                "unit": item.unit,
+                "unit": item.unit or "st",  # engine contract: unit is a str
                 "days_until_expiry": days,
             }
         )
@@ -109,7 +109,7 @@ def _build_payload(
                     {
                         "name": i.name,
                         "amount": i.amount,
-                        "unit": i.unit,
+                        "unit": i.unit or "st",  # engine contract: unit is a str
                         "optional": i.optional,
                     }
                     for i in recipe.ingredients
