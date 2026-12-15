@@ -43,13 +43,17 @@ Engine available at http://localhost:8100.
 
 ### App (Expo client)
 
+From the **repo root**:
+
 ```bash
-cd app
-npm install
-npx expo start
+npm install          # also installs app/ dependencies (postinstall)
+npm start            # expo start
+npm run start:tunnel # expo start --tunnel (use if your phone is not on the same Wi-Fi)
 ```
 
-Scan the QR code with Expo Go on your phone to test.
+Scan the QR code with **Expo Go** on your phone to test. Equivalent without the root scripts: `cd app && npm install && npx expo start`.
+
+Other root scripts: `npm run android` / `npm run ios` / `npm run web` / `npm run typecheck` (all forward into `app/`).
 
 ## Documentation
 

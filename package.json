@@ -1,0 +1,15 @@
+{
+  "name": "dish-suggestion-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sweden-only dish suggestion app. Root scripts forward into the components; the Expo client lives in app/.",
+  "scripts": {
+    "postinstall": "npm install --prefix app",
+    "start": "npm --prefix app run start",
+    "start:tunnel": "npm --prefix app run start -- --tunnel",
+    "android": "npm --prefix app run android",
+    "ios": "npm --prefix app run ios",
+    "web": "npm --prefix app run web",
+    "typecheck": "npm --prefix app run typecheck"
+  }
+}
