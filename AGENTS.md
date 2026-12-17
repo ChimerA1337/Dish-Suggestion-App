@@ -1,0 +1,68 @@
+# AGENTS.md
+
+Instructions for AI coding agents (Claude Code and others) working in this repo.
+Humans: read `SPEC.md` for what we are building and `LLM_PROCESS.md` for how the agent team works.
+
+## Project in one paragraph
+
+A Stockholm-first mobile app that tells people what they can cook with what they already have
+("Laga gratis"), alerts them before food expires, and shows the cheapest nearby store for anything
+missing. Expo (React Native) app, FastAPI + PostGIS backend, a pure-Python scoring engine, and
+adapters for Swedish grocery chains. The product language is **Swedish**; code, comments and
+commit messages are **English**.
+
+## Repo map
+
+| Path | What | Run / test |
+|---|---|---|
+| `app/` | Expo SDK 54, TypeScript, React Navigation | `npm install && npm start` (root), `npm run typecheck` |
+| `backend/` | FastAPI, SQLAlchemy 2, Alembic, PostGIS | `cd backend && docker compose up -d && alembic upgrade head && uvicorn app.main:app --port 8000`; tests `python -m pytest backend/tests -q` |
+| `backend/app/adapters/` | One adapter per chain (`axfood.py` = Willys + Hemköp, `coop.py`, `ica.py`) behind `base.py` | Contract tests in `research/probes/` |
+| `matching/` | Pure scoring functions, no I/O in `scorer.py` | `python -m pytest matching/tests -q` |
+| `research/` | Live probes for every external data source | `python3 research/probes/probe_axfood.py` etc. |
+| `docs/` | Data sources, UX flow, wireframes, architecture | — |
+
+## Commands that must pass before you say "done"
+
+```bash
+python -m pytest matching/tests -q
+python -m pytest backend/tests -q
+npm run typecheck            # from repo root
+```
+
+Run only the tests you touched while iterating; run all three before handing work back.
+
+## Rules
+
+1. **Never commit secrets.** API keys (Anthropic, Supabase, Coop APIM keys, Trafiklab) live in
+   `.env` / config, never in code or docs. `.env*` stays in `.gitignore`.
+2. **Do not push, merge, open PRs or deploy** unless the task explicitly says so. Work on a branch
+   named `<type>/<short-name>` (`feat/receipt-parser`, `fix/expiry-digest`).
+3. **Keep `matching/scorer.py` pure**: plain dicts in, plain dicts out, no network, no database.
+4. **Chain adapters are fragile by nature.** Low request rates, a browser User-Agent where the
+   docs say so, cache aggressively, and never call chain endpoints from the app — only from the
+   backend's nightly job or adapter tests.
+5. **Swedish text in the UI.** Prices as `45,90 kr`, dates as `17 dec`. Use `app/src/utils.ts` helpers.
+6. **Expo Go first.** Do not add a library that needs a native build (anything not in Expo Go)
+   without asking; phase 3 moves to an EAS dev build.
+7. **Privacy:** receipt images are deleted after parsing; location is only sent with consent;
+   every new table holding user data must be covered by account export and delete.
+8. **Small, reviewable changes.** One task = one branch = one focused diff. Update docs and tests
+   in the same change.
+9. **Say what you did not do.** If a step was skipped or a test fails, report it with the output.
+
+## Conventions
+
+- Python 3.12, type hints everywhere, `ruff` style, Pydantic v2 schemas in `backend/app/schemas.py`.
+- TypeScript strict mode, function components and hooks, no `any` without a comment.
+- Money is SEK as `Decimal` in Python and integer öre or `number` in TS — never floats in the database.
+- Ingredients are referenced by canonical id (`ing:kycklingfile`), never by free text, once the
+  taxonomy lands (see `SPEC.md` §5).
+- Commit messages: `area: what changed` (e.g. `backend: add receipt parse endpoint`).
+
+## Calling Claude from the backend
+
+- Use the official `anthropic` Python SDK only.
+- Receipt parsing: `claude-haiku-5-5` with structured output; fall back to `claude-sonnet-5-5`
+  when parsing fails validation. Always check `stop_reason` before reading content.
+- Never send personal data beyond the receipt image; never log the image.
