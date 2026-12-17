@@ -29,7 +29,8 @@ npm test            # Jest: modeller, tjänster, view models och klickflöden
 
 ```
 app/
-├── App.tsx                     # ingångspunkt: NavigationContainer + root stack
+├── index.ts                    # ingångspunkt: registrerar App hos Expo
+├── App.tsx                     # NavigationContainer + root stack
 ├── app.json                    # Expo-konfiguration (namn, slug, sdkVersion, plattformar)
 ├── package.json
 ├── tsconfig.json
