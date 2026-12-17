@@ -7,6 +7,8 @@ tasks, so everything they need is written into the task or into the repo
 
 ## The team
 
+In Claude Code these are subagents in `.claude/agents/` (model and effort set in each file).
+
 | Agent | Model | Effort | Owns | Does not |
 |---|---|---|---|---|
 | Orchestrator | Opus 5.5 | high | Breaking work into tasks, assigning, reviewing, reporting to Tim | Write large features itself |

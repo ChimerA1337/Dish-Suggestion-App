@@ -1,7 +1,10 @@
 # AGENTS.md
 
 Instructions for AI coding agents (Claude Code and others) working in this repo.
-Humans: read `SPEC.md` for what we are building and `LLM_PROCESS.md` for how the agent team works.
+Start with `HANDOFF.md` (status, open work, how to run on a phone). Then `SPEC.md` for what we
+are building, `docs/PLAN.md` for the full plan, and `LLM_PROCESS.md` for how the agent team works.
+Claude Code: the team lives in `.claude/agents/`; pstack is enabled in `.claude/settings.json`
+(setup in `HANDOFF.md`).
 
 ## Project in one paragraph
 
@@ -15,7 +18,7 @@ commit messages are **English**.
 
 | Path | What | Run / test |
 |---|---|---|
-| `app/` | Expo SDK 54, TypeScript, React Navigation | `npm install && npm start` (root), `npm run typecheck` |
+| `app/` | Expo SDK 58, TypeScript, React Navigation | `npm install && npm start` (root), `npm run typecheck` |
 | `backend/` | FastAPI, SQLAlchemy 2, Alembic, PostGIS | `cd backend && docker compose up -d && alembic upgrade head && uvicorn app.main:app --port 8000`; tests `python -m pytest backend/tests -q` |
 | `backend/app/adapters/` | One adapter per chain (`axfood.py` = Willys + Hemköp, `coop.py`, `ica.py`) behind `base.py` | Contract tests in `research/probes/` |
 | `matching/` | Pure scoring functions, no I/O in `scorer.py` | `python -m pytest matching/tests -q` |
