@@ -320,7 +320,7 @@ export const DEMO_USER: User = {
   id: 'user-demo',
   name: 'Demo',
   householdSize: 2,
-  transportMode: 'kollektivtrafik',
+  transportModes: ['kollektivtrafik'],
   location: { address: 'Södermalm, Stockholm', lat: 59.3142, lng: 18.0756 },
   createdAt: daysFromNow(-30),
 };

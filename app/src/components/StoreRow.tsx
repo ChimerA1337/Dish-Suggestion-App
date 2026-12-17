@@ -1,11 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Store, TRANSPORT_LABELS, TransportMode } from '../models/types';
+import { fastestTravel, transportPhrase } from '../models/transport';
+import { Store, TransportMode } from '../models/types';
 
 interface Props {
   store: Store;
-  transportMode: TransportMode;
+  transportModes: TransportMode[];
 }
 
 const CHAIN_COLORS: Record<string, string> = {
@@ -16,8 +17,8 @@ const CHAIN_COLORS: Record<string, string> = {
   Lidl: '#0050aa',
 };
 
-export function StoreRow({ store, transportMode }: Props) {
-  const minutes = store.travelMinutes[transportMode];
+export function StoreRow({ store, transportModes }: Props) {
+  const { mode, minutes } = fastestTravel(store, transportModes);
   return (
     <View style={styles.row}>
       <View style={[styles.chainBadge, { backgroundColor: CHAIN_COLORS[store.chain] ?? '#555' }]}>
@@ -36,7 +37,7 @@ export function StoreRow({ store, transportMode }: Props) {
         <View style={styles.travelRow}>
           <Ionicons name="time-outline" size={14} color="#666" />
           <Text style={styles.travelText}>
-            {minutes} min med {TRANSPORT_LABELS[transportMode].toLowerCase()}
+            {minutes} min {transportPhrase([mode])}
           </Text>
         </View>
       </View>

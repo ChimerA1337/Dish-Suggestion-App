@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { TRANSPORT_MODES } from '../models/transport';
 import { TRANSPORT_LABELS } from '../models/types';
 import {
   ALLERGIES,
@@ -15,7 +16,6 @@ import {
   CUISINES,
   DIETARY,
   DISLIKES,
-  ONBOARDING_TRANSPORTS as TRANSPORTS,
   STEP_COUNT,
   useOnboardingViewModel,
 } from '../viewmodels';
@@ -119,12 +119,12 @@ export function OnboardingScreen({ onDone }: Props) {
       case 6:
         return (
           <View style={styles.chipWrap}>
-            {TRANSPORTS.map((t) => (
+            {TRANSPORT_MODES.map((t) => (
               <Chip
                 key={t}
                 label={TRANSPORT_LABELS[t]}
-                selected={vm.transportMode === t}
-                onPress={() => vm.setTransportMode(t)}
+                selected={vm.transportModes.includes(t)}
+                onPress={() => vm.toggleTransport(t)}
               />
             ))}
           </View>

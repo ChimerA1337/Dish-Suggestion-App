@@ -1,6 +1,7 @@
 import { daysUntil } from '../utils';
 import { PantryItem, Preference, Product, Recipe, Store, Suggestion, TransportMode } from './types';
 import { recipeTotalCostSek } from './recipe';
+import { fastestTravel } from './transport';
 
 // Pure domain logic: no I/O, no React. Mirrors the backend scoring contract
 // until the app talks to the real matching engine.
@@ -70,7 +71,7 @@ const ALLERGEN_KEYWORDS: Record<string, string[]> = {
 export interface ScoringContext {
   pantry: PantryItem[];
   preferences: Preference;
-  transportMode: TransportMode;
+  transportModes: TransportMode[];
   /** Butiker att välja bland; den första är fallback. */
   stores: Store[];
   /** Produktkatalog, används för att uppskatta prisnivå per butik. */
@@ -78,13 +79,13 @@ export interface ScoringContext {
 }
 
 /** Bästa butik: billigast + närmast, viktad mot restid. */
-export function pickBestStore(stores: Store[], products: Product[], transportMode: TransportMode): Store {
+export function pickBestStore(stores: Store[], products: Product[], transportModes: TransportMode[]): Store {
   let bestStore: Store = stores[0];
   let bestStoreScore = -Infinity;
   for (const store of stores) {
     const storeProducts = products.filter((p) => p.storeId === store.id);
     const avgPrice = storeProducts.reduce((s, p) => s + p.priceSek, 0) / Math.max(1, storeProducts.length);
-    const travel = store.travelMinutes[transportMode];
+    const travel = fastestTravel(store, transportModes).minutes;
     const s = -avgPrice * 0.3 - travel * 1.5;
     if (s > bestStoreScore) {
       bestStoreScore = s;
@@ -95,7 +96,7 @@ export function pickBestStore(stores: Store[], products: Product[], transportMod
 }
 
 export function scoreRecipe(recipe: Recipe, ctx: ScoringContext): Omit<Suggestion, 'id'> {
-  const { pantry, preferences, transportMode } = ctx;
+  const { pantry, preferences, transportModes } = ctx;
 
   const totalCostSek = recipeTotalCostSek(recipe);
   const costPerServingSek = totalCostSek / recipe.servings;
@@ -109,8 +110,8 @@ export function scoreRecipe(recipe: Recipe, ctx: ScoringContext): Omit<Suggestio
     .filter((ing) => !usedPantry.some((item) => ingredientMatchesPantry(ing.name, item)))
     .map((ing) => `${ing.name} ${ing.amount} ${ing.unit}`);
 
-  const bestStore = pickBestStore(ctx.stores, ctx.products, transportMode);
-  const travelMinutes = bestStore.travelMinutes[transportMode];
+  const bestStore = pickBestStore(ctx.stores, ctx.products, transportModes);
+  const { mode: travelMode, minutes: travelMinutes } = fastestTravel(bestStore, transportModes);
 
   // Poängsättning
   let score = 100;
@@ -141,6 +142,7 @@ export function scoreRecipe(recipe: Recipe, ctx: ScoringContext): Omit<Suggestio
     totalCostSek: Math.round(totalCostSek * 100) / 100,
     store: bestStore,
     travelMinutes,
+    travelMode,
     expiringSoonCount: expiringSoon.length,
     missingIngredients,
   };

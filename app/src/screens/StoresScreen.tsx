@@ -1,4 +1,5 @@
-import React from 'react';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import React, { useEffect } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -8,17 +9,26 @@ import {
   View,
 } from 'react-native';
 import { StoreRow } from '../components';
-import { TRANSPORT_LABELS } from '../models/types';
+import { transportPhrase } from '../models/transport';
+import { RootStackParamList } from '../navigation';
 import { useStoresViewModel } from '../viewmodels';
 
-export function StoresScreen() {
+type Props = {
+  navigation: NativeStackNavigationProp<RootStackParamList>;
+};
+
+export function StoresScreen({ navigation }: Props) {
   const vm = useStoresViewModel();
+  const { reload } = vm;
+
+  // Transport may have changed in Profil.
+  useEffect(() => navigation.addListener('focus', reload), [navigation, reload]);
 
   return (
     <View style={styles.container}>
       <Text style={styles.header}>Butiker</Text>
       <Text style={styles.subtitle}>
-        Sorterat efter restid med {TRANSPORT_LABELS[vm.transportMode].toLowerCase()}
+        {vm.loading ? '' : `Sorterat efter restid ${transportPhrase(vm.transportModes)}`}
       </Text>
       {vm.loading ? (
         <ActivityIndicator size="large" color="#2e7d32" style={styles.loader} />
@@ -26,7 +36,7 @@ export function StoresScreen() {
         <FlatList
           data={vm.stores}
           keyExtractor={(item) => item.id}
-          renderItem={({ item }) => <StoreRow store={item} transportMode={vm.transportMode} />}
+          renderItem={({ item }) => <StoreRow store={item} transportModes={vm.transportModes} />}
           contentContainerStyle={styles.list}
           refreshControl={
             <RefreshControl refreshing={vm.refreshing} onRefresh={vm.refresh} tintColor="#2e7d32" />

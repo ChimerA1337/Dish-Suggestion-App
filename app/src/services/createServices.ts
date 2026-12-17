@@ -1,6 +1,7 @@
 import { Repositories } from '../data/repositories';
 import { sortByExpiry } from '../models/pantry';
 import { rankSuggestions } from '../models/scoring';
+import { fastestTravel } from '../models/transport';
 import {
   PantryService,
   ProfileService,
@@ -28,7 +29,7 @@ export function createSuggestionService(repos: Repositories): SuggestionService 
       return rankSuggestions(recipes, {
         pantry,
         preferences,
-        transportMode: user.transportMode,
+        transportModes: user.transportModes,
         stores,
         products,
       });
@@ -50,9 +51,11 @@ export function createStoreService(repos: Repositories): StoreService {
   return {
     async listByTravelTime() {
       const [stores, user] = await Promise.all([repos.stores.list(), repos.user.getUser()]);
-      const mode = user.transportMode;
-      const sorted = [...stores].sort((a, b) => a.travelMinutes[mode] - b.travelMinutes[mode]);
-      return { stores: sorted, transportMode: mode };
+      const { transportModes } = user;
+      const sorted = [...stores].sort(
+        (a, b) => fastestTravel(a, transportModes).minutes - fastestTravel(b, transportModes).minutes,
+      );
+      return { stores: sorted, transportModes };
     },
   };
 }
@@ -99,14 +102,14 @@ export function createProfileService(repos: Repositories): ProfileService {
     },
     async saveProfile(update) {
       await repos.user.updatePreferences({ budgetPerMealSek: update.budgetPerMealSek });
-      await repos.user.updateUser({ transportMode: update.transportMode, householdSize: update.householdSize });
+      await repos.user.updateUser({ transportModes: update.transportModes, householdSize: update.householdSize });
     },
     isOnboarded: () => repos.user.isOnboarded(),
     async completeOnboarding(input) {
       await repos.user.updatePreferences({ ...input.preferences });
       const user = await repos.user.updateUser({
         householdSize: input.householdSize,
-        transportMode: input.transportMode,
+        transportModes: input.transportModes,
       });
       await repos.user.setOnboarded(true);
       return user;

@@ -7,6 +7,7 @@ import {
   violatesRestrictions,
 } from '../../src/models/scoring';
 import { recipeCostPerServingSek, recipeTotalCostSek } from '../../src/models/recipe';
+import { fastestTravel, toggleTransportMode, transportPhrase } from '../../src/models/transport';
 import { sortByExpiry } from '../../src/models/pantry';
 import { PantryItem, Preference } from '../../src/models/types';
 import { daysFromNow } from '../../src/utils';
@@ -14,7 +15,7 @@ import { daysFromNow } from '../../src/utils';
 const ctx = (prefs: Partial<Preference> = {}, pantry: PantryItem[] = DEMO_PANTRY): ScoringContext => ({
   pantry,
   preferences: { ...DEMO_PREFERENCES, ...prefs },
-  transportMode: 'kollektivtrafik',
+  transportModes: ['kollektivtrafik'],
   stores: STORES,
   products: PRODUCTS,
 });
@@ -89,7 +90,31 @@ describe('pickBestStore', () => {
     const [a, b] = STORES;
     const near = { ...a, id: 'near', travelMinutes: { ...a.travelMinutes, bil: 1 } };
     const far = { ...b, id: 'far', travelMinutes: { ...b.travelMinutes, bil: 60 } };
-    expect(pickBestStore([far, near], [], 'bil').id).toBe('near');
+    expect(pickBestStore([far, near], [], ['bil']).id).toBe('near');
+  });
+});
+
+describe('transport', () => {
+  const store = { ...STORES[0], travelMinutes: { gang: 20, cykel: 7, kollektivtrafik: 12, bil: 7 } };
+
+  it('uses the fastest of the chosen modes only', () => {
+    expect(fastestTravel(store, ['gang', 'kollektivtrafik'])).toEqual({ mode: 'kollektivtrafik', minutes: 12 });
+    expect(fastestTravel(store, ['gang', 'cykel', 'bil'])).toEqual({ mode: 'cykel', minutes: 7 });
+  });
+
+  it('toggles modes and keeps the display order', () => {
+    expect(toggleTransportMode(['bil'], 'gang')).toEqual(['gang', 'bil']);
+    expect(toggleTransportMode(['gang', 'bil'], 'gang')).toEqual(['bil']);
+  });
+
+  it('reads naturally in Swedish', () => {
+    expect(transportPhrase(['gang'])).toBe('till fots');
+    expect(transportPhrase(['gang', 'cykel', 'bil'])).toBe('till fots, med cykel eller med bil');
+  });
+
+  it('gives suggestions the travel time and mode of the fastest choice', () => {
+    const [s] = rankSuggestions(RECIPES, { ...ctx(), stores: [store], transportModes: ['gang', 'cykel'] });
+    expect(s).toMatchObject({ travelMinutes: 7, travelMode: 'cykel' });
   });
 });
 

@@ -29,12 +29,12 @@ describe('services over mock repositories', () => {
     expect(await services.pantry.findProductByBarcode('000')).toBeUndefined();
   });
 
-  it('sorts stores by travel time for the saved transport mode', async () => {
+  it('sorts stores by travel time with the fastest saved transport mode', async () => {
     const { services } = createTestServices();
-    await services.profile.saveProfile({ budgetPerMealSek: 75, householdSize: 2, transportMode: 'bil' });
-    const { stores, transportMode } = await services.stores.listByTravelTime();
-    expect(transportMode).toBe('bil');
-    const minutes = stores.map((s) => s.travelMinutes.bil);
+    await services.profile.saveProfile({ budgetPerMealSek: 75, householdSize: 2, transportModes: ['gang', 'bil'] });
+    const { stores, transportModes } = await services.stores.listByTravelTime();
+    expect(transportModes).toEqual(['gang', 'bil']);
+    const minutes = stores.map((s) => Math.min(s.travelMinutes.gang, s.travelMinutes.bil));
     expect(minutes).toEqual([...minutes].sort((a, b) => a - b));
   });
 
@@ -44,11 +44,11 @@ describe('services over mock repositories', () => {
     await services.profile.completeOnboarding({
       preferences: { cuisines: ['Indiskt'], dislikes: [], allergies: ['Laktos'], dietary: [], budgetPerMealSek: 50 },
       householdSize: 4,
-      transportMode: 'cykel',
+      transportModes: ['cykel'],
     });
     expect(await services.profile.isOnboarded()).toBe(true);
     const { user, preferences } = await services.profile.getProfile();
-    expect(user).toMatchObject({ householdSize: 4, transportMode: 'cykel' });
+    expect(user).toMatchObject({ householdSize: 4, transportModes: ['cykel'] });
     expect(preferences).toMatchObject({ cuisines: ['Indiskt'], allergies: ['Laktos'], budgetPerMealSek: 50 });
   });
 
@@ -74,7 +74,7 @@ describe('services over mock repositories', () => {
     await a.services.profile.completeOnboarding({
       preferences: { cuisines: [], dislikes: [], allergies: [], dietary: [], budgetPerMealSek: 30 },
       householdSize: 1,
-      transportMode: 'gang',
+      transportModes: ['gang'],
     });
     expect(await b.services.profile.isOnboarded()).toBe(false);
   });

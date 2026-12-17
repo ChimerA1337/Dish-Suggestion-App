@@ -1,5 +1,5 @@
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -19,6 +19,10 @@ type Props = {
 
 export function IdagScreen({ navigation }: Props) {
   const vm = useIdagViewModel();
+  const { reload } = vm;
+
+  // Preferences and transport may have changed in Profil.
+  useEffect(() => navigation.addListener('focus', reload), [navigation, reload]);
 
   return (
     <View style={styles.container}>

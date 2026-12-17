@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { transportPhrase } from '../models/transport';
 import { Suggestion } from '../models/types';
 import { formatSek } from '../utils';
 import { PriceTag } from './PriceTag';
@@ -37,7 +38,8 @@ export function SuggestionCard({ suggestion, onShowRecipe, onAddToShoppingList }
         <View style={styles.metaRow}>
           <Ionicons name="navigate-outline" size={15} color="#555" />
           <Text style={styles.metaText}>
-            {suggestion.store.name} · {suggestion.travelMinutes} min
+            {suggestion.store.name} · {suggestion.travelMinutes} min{' '}
+            {transportPhrase([suggestion.travelMode])}
           </Text>
         </View>
 

@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useServices } from '../di/ServicesContext';
+import { toggleTransportMode } from '../models/transport';
 import { Preference, TransportMode } from '../models/types';
 
 export const CUISINES = ['Svenskt', 'Italienskt', 'Asiatiskt', 'Mexikanskt', 'Indiskt', 'Mellanöstern'];
@@ -7,7 +8,6 @@ export const DISLIKES = ['Koriander', 'Chili', 'Fisk', 'Svamp', 'Lök', 'Paprika
 export const ALLERGIES = ['Gluten', 'Laktos', 'Nötter', 'Ägg', 'Skaldjur'];
 export const DIETARY = ['Vegetariskt', 'Veganskt', 'Glutenfritt', 'Laktosfritt', 'Inget särskilt'];
 export const BUDGETS = [30, 50, 75, 100, 150];
-export const ONBOARDING_TRANSPORTS: TransportMode[] = ['gang', 'cykel', 'kollektivtrafik', 'bil'];
 
 export const ONBOARDING_QUESTIONS = [
   'Vilka kök gillar du? (välj flera)',
@@ -16,8 +16,10 @@ export const ONBOARDING_QUESTIONS = [
   'Har du någon kosthållning?',
   'Vad får en middag kosta per person?',
   'Hur många är ni i hushållet?',
-  'Hur tar du dig till butiken?',
+  'Hur tar du dig till butiken? (välj flera)',
 ] as const;
+
+export const NO_TRANSPORT_MESSAGE = 'Välj minst ett färdsätt';
 
 export const STEP_COUNT = ONBOARDING_QUESTIONS.length;
 
@@ -35,7 +37,7 @@ export function useOnboardingViewModel(onDone: () => void) {
   const [dietary, setDietary] = useState<string[]>([]);
   const [budget, setBudget] = useState(75);
   const [householdSize, setHouseholdSizeState] = useState(2);
-  const [transportMode, setTransportMode] = useState<TransportMode>('kollektivtrafik');
+  const [transportModes, setTransportModes] = useState<TransportMode[]>(['kollektivtrafik']);
   const [saving, setSaving] = useState(false);
 
   const isLastStep = step === STEP_COUNT - 1;
@@ -48,13 +50,14 @@ export function useOnboardingViewModel(onDone: () => void) {
 
   const finish = useCallback(async (): Promise<FinishResult> => {
     if (cuisines.length === 0) return { ok: false, message: 'Välj minst ett kök' };
+    if (transportModes.length === 0) return { ok: false, message: NO_TRANSPORT_MESSAGE };
     setSaving(true);
     const preferences: Preference = { cuisines, dislikes, allergies, dietary, budgetPerMealSek: budget };
-    await profile.completeOnboarding({ preferences, householdSize, transportMode });
+    await profile.completeOnboarding({ preferences, householdSize, transportModes });
     setSaving(false);
     onDone();
     return { ok: true };
-  }, [profile, cuisines, dislikes, allergies, dietary, budget, householdSize, transportMode, onDone]);
+  }, [profile, cuisines, dislikes, allergies, dietary, budget, householdSize, transportModes, onDone]);
 
   return {
     step,
@@ -75,8 +78,8 @@ export function useOnboardingViewModel(onDone: () => void) {
     setBudget,
     householdSize,
     setHouseholdSize,
-    transportMode,
-    setTransportMode,
+    transportModes,
+    toggleTransport: (m: TransportMode) => setTransportModes((l) => toggleTransportMode(l, m)),
     saving,
     finish,
   };

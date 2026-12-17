@@ -56,7 +56,7 @@ Se `AGENTS.md` för reglerna per lager.
 ## Flöde
 
 1. **Onboarding** – flerstegsquiz: favoritkök, ogillat, allergier, kosthållning,
-   budget per mål i SEK, hushållsstorlek och transportläge.
+   budget per mål i SEK, hushållsstorlek och färdsätt (flera går att välja).
 2. **Idag** – förslagskort med pris per portion och totalt i SEK, restid till butik,
    märkning "X varor går ut snart", saknade ingredienser samt knappar för
    "Visa recept" och "Lägg till i inköpslista".
@@ -64,9 +64,9 @@ Se `AGENTS.md` för reglerna per lager.
    (röd < 2 dagar, gul < 5 dagar, grön annars) med FAB för att lägga till vara.
 4. **Lägg till vara** – manuellt formulär med smart förvalt utgångsdatum per kategori,
    samt placeholder-flöden för streckkodsskanning och kvittofoto via expo-camera.
-5. **Butiker** – butiker sorterade efter restid för valt transportläge, med taggen "Billigast just nu".
+5. **Butiker** – butiker sorterade efter restid med det snabbaste av dina färdsätt, med taggen "Billigast just nu".
 6. **Recept** – receptlista och detaljvy med ingredienser ("har jag detta hemma?"), instruktioner och näringsvärden.
-7. **Profil** – budget- och hushållsstorlek-sliders, transportläge, preferensöversikt och Spara.
+7. **Profil** – budget- och hushållsstorlek-sliders, färdsätt (flera går att välja), preferensöversikt och Spara.
 
 ## Peka appen mot den riktiga backend-servern senare
 

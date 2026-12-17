@@ -28,14 +28,14 @@ it('onboards a new user and lands on Idag with suggestions', async () => {
 
   await fireEvent.press(screen.getByText('Indiskt'));
   for (let i = 0; i < 6; i++) await fireEvent.press(screen.getByText('Nästa'));
-  expect(screen.getByText('Hur tar du dig till butiken?')).toBeTruthy();
+  expect(screen.getByText('Hur tar du dig till butiken? (välj flera)')).toBeTruthy();
   await fireEvent.press(screen.getByText('Cykel'));
   await fireEvent.press(screen.getByText('Klart!'));
 
   expect(await screen.findAllByText('Idag')).not.toHaveLength(0);
   expect(await screen.findAllByText('Visa recept')).not.toHaveLength(0);
   expect(await services.profile.isOnboarded()).toBe(true);
-  expect((await services.profile.getProfile()).user.transportMode).toBe('cykel');
+  expect((await services.profile.getProfile()).user.transportModes).toEqual(['cykel', 'kollektivtrafik']);
 });
 
 it('opens a recipe from a suggestion and adds it to the shopping list', async () => {
@@ -73,4 +73,18 @@ it('shows stores sorted for the transport mode', async () => {
   await renderApp({ onboarded: true });
   await fireEvent.press(await screen.findByText('Butiker'));
   expect(await screen.findByText('Sorterat efter restid med kollektivtrafik')).toBeTruthy();
+});
+
+it('re-sorts stores after adding a second transport mode in the profile', async () => {
+  await renderApp({ onboarded: true });
+  await fireEvent.press(await screen.findByText('Butiker'));
+  expect(await screen.findByText('Sorterat efter restid med kollektivtrafik')).toBeTruthy();
+
+  await fireEvent.press(screen.getByText('Profil'));
+  await fireEvent.press(await screen.findByText('Cykel'));
+  await fireEvent.press(screen.getByText('Spara'));
+  await waitFor(() => expect(Alert.alert).toHaveBeenCalledWith('Sparat', 'Dina inställningar har sparats.'));
+
+  await fireEvent.press(screen.getByText('Butiker'));
+  expect(await screen.findByText('Sorterat efter restid med cykel eller med kollektivtrafik')).toBeTruthy();
 });

@@ -1,4 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react-native';
+import { fastestTravel } from '../../src/models/transport';
 import { SMART_DEFAULT_DAYS } from '../../src/models/pantry';
 import { createTestServices, servicesWrapper } from '../../src/testing/testServices';
 import { daysFromNow } from '../../src/utils';
@@ -113,7 +114,7 @@ describe('useStoresViewModel', () => {
     const { wrapper } = setup();
     const { result } = await renderHook(() => useStoresViewModel(), { wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
-    const mins = result.current.stores.map((s) => s.travelMinutes[result.current.transportMode]);
+    const mins = result.current.stores.map((s) => fastestTravel(s, result.current.transportModes).minutes);
     expect(mins).toEqual([...mins].sort((a, b) => a - b));
   });
 });
@@ -151,11 +152,32 @@ describe('useProfileViewModel', () => {
     await waitFor(() => expect(result.current.loading).toBe(false));
     await act(() => result.current.setBudget(120));
     await act(() => result.current.setHouseholdSize(5));
-    await act(() => result.current.setTransportMode('cykel'));
+    await act(() => result.current.toggleTransport('cykel'));
     await act(() => result.current.save());
     const { user, preferences } = await services.profile.getProfile();
     expect(preferences.budgetPerMealSek).toBe(120);
-    expect(user).toMatchObject({ householdSize: 5, transportMode: 'cykel' });
+    expect(user).toMatchObject({ householdSize: 5, transportModes: ['cykel', 'kollektivtrafik'] });
+  });
+});
+
+describe('choosing no transport at all', () => {
+  it('is refused in the profile and leaves the saved modes alone', async () => {
+    const { wrapper, services } = setup();
+    const { result } = await renderHook(() => useProfileViewModel(), { wrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    await act(() => result.current.toggleTransport('kollektivtrafik'));
+    const res = await act(() => result.current.save());
+    expect(res).toMatchObject({ ok: false, message: 'Välj minst ett färdsätt' });
+    expect((await services.profile.getProfile()).user.transportModes).toEqual(['kollektivtrafik']);
+  });
+
+  it('is refused in onboarding', async () => {
+    const { wrapper } = setup({ onboarded: false });
+    const onDone = jest.fn();
+    const { result } = await renderHook(() => useOnboardingViewModel(onDone), { wrapper });
+    await act(() => result.current.toggleTransport('kollektivtrafik'));
+    expect(await act(() => result.current.finish())).toEqual({ ok: false, message: 'Välj minst ett färdsätt' });
+    expect(onDone).not.toHaveBeenCalled();
   });
 });
 
@@ -175,7 +197,7 @@ describe('useOnboardingViewModel', () => {
     await act(() => result.current.setBudget(50));
     await act(() => result.current.setHouseholdSize(99));
     expect(result.current.householdSize).toBe(8);
-    await act(() => result.current.setTransportMode('bil'));
+    await act(() => result.current.toggleTransport('bil'));
 
     for (let i = 0; i < STEP_COUNT - 1; i++) await act(() => result.current.next());
     expect(result.current.isLastStep).toBe(true);
@@ -187,7 +209,7 @@ describe('useOnboardingViewModel', () => {
     expect(await services.profile.isOnboarded()).toBe(true);
     const { user, preferences } = await services.profile.getProfile();
     expect(preferences).toMatchObject({ cuisines: ['Indiskt'], allergies: ['Nötter'], budgetPerMealSek: 50 });
-    expect(user).toMatchObject({ householdSize: 8, transportMode: 'bil' });
+    expect(user).toMatchObject({ householdSize: 8, transportModes: ['kollektivtrafik', 'bil'] });
   });
 
   it('refuses to finish without a cuisine', async () => {

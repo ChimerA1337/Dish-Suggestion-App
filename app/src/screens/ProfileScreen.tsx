@@ -8,9 +8,10 @@ import {
   View,
 } from 'react-native';
 import { Slider } from '../components';
+import { TRANSPORT_MODES } from '../models/transport';
 import { TRANSPORT_LABELS } from '../models/types';
 import { formatSek } from '../utils';
-import { TRANSPORT_MODES as TRANSPORTS, useProfileViewModel } from '../viewmodels';
+import { useProfileViewModel } from '../viewmodels';
 
 function SummaryChips({ label, values }: { label: string; values: string[] }) {
   if (values.length === 0) return null;
@@ -42,8 +43,8 @@ export function ProfileScreen() {
   }
 
   const save = async () => {
-    await vm.save();
-    Alert.alert('Sparat', 'Dina inställningar har sparats.');
+    const result = await vm.save();
+    Alert.alert(result.title, result.message);
   };
 
   return (
@@ -72,15 +73,15 @@ export function ProfileScreen() {
         format={(v) => `${v} ${v === 1 ? 'person' : 'personer'}`}
       />
 
-      <Text style={styles.sectionTitle}>Transportläge</Text>
+      <Text style={styles.sectionTitle}>Transport (välj flera)</Text>
       <View style={styles.chipWrap}>
-        {TRANSPORTS.map((t) => (
+        {TRANSPORT_MODES.map((t) => (
           <TouchableOpacity
             key={t}
-            style={[styles.chip, user.transportMode === t && styles.chipSelected]}
-            onPress={() => vm.setTransportMode(t)}
+            style={[styles.chip, user.transportModes.includes(t) && styles.chipSelected]}
+            onPress={() => vm.toggleTransport(t)}
           >
-            <Text style={[styles.chipText, user.transportMode === t && styles.chipTextSelected]}>
+            <Text style={[styles.chipText, user.transportModes.includes(t) && styles.chipTextSelected]}>
               {TRANSPORT_LABELS[t]}
             </Text>
           </TouchableOpacity>

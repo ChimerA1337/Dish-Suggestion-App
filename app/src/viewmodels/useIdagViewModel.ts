@@ -37,5 +37,5 @@ export function useIdagViewModel(now: Date = new Date()) {
     month: 'long',
   }).format(now);
 
-  return { suggestions, loading, refreshing, refresh, addMissingToShoppingList, todayLabel };
+  return { suggestions, loading, refreshing, refresh, reload: load, addMissingToShoppingList, todayLabel };
 }

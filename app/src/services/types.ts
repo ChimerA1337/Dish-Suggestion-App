@@ -29,8 +29,8 @@ export interface PantryService {
 }
 
 export interface StoreService {
-  /** Stores sorted by travel time for the user's transport mode. */
-  listByTravelTime(): Promise<{ stores: Store[]; transportMode: TransportMode }>;
+  /** Stores sorted by travel time with the fastest of the user's transport modes. */
+  listByTravelTime(): Promise<{ stores: Store[]; transportModes: TransportMode[] }>;
 }
 
 export interface RecipeService {
@@ -48,13 +48,13 @@ export interface ShoppingListService {
 export interface OnboardingInput {
   preferences: Preference;
   householdSize: number;
-  transportMode: TransportMode;
+  transportModes: TransportMode[];
 }
 
 export interface ProfileUpdate {
   budgetPerMealSek: number;
   householdSize: number;
-  transportMode: TransportMode;
+  transportModes: TransportMode[];
 }
 
 export interface ProfileService {

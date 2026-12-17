@@ -34,7 +34,8 @@ export interface User {
   id: string;
   name: string;
   householdSize: number;
-  transportMode: TransportMode;
+  /** Ways the user can get to a store; never empty. */
+  transportModes: TransportMode[];
   location: {
     address: string;
     lat: number;
@@ -121,7 +122,9 @@ export interface Suggestion {
   costPerServingSek: number;
   totalCostSek: number;
   store: Store;
+  /** Travel time with the fastest of the user's transport modes. */
   travelMinutes: number;
+  travelMode: TransportMode;
   /** Antal skafferivaror som går ut snart och som receptet använder. */
   expiringSoonCount: number;
   missingIngredients: string[];
