@@ -30,7 +30,7 @@ Context: <files to read, decisions already made>
 Done when:
 - <testable criterion>
 - tests/typecheck pass (list commands)
-Constraints: branch name, no push, Expo Go only, etc.
+Constraints: Expo Go only, files not to touch, etc.
 Report back: what changed (files), what was not done, test output.
 ```
 
@@ -39,11 +39,12 @@ Report back: what changed (files), what was not done, test output.
 1. Tim asks for something (chat).
 2. Orchestrator writes task(s) in the format above; independent tasks may run in parallel
    (e.g. Developer A on a screen while Developer B builds the endpoint it calls).
-3. Developer works on its own branch, runs the relevant tests.
-4. Validator checks the branch against "Done when" and runs all suites. Failures → Debugger
+3. Developer works on `main` in small commits and runs the relevant tests.
+4. Validator checks the change against "Done when" and runs all suites. Failures → Debugger
    (if the cause is unclear) or back to the Developer.
 5. Orchestrator summarizes for Tim: what changed, test results, anything skipped.
-6. **Tim approves** before anything is pushed, a PR is opened, merged or deployed.
+6. Once the Validator passes, the change is committed and pushed straight to `main` (Tim's
+   standing rule). Deploys still need Tim's explicit go-ahead.
 7. At the end of each phase: Creative proposes ideas, Creative reviewer critiques the whole app;
    orchestrator turns accepted points into tasks.
 

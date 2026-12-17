@@ -36,8 +36,9 @@ Run only the tests you touched while iterating; run all three before handing wor
 
 1. **Never commit secrets.** API keys (Anthropic, Supabase, Coop APIM keys, Trafiklab) live in
    `.env` / config, never in code or docs. `.env*` stays in `.gitignore`.
-2. **Do not push, merge, open PRs or deploy** unless the task explicitly says so. Work on a branch
-   named `<type>/<short-name>` (`feat/receipt-parser`, `fix/expiry-digest`).
+2. **Commit straight to `main`** (Tim's standing rule, 2026-12-17): no branches or PRs needed.
+   Every commit must pass the three commands above first, and must be pushed right away.
+   Deploys and anything touching production still need Tim's explicit go-ahead.
 3. **Keep `matching/scorer.py` pure**: plain dicts in, plain dicts out, no network, no database.
 4. **Chain adapters are fragile by nature.** Low request rates, a browser User-Agent where the
    docs say so, cache aggressively, and never call chain endpoints from the app — only from the
@@ -47,7 +48,7 @@ Run only the tests you touched while iterating; run all three before handing wor
    without asking; phase 3 moves to an EAS dev build.
 7. **Privacy:** receipt images are deleted after parsing; location is only sent with consent;
    every new table holding user data must be covered by account export and delete.
-8. **Small, reviewable changes.** One task = one branch = one focused diff. Update docs and tests
+8. **Small, reviewable changes.** One task = one focused commit. Update docs and tests
    in the same change.
 9. **Say what you did not do.** If a step was skipped or a test fails, report it with the output.
 
