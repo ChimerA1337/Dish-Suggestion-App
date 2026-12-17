@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { makeStyles, useTheme } from '../theme';
 import { PantryItem, PANTRY_CATEGORY_LABELS } from '../models/types';
 import { daysUntil, expiryColor } from '../utils';
 import { ExpiryBadge } from './ExpiryBadge';
@@ -10,7 +11,9 @@ interface Props {
 }
 
 export function PantryItemRow({ item }: Props) {
-  const color = expiryColor(daysUntil(item.expiresAt));
+  const styles = useStyles();
+  const { colors } = useTheme();
+  const color = colors[expiryColor(daysUntil(item.expiresAt))];
   return (
     <View style={styles.row}>
       <View style={[styles.iconCircle, { backgroundColor: `${color}18` }]}>
@@ -27,11 +30,11 @@ export function PantryItemRow({ item }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: c.surface,
     borderRadius: 12,
     padding: 12,
     marginBottom: 8,
@@ -50,6 +53,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   info: { flex: 1 },
-  name: { fontSize: 16, fontWeight: '600', color: '#222' },
-  meta: { fontSize: 13, color: '#777', marginTop: 2 },
-});
+  name: { fontSize: 16, fontWeight: '600', color: c.text },
+  meta: { fontSize: 13, color: c.textMuted, marginTop: 2 },
+}));

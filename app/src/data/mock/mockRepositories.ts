@@ -5,6 +5,7 @@ import {
   Recipe,
   ShoppingList,
   Store,
+  ThemePreference,
   User,
 } from '../../models/types';
 import { Repositories } from '../repositories';
@@ -25,6 +26,7 @@ export interface MockSeed {
   user?: User;
   preferences?: Preference;
   onboarded?: boolean;
+  themePreference?: ThemePreference;
 }
 
 export interface MockOptions {
@@ -48,6 +50,7 @@ export function createMockRepositories(seed: MockSeed = {}, options: MockOptions
   let user: User = { ...(seed.user ?? DEMO_USER) };
   let preferences: Preference = { ...(seed.preferences ?? DEMO_PREFERENCES) };
   let onboarded = seed.onboarded ?? false;
+  let themePreference: ThemePreference = seed.themePreference ?? 'system';
   let shoppingList: ShoppingList = { id: 'list-demo', items: [], updatedAt: new Date().toISOString() };
 
   let idCounter = 1000;
@@ -117,6 +120,13 @@ export function createMockRepositories(seed: MockSeed = {}, options: MockOptions
       },
       async setOnboarded(done) {
         onboarded = done;
+      },
+      async getThemePreference() {
+        await delay(100);
+        return themePreference;
+      },
+      async setThemePreference(preference) {
+        themePreference = preference;
       },
     },
     shoppingList: {

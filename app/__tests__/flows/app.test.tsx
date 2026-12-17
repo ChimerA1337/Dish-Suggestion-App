@@ -1,7 +1,14 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { Alert } from 'react-native';
+import { Alert, ColorSchemeName, StyleSheet } from 'react-native';
 import App from '../../App';
 import { createTestServices } from '../../src/testing/testServices';
+import { PALETTES } from '../../src/theme';
+
+let mockSystemScheme: ColorSchemeName = 'light';
+jest.mock('react-native/Libraries/Utilities/useColorScheme', () => ({
+  __esModule: true,
+  default: () => mockSystemScheme,
+}));
 
 // End-to-end flows through real navigation, views and view models, backed by
 // isolated zero-latency mock services.
@@ -9,6 +16,7 @@ import { createTestServices } from '../../src/testing/testServices';
 jest.setTimeout(20000);
 
 beforeEach(() => {
+  mockSystemScheme = 'light';
   jest.spyOn(Alert, 'alert').mockImplementation(() => {});
 });
 
@@ -87,4 +95,43 @@ it('re-sorts stores after adding a second transport mode in the profile', async 
 
   await fireEvent.press(screen.getByText('Butiker'));
   expect(await screen.findByText('Sorterat efter restid med cykel eller med kollektivtrafik')).toBeTruthy();
+});
+
+const titleColor = () => StyleSheet.flatten(screen.getByText('Tema').props.style).color;
+const selected = (label: string) => screen.getByRole('button', { name: label, selected: true });
+
+it('switches the colours from the Tema chips without losing unsaved edits', async () => {
+  const { services } = await renderApp({ onboarded: true });
+  await fireEvent.press(await screen.findByText('Profil'));
+  await screen.findByText('Tema');
+  expect(selected('Systemets')).toBeTruthy();
+  expect(titleColor()).toBe(PALETTES.light.text);
+  await fireEvent.press(screen.getByText('Cykel'));
+
+  await fireEvent.press(screen.getByText('Mörkt'));
+  expect(titleColor()).toBe(PALETTES.dark.text);
+  expect(selected('Mörkt')).toBeTruthy();
+
+  await fireEvent.press(screen.getByText('Ljust'));
+  expect(titleColor()).toBe(PALETTES.light.text);
+
+  // The Cykel tap made before switching themes is still there to save.
+  await fireEvent.press(screen.getByText('Spara'));
+  await waitFor(async () =>
+    expect((await services.profile.getProfile()).user.transportModes).toContain('cykel'),
+  );
+});
+
+it('follows the device when the theme is Systemets', async () => {
+  mockSystemScheme = 'dark';
+  await renderApp({ onboarded: true });
+  await fireEvent.press(await screen.findByText('Profil'));
+  await screen.findByText('Tema');
+  expect(titleColor()).toBe(PALETTES.dark.text);
+
+  await fireEvent.press(screen.getByText('Ljust'));
+  expect(titleColor()).toBe(PALETTES.light.text);
+
+  await fireEvent.press(screen.getByText('Systemets'));
+  expect(titleColor()).toBe(PALETTES.dark.text);
 });

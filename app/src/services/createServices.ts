@@ -10,6 +10,7 @@ import {
   ShoppingListService,
   StoreService,
   SuggestionService,
+  ThemeService,
 } from './types';
 
 /** Store used for recipe-detail shopping until per-ingredient store matching lands. */
@@ -117,6 +118,13 @@ export function createProfileService(repos: Repositories): ProfileService {
   };
 }
 
+export function createThemeService(repos: Repositories): ThemeService {
+  return {
+    getPreference: () => repos.user.getThemePreference(),
+    setPreference: (preference) => repos.user.setThemePreference(preference),
+  };
+}
+
 /** Composition root for services: wires every use case to the given repositories. */
 export function createServices(repos: Repositories): Services {
   return {
@@ -126,5 +134,6 @@ export function createServices(repos: Repositories): Services {
     recipes: createRecipeService(repos),
     shoppingList: createShoppingListService(repos),
     profile: createProfileService(repos),
+    theme: createThemeService(repos),
   };
 }

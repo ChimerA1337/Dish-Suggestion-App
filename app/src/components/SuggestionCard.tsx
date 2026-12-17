@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
+import { makeStyles, useTheme } from '../theme';
 import { transportPhrase } from '../models/transport';
 import { Suggestion } from '../models/types';
 import { formatSek } from '../utils';
@@ -13,6 +14,8 @@ interface Props {
 }
 
 export function SuggestionCard({ suggestion, onShowRecipe, onAddToShoppingList }: Props) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const { recipe, expiringSoonCount, missingIngredients } = suggestion;
   return (
     <View style={styles.card}>
@@ -36,7 +39,7 @@ export function SuggestionCard({ suggestion, onShowRecipe, onAddToShoppingList }
         </View>
 
         <View style={styles.metaRow}>
-          <Ionicons name="navigate-outline" size={15} color="#555" />
+          <Ionicons name="navigate-outline" size={15} color={colors.textSecondary} />
           <Text style={styles.metaText}>
             {suggestion.store.name} · {suggestion.travelMinutes} min{' '}
             {transportPhrase([suggestion.travelMode])}
@@ -45,7 +48,7 @@ export function SuggestionCard({ suggestion, onShowRecipe, onAddToShoppingList }
 
         {expiringSoonCount > 0 && (
           <View style={styles.expiringBadge}>
-            <Ionicons name="alert-circle-outline" size={14} color="#d32f2f" />
+            <Ionicons name="alert-circle-outline" size={14} color={colors.danger} />
             <Text style={styles.expiringText}>
               {expiringSoonCount} {expiringSoonCount === 1 ? 'vara går' : 'varor går'} ut snart
             </Text>
@@ -75,7 +78,7 @@ export function SuggestionCard({ suggestion, onShowRecipe, onAddToShoppingList }
             <Text style={styles.primaryButtonText}>Visa recept</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[styles.button, styles.secondaryButton]} onPress={onAddToShoppingList}>
-            <Ionicons name="cart-outline" size={16} color="#1b5e20" />
+            <Ionicons name="cart-outline" size={16} color={colors.onPrimaryTint} />
             <Text style={styles.secondaryButtonText}>Inköpslista</Text>
           </TouchableOpacity>
         </View>
@@ -84,9 +87,9 @@ export function SuggestionCard({ suggestion, onShowRecipe, onAddToShoppingList }
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: c.surface,
     borderRadius: 16,
     marginBottom: 16,
     overflow: 'hidden',
@@ -115,8 +118,8 @@ const styles = StyleSheet.create({
   },
   timeText: { color: '#fff', fontSize: 12, fontWeight: '600' },
   body: { padding: 14 },
-  title: { fontSize: 18, fontWeight: '700', color: '#222' },
-  description: { fontSize: 13, color: '#666', marginTop: 4 },
+  title: { fontSize: 18, fontWeight: '700', color: c.text },
+  description: { fontSize: 13, color: c.textSecondary, marginTop: 4 },
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -124,25 +127,25 @@ const styles = StyleSheet.create({
     marginTop: 8,
     flexWrap: 'wrap',
   },
-  totalText: { fontSize: 13, color: '#666' },
-  metaText: { fontSize: 13, color: '#555' },
+  totalText: { fontSize: 13, color: c.textSecondary },
+  metaText: { fontSize: 13, color: c.textSecondary },
   expiringBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
     marginTop: 8,
-    backgroundColor: '#fdecea',
+    backgroundColor: c.dangerTint,
     alignSelf: 'flex-start',
     borderRadius: 10,
     paddingHorizontal: 8,
     paddingVertical: 4,
   },
-  expiringText: { color: '#d32f2f', fontSize: 12, fontWeight: '700' },
+  expiringText: { color: c.danger, fontSize: 12, fontWeight: '700' },
   missingContainer: { marginTop: 8 },
-  missingLabel: { fontSize: 12, color: '#777', marginBottom: 4 },
+  missingLabel: { fontSize: 12, color: c.textMuted, marginBottom: 4 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { backgroundColor: '#f0f0f0', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },
-  chipText: { fontSize: 12, color: '#444' },
+  chip: { backgroundColor: c.subtle, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },
+  chipText: { fontSize: 12, color: c.textSecondary },
   buttonRow: { flexDirection: 'row', gap: 10, marginTop: 12 },
   button: {
     flex: 1,
@@ -153,8 +156,8 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingVertical: 10,
   },
-  primaryButton: { backgroundColor: '#2e7d32' },
-  primaryButtonText: { color: '#fff', fontWeight: '700', fontSize: 14 },
-  secondaryButton: { backgroundColor: '#e8f5e9', borderWidth: 1, borderColor: '#2e7d32' },
-  secondaryButtonText: { color: '#1b5e20', fontWeight: '700', fontSize: 14 },
-});
+  primaryButton: { backgroundColor: c.primary },
+  primaryButtonText: { color: c.onPrimary, fontWeight: '700', fontSize: 14 },
+  secondaryButton: { backgroundColor: c.primaryTint, borderWidth: 1, borderColor: c.accent },
+  secondaryButtonText: { color: c.onPrimaryTint, fontWeight: '700', fontSize: 14 },
+}));

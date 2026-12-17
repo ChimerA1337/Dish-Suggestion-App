@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { PanResponder, StyleSheet, Text, View } from 'react-native';
+import { PanResponder, Text, View } from 'react-native';
+import { makeStyles } from '../theme';
 
 interface Props {
   min: number;
@@ -12,6 +13,7 @@ interface Props {
 
 /** Enkel slider byggd på PanResponder — fungerar i Expo Go utan extra native-moduler. */
 export function Slider({ min, max, step, value, onChange, format }: Props) {
+  const styles = useStyles();
   const [width, setWidth] = useState(0);
   const widthRef = useRef(0);
 
@@ -52,27 +54,27 @@ export function Slider({ min, max, step, value, onChange, format }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   container: { paddingVertical: 8 },
   track: {
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#ddd',
+    backgroundColor: c.borderSubtle,
     justifyContent: 'center',
   },
   fill: {
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#2e7d32',
+    backgroundColor: c.accent,
   },
   thumb: {
     position: 'absolute',
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: '#fff',
+    backgroundColor: c.surface,
     borderWidth: 3,
-    borderColor: '#2e7d32',
+    borderColor: c.accent,
     marginLeft: -11,
     marginTop: -8,
   },
@@ -80,7 +82,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
     fontSize: 15,
     fontWeight: '700',
-    color: '#1b5e20',
+    color: c.onPrimaryTint,
     textAlign: 'center',
   },
-});
+}));

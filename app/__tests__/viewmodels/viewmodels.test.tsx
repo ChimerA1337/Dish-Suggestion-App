@@ -14,6 +14,7 @@ import {
   useRecipeListViewModel,
   useRecipeViewModel,
   useStoresViewModel,
+  useThemeViewModel,
 } from '../../src/viewmodels';
 
 function setup(seed = {}) {
@@ -220,5 +221,23 @@ describe('useOnboardingViewModel', () => {
     const res = await act(() => result.current.finish());
     expect(res).toEqual({ ok: false, message: 'Välj minst ett kök' });
     expect(onDone).not.toHaveBeenCalled();
+  });
+});
+
+describe('useThemeViewModel', () => {
+  it('defaults to the system theme and stores a choice', async () => {
+    const { wrapper, services } = setup();
+    const { result } = await renderHook(() => useThemeViewModel(), { wrapper });
+    expect(result.current.preference).toBe('system');
+
+    await act(() => result.current.setPreference('dark'));
+    expect(result.current.preference).toBe('dark');
+    expect(await services.theme.getPreference()).toBe('dark');
+  });
+
+  it('loads the stored choice', async () => {
+    const { wrapper } = setup({ themePreference: 'light' });
+    const { result } = await renderHook(() => useThemeViewModel(), { wrapper });
+    await waitFor(() => expect(result.current.preference).toBe('light'));
   });
 });

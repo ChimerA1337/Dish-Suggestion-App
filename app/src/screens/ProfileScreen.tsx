@@ -2,18 +2,19 @@ import React from 'react';
 import {
   Alert,
   ScrollView,
-  StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { makeStyles, useTheme } from '../theme';
 import { Slider } from '../components';
 import { TRANSPORT_MODES } from '../models/transport';
-import { TRANSPORT_LABELS } from '../models/types';
+import { THEME_LABELS, THEME_PREFERENCES, TRANSPORT_LABELS } from '../models/types';
 import { formatSek } from '../utils';
 import { useProfileViewModel } from '../viewmodels';
 
 function SummaryChips({ label, values }: { label: string; values: string[] }) {
+  const styles = useStyles();
   if (values.length === 0) return null;
   return (
     <View style={styles.summaryBlock}>
@@ -30,8 +31,10 @@ function SummaryChips({ label, values }: { label: string; values: string[] }) {
 }
 
 export function ProfileScreen() {
+  const styles = useStyles();
   const vm = useProfileViewModel();
   const { user, prefs, loading } = vm;
+  const { preference, setPreference } = useTheme();
 
   if (loading || !user || !prefs) {
     return (
@@ -88,6 +91,21 @@ export function ProfileScreen() {
         ))}
       </View>
 
+      <Text style={styles.sectionTitle}>Tema</Text>
+      <View style={styles.chipWrap}>
+        {THEME_PREFERENCES.map((t) => (
+          <TouchableOpacity
+            key={t}
+            style={[styles.chip, preference === t && styles.chipSelected]}
+            onPress={() => setPreference(t)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: preference === t }}
+          >
+            <Text style={[styles.chipText, preference === t && styles.chipTextSelected]}>{THEME_LABELS[t]}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
       <Text style={styles.sectionTitle}>Preferenser</Text>
       <SummaryChips label="Favoritkök" values={prefs.cuisines} />
       <SummaryChips label="Ogillar" values={prefs.dislikes} />
@@ -101,36 +119,36 @@ export function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fafafa' },
+const useStyles = makeStyles((c) => ({
+  container: { flex: 1, backgroundColor: c.background },
   content: { padding: 20, paddingBottom: 48 },
-  header: { fontSize: 28, fontWeight: '800', color: '#222', marginTop: 8 },
-  name: { fontSize: 18, fontWeight: '700', color: '#2e7d32', marginTop: 4 },
-  location: { fontSize: 13, color: '#777', marginBottom: 8 },
-  loadingText: { marginTop: 20, color: '#777' },
-  sectionTitle: { fontSize: 16, fontWeight: '800', color: '#333', marginTop: 24, marginBottom: 8 },
+  header: { fontSize: 28, fontWeight: '800', color: c.text, marginTop: 8 },
+  name: { fontSize: 18, fontWeight: '700', color: c.accent, marginTop: 4 },
+  location: { fontSize: 13, color: c.textMuted, marginBottom: 8 },
+  loadingText: { marginTop: 20, color: c.textMuted },
+  sectionTitle: { fontSize: 16, fontWeight: '800', color: c.text, marginTop: 24, marginBottom: 8 },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
     borderWidth: 1.5,
-    borderColor: '#bbb',
+    borderColor: c.border,
     borderRadius: 18,
     paddingHorizontal: 14,
     paddingVertical: 8,
-    backgroundColor: '#fff',
+    backgroundColor: c.surface,
   },
-  chipSelected: { backgroundColor: '#2e7d32', borderColor: '#2e7d32' },
-  chipText: { fontSize: 13, color: '#333', fontWeight: '600' },
-  chipTextSelected: { color: '#fff' },
+  chipSelected: { backgroundColor: c.primary, borderColor: c.primary },
+  chipText: { fontSize: 13, color: c.text, fontWeight: '600' },
+  chipTextSelected: { color: c.onPrimary },
   summaryBlock: { marginBottom: 10 },
-  summaryLabel: { fontSize: 13, color: '#777', marginBottom: 6 },
-  summaryChip: { backgroundColor: '#e8f5e9', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4, marginBottom: 4 },
-  summaryChipText: { fontSize: 13, color: '#1b5e20', fontWeight: '600' },
+  summaryLabel: { fontSize: 13, color: c.textMuted, marginBottom: 6 },
+  summaryChip: { backgroundColor: c.primaryTint, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4, marginBottom: 4 },
+  summaryChipText: { fontSize: 13, color: c.onPrimaryTint, fontWeight: '600' },
   saveButton: {
-    backgroundColor: '#2e7d32',
+    backgroundColor: c.primary,
     borderRadius: 12,
     paddingVertical: 14,
     alignItems: 'center',
     marginTop: 28,
   },
-  saveButtonText: { color: '#fff', fontSize: 16, fontWeight: '700' },
-});
+  saveButtonText: { color: c.onPrimary, fontSize: 16, fontWeight: '700' },
+}));

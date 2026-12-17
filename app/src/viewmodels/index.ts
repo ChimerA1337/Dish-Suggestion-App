@@ -7,3 +7,4 @@ export * from './useProfileViewModel';
 export * from './useRecipeListViewModel';
 export * from './useRecipeViewModel';
 export * from './useStoresViewModel';
+export * from './useThemeViewModel';

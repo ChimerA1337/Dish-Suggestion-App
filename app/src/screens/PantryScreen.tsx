@@ -5,11 +5,11 @@ import {
   ActivityIndicator,
   FlatList,
   RefreshControl,
-  StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { makeStyles, useTheme } from '../theme';
 import { PantryItemRow } from '../components';
 import { RootStackParamList } from '../navigation';
 import { usePantryViewModel } from '../viewmodels';
@@ -19,6 +19,8 @@ type Props = {
 };
 
 export function PantryScreen({ navigation }: Props) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const vm = usePantryViewModel();
   const { reload } = vm;
 
@@ -30,7 +32,7 @@ export function PantryScreen({ navigation }: Props) {
       <Text style={styles.header}>Skafferi</Text>
       <Text style={styles.subtitle}>Sorterat efter utgångsdatum</Text>
       {vm.loading ? (
-        <ActivityIndicator size="large" color="#2e7d32" style={styles.loader} />
+        <ActivityIndicator size="large" color={colors.accent} style={styles.loader} />
       ) : (
         <FlatList
           data={vm.items}
@@ -38,7 +40,7 @@ export function PantryScreen({ navigation }: Props) {
           renderItem={({ item }) => <PantryItemRow item={item} />}
           contentContainerStyle={styles.list}
           refreshControl={
-            <RefreshControl refreshing={vm.refreshing} onRefresh={vm.refresh} tintColor="#2e7d32" />
+            <RefreshControl refreshing={vm.refreshing} onRefresh={vm.refresh} tintColor={colors.accent} colors={[colors.accent]} progressBackgroundColor={colors.surface} />
           }
           ListEmptyComponent={<Text style={styles.empty}>Skafferiet är tomt. Lägg till din första vara!</Text>}
         />
@@ -48,19 +50,19 @@ export function PantryScreen({ navigation }: Props) {
         onPress={() => navigation.navigate('AddPantryItem')}
         accessibilityLabel="Lägg till vara"
       >
-        <Ionicons name="add" size={28} color="#fff" />
+        <Ionicons name="add" size={28} color={colors.onPrimary} />
       </TouchableOpacity>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f5f5f5', paddingHorizontal: 16 },
-  header: { fontSize: 28, fontWeight: '800', color: '#222', marginTop: 16 },
-  subtitle: { fontSize: 14, color: '#777', marginTop: 2, marginBottom: 12 },
+const useStyles = makeStyles((c) => ({
+  container: { flex: 1, backgroundColor: c.background, paddingHorizontal: 16 },
+  header: { fontSize: 28, fontWeight: '800', color: c.text, marginTop: 16 },
+  subtitle: { fontSize: 14, color: c.textMuted, marginTop: 2, marginBottom: 12 },
   loader: { marginTop: 60 },
   list: { paddingBottom: 90 },
-  empty: { textAlign: 'center', color: '#777', marginTop: 40 },
+  empty: { textAlign: 'center', color: c.textMuted, marginTop: 40 },
   fab: {
     position: 'absolute',
     right: 20,
@@ -68,7 +70,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: '#2e7d32',
+    backgroundColor: c.primary,
     alignItems: 'center',
     justifyContent: 'center',
     elevation: 4,
@@ -77,4 +79,4 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 3 },
   },
-});
+}));

@@ -11,6 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { makeStyles, useTheme } from '../theme';
 import { PANTRY_CATEGORIES, PANTRY_UNITS } from '../models/pantry';
 import { PANTRY_CATEGORY_LABELS } from '../models/types';
 import { RootStackParamList } from '../navigation';
@@ -25,6 +26,8 @@ const CATEGORIES = PANTRY_CATEGORIES;
 const UNITS = PANTRY_UNITS;
 
 export function AddPantryItemScreen({ navigation }: Props) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const vm = useAddPantryItemViewModel();
   const { name, setName, quantity, setQuantity, unit, setUnit, category, changeCategory, expiresAt, shiftDays } = vm;
   // Camera state is platform glue and stays in the view.
@@ -87,11 +90,11 @@ export function AddPantryItemScreen({ navigation }: Props) {
 
       <View style={styles.cameraButtonsRow}>
         <TouchableOpacity style={styles.cameraButton} onPress={() => openCamera('barcode')}>
-          <Ionicons name="barcode-outline" size={20} color="#2e7d32" />
+          <Ionicons name="barcode-outline" size={20} color={colors.accent} />
           <Text style={styles.cameraButtonText}>Skanna streckkod</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.cameraButton} onPress={() => openCamera('receipt')}>
-          <Ionicons name="receipt-outline" size={20} color="#2e7d32" />
+          <Ionicons name="receipt-outline" size={20} color={colors.accent} />
           <Text style={styles.cameraButtonText}>Fota kvitto</Text>
         </TouchableOpacity>
       </View>
@@ -102,7 +105,7 @@ export function AddPantryItemScreen({ navigation }: Props) {
         value={name}
         onChangeText={setName}
         placeholder="t.ex. Mjölk 3%"
-        placeholderTextColor="#999"
+        placeholderTextColor={colors.textMuted}
       />
 
       <View style={styles.row}>
@@ -114,7 +117,7 @@ export function AddPantryItemScreen({ navigation }: Props) {
             onChangeText={setQuantity}
             keyboardType="decimal-pad"
             placeholder="1"
-            placeholderTextColor="#999"
+            placeholderTextColor={colors.textMuted}
           />
         </View>
         <View style={{ flex: 1, marginLeft: 12 }}>
@@ -183,9 +186,9 @@ export function AddPantryItemScreen({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flexGrow: 1, padding: 20, backgroundColor: '#fafafa' },
-  header: { fontSize: 24, fontWeight: '800', color: '#222', marginBottom: 16 },
+const useStyles = makeStyles((c) => ({
+  container: { flexGrow: 1, padding: 20, backgroundColor: c.background },
+  header: { fontSize: 24, fontWeight: '800', color: c.text, marginBottom: 16 },
   cameraButtonsRow: { flexDirection: 'row', gap: 10, marginBottom: 18 },
   cameraButton: {
     flex: 1,
@@ -194,72 +197,72 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     borderWidth: 1.5,
-    borderColor: '#2e7d32',
+    borderColor: c.accent,
     borderRadius: 10,
     paddingVertical: 10,
-    backgroundColor: '#e8f5e9',
+    backgroundColor: c.primaryTint,
   },
-  cameraButtonText: { color: '#1b5e20', fontWeight: '700', fontSize: 13 },
-  label: { fontSize: 14, fontWeight: '700', color: '#444', marginBottom: 6, marginTop: 12 },
+  cameraButtonText: { color: c.onPrimaryTint, fontWeight: '700', fontSize: 13 },
+  label: { fontSize: 14, fontWeight: '700', color: c.textSecondary, marginBottom: 6, marginTop: 12 },
   input: {
-    backgroundColor: '#fff',
+    backgroundColor: c.surface,
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: c.borderSubtle,
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 16,
-    color: '#222',
+    color: c.text,
   },
   row: { flexDirection: 'row' },
   pickerRow: { flexDirection: 'row', gap: 6, marginBottom: 6 },
   miniChip: {
     borderWidth: 1,
-    borderColor: '#bbb',
+    borderColor: c.border,
     borderRadius: 8,
     paddingHorizontal: 8,
     paddingVertical: 6,
-    backgroundColor: '#fff',
+    backgroundColor: c.surface,
   },
-  miniChipSelected: { backgroundColor: '#2e7d32', borderColor: '#2e7d32' },
-  miniChipText: { fontSize: 12, color: '#333', fontWeight: '600' },
-  miniChipTextSelected: { color: '#fff' },
+  miniChipSelected: { backgroundColor: c.primary, borderColor: c.primary },
+  miniChipText: { fontSize: 12, color: c.text, fontWeight: '600' },
+  miniChipTextSelected: { color: c.onPrimary },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
     borderWidth: 1.5,
-    borderColor: '#bbb',
+    borderColor: c.border,
     borderRadius: 18,
     paddingHorizontal: 14,
     paddingVertical: 8,
-    backgroundColor: '#fff',
+    backgroundColor: c.surface,
   },
-  chipSelected: { backgroundColor: '#2e7d32', borderColor: '#2e7d32' },
-  chipText: { fontSize: 13, color: '#333', fontWeight: '600' },
-  chipTextSelected: { color: '#fff' },
+  chipSelected: { backgroundColor: c.primary, borderColor: c.primary },
+  chipText: { fontSize: 13, color: c.text, fontWeight: '600' },
+  chipTextSelected: { color: c.onPrimary },
   dateBox: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#fff',
+    backgroundColor: c.surface,
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: c.borderSubtle,
     borderRadius: 10,
     padding: 10,
     gap: 6,
   },
-  dateValue: { fontSize: 15, fontWeight: '700', color: '#222', flexShrink: 1, textAlign: 'center' },
-  dateButton: { backgroundColor: '#e8f5e9', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 6 },
-  dateButtonText: { color: '#1b5e20', fontSize: 12, fontWeight: '700' },
-  hint: { fontSize: 12, color: '#888', marginTop: 6 },
+  dateValue: { fontSize: 15, fontWeight: '700', color: c.text, flexShrink: 1, textAlign: 'center' },
+  dateButton: { backgroundColor: c.primaryTint, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 6 },
+  dateButtonText: { color: c.onPrimaryTint, fontSize: 12, fontWeight: '700' },
+  hint: { fontSize: 12, color: c.textMuted, marginTop: 6 },
   saveButton: {
-    backgroundColor: '#2e7d32',
+    backgroundColor: c.primary,
     borderRadius: 12,
     paddingVertical: 14,
     alignItems: 'center',
     marginTop: 24,
     marginBottom: 40,
   },
-  saveButtonText: { color: '#fff', fontSize: 16, fontWeight: '700' },
+  saveButtonText: { color: c.onPrimary, fontSize: 16, fontWeight: '700' },
   cameraContainer: { flex: 1, backgroundColor: '#000' },
   cameraOverlay: {
     position: 'absolute',
@@ -273,4 +276,4 @@ const styles = StyleSheet.create({
   cameraHint: { color: '#fff', fontSize: 15, textAlign: 'center', backgroundColor: '#00000088', padding: 10, borderRadius: 10 },
   closeCameraButton: { backgroundColor: '#d32f2f', borderRadius: 10, paddingHorizontal: 24, paddingVertical: 10 },
   closeCameraText: { color: '#fff', fontWeight: '700' },
-});
+}));

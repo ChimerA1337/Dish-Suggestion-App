@@ -6,11 +6,11 @@ import {
   ActivityIndicator,
   Alert,
   ScrollView,
-  StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { makeStyles, useTheme } from '../theme';
 import { PriceTag } from '../components';
 import { RootStackParamList } from '../navigation';
 import { useRecipeViewModel } from '../viewmodels';
@@ -21,13 +21,15 @@ type Props = {
 };
 
 export function RecipeScreen({ route, navigation }: Props) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const { recipe, haveHome, toggleHaveHome, costPerServingSek, addMissingToShoppingList } =
     useRecipeViewModel(route.params.recipeId);
 
   if (!recipe) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#2e7d32" />
+        <ActivityIndicator size="large" color={colors.accent} />
       </View>
     );
   }
@@ -43,15 +45,15 @@ export function RecipeScreen({ route, navigation }: Props) {
 
       <View style={styles.metaRow}>
         <View style={styles.metaChip}>
-          <Ionicons name="time-outline" size={15} color="#555" />
+          <Ionicons name="time-outline" size={15} color={colors.textSecondary} />
           <Text style={styles.metaText}>{recipe.timeMinutes} min</Text>
         </View>
         <View style={styles.metaChip}>
-          <Ionicons name="people-outline" size={15} color="#555" />
+          <Ionicons name="people-outline" size={15} color={colors.textSecondary} />
           <Text style={styles.metaText}>{recipe.servings} port</Text>
         </View>
         <View style={styles.metaChip}>
-          <Ionicons name="speedometer-outline" size={15} color="#555" />
+          <Ionicons name="speedometer-outline" size={15} color={colors.textSecondary} />
           <Text style={styles.metaText}>{recipe.difficulty}</Text>
         </View>
       </View>
@@ -66,7 +68,7 @@ export function RecipeScreen({ route, navigation }: Props) {
           onPress={() => toggleHaveHome(idx)}
         >
           <View style={[styles.checkbox, haveHome[idx] && styles.checkboxChecked]}>
-            {haveHome[idx] && <Ionicons name="checkmark" size={16} color="#fff" />}
+            {haveHome[idx] && <Ionicons name="checkmark" size={16} color={colors.onPrimary} />}
           </View>
           <Text style={[styles.ingredientText, haveHome[idx] && styles.ingredientTextHave]}>
             {ing.amount} {ing.unit} {ing.name}
@@ -101,15 +103,15 @@ export function RecipeScreen({ route, navigation }: Props) {
           navigation.goBack();
         }}
       >
-        <Ionicons name="cart-outline" size={18} color="#fff" />
+        <Ionicons name="cart-outline" size={18} color={colors.onPrimary} />
         <Text style={styles.addButtonText}>Lägg till i inköpslista</Text>
       </TouchableOpacity>
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff' },
+const useStyles = makeStyles((c) => ({
+  container: { flex: 1, backgroundColor: c.surface },
   content: { padding: 20, paddingBottom: 40 },
   loadingContainer: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   imagePlaceholder: {
@@ -119,26 +121,26 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 8,
   },
-  title: { fontSize: 24, fontWeight: '800', color: '#222', marginTop: 16 },
-  description: { fontSize: 14, color: '#666', marginTop: 6 },
+  title: { fontSize: 24, fontWeight: '800', color: c.text, marginTop: 16 },
+  description: { fontSize: 14, color: c.textSecondary, marginTop: 6 },
   metaRow: { flexDirection: 'row', gap: 8, marginTop: 12, flexWrap: 'wrap' },
   metaChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#f0f0f0',
+    backgroundColor: c.subtle,
     borderRadius: 14,
     paddingHorizontal: 10,
     paddingVertical: 5,
   },
-  metaText: { fontSize: 13, color: '#444', fontWeight: '600', textTransform: 'capitalize' },
-  sectionTitle: { fontSize: 18, fontWeight: '800', color: '#222', marginTop: 24, marginBottom: 10 },
+  metaText: { fontSize: 13, color: c.textSecondary, fontWeight: '600', textTransform: 'capitalize' },
+  sectionTitle: { fontSize: 18, fontWeight: '800', color: c.text, marginTop: 24, marginBottom: 10 },
   ingredientRow: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 9,
     borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
+    borderBottomColor: c.subtle,
     gap: 10,
   },
   checkbox: {
@@ -146,36 +148,36 @@ const styles = StyleSheet.create({
     height: 22,
     borderRadius: 6,
     borderWidth: 2,
-    borderColor: '#2e7d32',
+    borderColor: c.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checkboxChecked: { backgroundColor: '#2e7d32' },
-  ingredientText: { flex: 1, fontSize: 15, color: '#333' },
-  ingredientTextHave: { color: '#999', textDecorationLine: 'line-through' },
-  haveLabel: { fontSize: 11, color: '#2e7d32', fontWeight: '700' },
+  checkboxChecked: { backgroundColor: c.primary },
+  ingredientText: { flex: 1, fontSize: 15, color: c.text },
+  ingredientTextHave: { color: c.textMuted, textDecorationLine: 'line-through' },
+  haveLabel: { fontSize: 11, color: c.accent, fontWeight: '700' },
   stepRow: { flexDirection: 'row', gap: 12, marginBottom: 12 },
   stepNumber: {
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: '#2e7d32',
+    backgroundColor: c.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  stepNumberText: { color: '#fff', fontWeight: '800', fontSize: 13 },
-  stepText: { flex: 1, fontSize: 14, color: '#333', lineHeight: 20 },
+  stepNumberText: { color: c.onPrimary, fontWeight: '800', fontSize: 13 },
+  stepText: { flex: 1, fontSize: 14, color: c.text, lineHeight: 20 },
   nutritionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  nutritionText: { fontSize: 13, color: '#444', backgroundColor: '#f0f0f0', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 5 },
+  nutritionText: { fontSize: 13, color: c.textSecondary, backgroundColor: c.subtle, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 5 },
   addButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#2e7d32',
+    backgroundColor: c.primary,
     borderRadius: 12,
     paddingVertical: 14,
     marginTop: 28,
   },
-  addButtonText: { color: '#fff', fontSize: 16, fontWeight: '700' },
-});
+  addButtonText: { color: c.onPrimary, fontSize: 16, fontWeight: '700' },
+}));

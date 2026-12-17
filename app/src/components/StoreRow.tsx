@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { makeStyles, useTheme } from '../theme';
 import { fastestTravel, transportPhrase } from '../models/transport';
 import { Store, TransportMode } from '../models/types';
 
@@ -18,6 +19,8 @@ const CHAIN_COLORS: Record<string, string> = {
 };
 
 export function StoreRow({ store, transportModes }: Props) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const { mode, minutes } = fastestTravel(store, transportModes);
   return (
     <View style={styles.row}>
@@ -35,7 +38,7 @@ export function StoreRow({ store, transportModes }: Props) {
         </View>
         <Text style={styles.address}>{store.address}</Text>
         <View style={styles.travelRow}>
-          <Ionicons name="time-outline" size={14} color="#666" />
+          <Ionicons name="time-outline" size={14} color={colors.textSecondary} />
           <Text style={styles.travelText}>
             {minutes} min {transportPhrase([mode])}
           </Text>
@@ -45,11 +48,11 @@ export function StoreRow({ store, transportModes }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: c.surface,
     borderRadius: 12,
     padding: 12,
     marginBottom: 8,
@@ -70,10 +73,10 @@ const styles = StyleSheet.create({
   chainText: { color: '#fff', fontWeight: '800', fontSize: 12 },
   info: { flex: 1 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  name: { fontSize: 16, fontWeight: '600', color: '#222' },
-  cheapTag: { backgroundColor: '#e8f5e9', borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2 },
-  cheapText: { color: '#1b5e20', fontSize: 11, fontWeight: '700' },
-  address: { fontSize: 13, color: '#777', marginTop: 2 },
+  name: { fontSize: 16, fontWeight: '600', color: c.text },
+  cheapTag: { backgroundColor: c.primaryTint, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2 },
+  cheapText: { color: c.onPrimaryTint, fontSize: 11, fontWeight: '700' },
+  address: { fontSize: 13, color: c.textMuted, marginTop: 2 },
   travelRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
-  travelText: { fontSize: 13, color: '#555' },
-});
+  travelText: { fontSize: 13, color: c.textSecondary },
+}));

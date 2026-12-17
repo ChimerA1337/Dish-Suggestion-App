@@ -7,6 +7,16 @@ export const TRANSPORT_LABELS: Record<TransportMode, string> = {
   bil: 'Bil',
 };
 
+export type ThemePreference = 'light' | 'dark' | 'system';
+
+export const THEME_PREFERENCES: ThemePreference[] = ['light', 'dark', 'system'];
+
+export const THEME_LABELS: Record<ThemePreference, string> = {
+  light: 'Ljust',
+  dark: 'Mörkt',
+  system: 'Systemets',
+};
+
 export type Chain = 'ICA' | 'Hemköp' | 'Coop' | 'Willys' | 'Lidl';
 
 export type PantryCategory =

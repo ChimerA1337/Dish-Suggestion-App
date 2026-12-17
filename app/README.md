@@ -44,10 +44,11 @@ app/
     ├── services/               # tjänstegränssnitt (use cases) + implementation
     ├── di/                     # ServicesProvider + useServices()
     ├── viewmodels/             # en hook per skärm: tillstånd + åtgärder
+    ├── theme/                  # ljus/mörk palett, ThemeProvider, useTheme(), makeStyles()
     ├── components/             # SuggestionCard, PantryItemRow, ExpiryBadge, PriceTag, StoreRow, Slider
     ├── screens/                # vyer: Onboarding, Idag, Skafferi, Lägg till vara, Butiker, Recept, Profil
     └── testing/                # testhjälpare (isolerade tjänster utan fördröjning)
-__tests__/                      # Jest-tester: models, services, viewmodels, flows
+__tests__/                      # Jest-tester: models, services, viewmodels, flows, theme
 ```
 
 Arkitekturen är MVVM: vy → view model → tjänstegränssnitt → repository-gränssnitt → implementation.
@@ -67,6 +68,8 @@ Se `AGENTS.md` för reglerna per lager.
 5. **Butiker** – butiker sorterade efter restid med det snabbaste av dina färdsätt, med taggen "Billigast just nu".
 6. **Recept** – receptlista och detaljvy med ingredienser ("har jag detta hemma?"), instruktioner och näringsvärden.
 7. **Profil** – budget- och hushållsstorlek-sliders, färdsätt (flera går att välja), preferensöversikt och Spara.
+   Under **Tema** väljs Ljust, Mörkt eller Systemets (förval, följer telefonen). Valet gäller direkt
+   utan Spara och nollställs vid omstart, precis som övrig data.
 
 ## Peka appen mot den riktiga backend-servern senare
 

@@ -8,6 +8,7 @@ import {
   ShoppingList,
   Store,
   Suggestion,
+  ThemePreference,
   TransportMode,
   User,
 } from '../models/types';
@@ -64,6 +65,11 @@ export interface ProfileService {
   completeOnboarding(input: OnboardingInput): Promise<User>;
 }
 
+export interface ThemeService {
+  getPreference(): Promise<ThemePreference>;
+  setPreference(preference: ThemePreference): Promise<void>;
+}
+
 export interface Services {
   suggestions: SuggestionService;
   pantry: PantryService;
@@ -71,4 +77,5 @@ export interface Services {
   recipes: RecipeService;
   shoppingList: ShoppingListService;
   profile: ProfileService;
+  theme: ThemeService;
 }

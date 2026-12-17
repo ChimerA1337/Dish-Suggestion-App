@@ -4,10 +4,10 @@ import {
   ActivityIndicator,
   FlatList,
   RefreshControl,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { makeStyles, useTheme } from '../theme';
 import { StoreRow } from '../components';
 import { transportPhrase } from '../models/transport';
 import { RootStackParamList } from '../navigation';
@@ -18,6 +18,8 @@ type Props = {
 };
 
 export function StoresScreen({ navigation }: Props) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const vm = useStoresViewModel();
   const { reload } = vm;
 
@@ -31,7 +33,7 @@ export function StoresScreen({ navigation }: Props) {
         {vm.loading ? '' : `Sorterat efter restid ${transportPhrase(vm.transportModes)}`}
       </Text>
       {vm.loading ? (
-        <ActivityIndicator size="large" color="#2e7d32" style={styles.loader} />
+        <ActivityIndicator size="large" color={colors.accent} style={styles.loader} />
       ) : (
         <FlatList
           data={vm.stores}
@@ -39,7 +41,7 @@ export function StoresScreen({ navigation }: Props) {
           renderItem={({ item }) => <StoreRow store={item} transportModes={vm.transportModes} />}
           contentContainerStyle={styles.list}
           refreshControl={
-            <RefreshControl refreshing={vm.refreshing} onRefresh={vm.refresh} tintColor="#2e7d32" />
+            <RefreshControl refreshing={vm.refreshing} onRefresh={vm.refresh} tintColor={colors.accent} colors={[colors.accent]} progressBackgroundColor={colors.surface} />
           }
         />
       )}
@@ -47,10 +49,10 @@ export function StoresScreen({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f5f5f5', paddingHorizontal: 16 },
-  header: { fontSize: 28, fontWeight: '800', color: '#222', marginTop: 16 },
-  subtitle: { fontSize: 14, color: '#777', marginTop: 2, marginBottom: 12 },
+const useStyles = makeStyles((c) => ({
+  container: { flex: 1, backgroundColor: c.background, paddingHorizontal: 16 },
+  header: { fontSize: 28, fontWeight: '800', color: c.text, marginTop: 16 },
+  subtitle: { fontSize: 14, color: c.textMuted, marginTop: 2, marginBottom: 12 },
   loader: { marginTop: 60 },
   list: { paddingBottom: 24 },
-});
+}));

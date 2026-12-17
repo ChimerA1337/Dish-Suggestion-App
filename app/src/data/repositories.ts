@@ -6,6 +6,7 @@ import {
   ShoppingList,
   ShoppingListItem,
   Store,
+  ThemePreference,
   User,
 } from '../models/types';
 
@@ -42,6 +43,8 @@ export interface UserRepository {
   updatePreferences(update: Partial<Preference>): Promise<Preference>;
   isOnboarded(): Promise<boolean>;
   setOnboarded(done: boolean): Promise<void>;
+  getThemePreference(): Promise<ThemePreference>;
+  setThemePreference(preference: ThemePreference): Promise<void>;
 }
 
 export interface ShoppingListRepository {

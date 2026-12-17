@@ -1,5 +1,6 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { makeStyles, useTheme } from '../theme';
 import { daysUntil, expiryColor, expiryText } from '../utils';
 
 interface Props {
@@ -7,8 +8,10 @@ interface Props {
 }
 
 export function ExpiryBadge({ expiresAt }: Props) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const daysLeft = daysUntil(expiresAt);
-  const color = expiryColor(daysLeft);
+  const color = colors[expiryColor(daysLeft)];
   return (
     <View style={[styles.badge, { backgroundColor: `${color}22`, borderColor: color }]}>
       <View style={[styles.dot, { backgroundColor: color }]} />
@@ -17,7 +20,7 @@ export function ExpiryBadge({ expiresAt }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -30,4 +33,4 @@ const styles = StyleSheet.create({
   },
   dot: { width: 7, height: 7, borderRadius: 4 },
   text: { fontSize: 12, fontWeight: '600' },
-});
+}));

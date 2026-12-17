@@ -44,9 +44,9 @@ export function expiryText(daysLeft: number): string {
   return `${daysLeft} dagar kvar`;
 }
 
-/** Färgkod för utgångsdatum: röd <2 dagar, gul <5 dagar, grön annars. */
-export function expiryColor(daysLeft: number): string {
-  if (daysLeft < 2) return '#d32f2f';
-  if (daysLeft < 5) return '#f9a825';
-  return '#2e7d32';
+/** Palettnyckel för utgångsdatum: röd <2 dagar, gul <5 dagar, grön annars. */
+export function expiryColor(daysLeft: number): 'danger' | 'warning' | 'accent' {
+  if (daysLeft < 2) return 'danger';
+  if (daysLeft < 5) return 'warning';
+  return 'accent';
 }

@@ -1,5 +1,6 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { makeStyles } from '../theme';
 import { formatSek } from '../utils';
 
 interface Props {
@@ -9,6 +10,7 @@ interface Props {
 }
 
 export function PriceTag({ amountSek, label, emphasize = false }: Props) {
+  const styles = useStyles();
   return (
     <View style={styles.container}>
       <Text style={[styles.amount, emphasize && styles.emphasize]}>{formatSek(amountSek)}</Text>
@@ -17,9 +19,9 @@ export function PriceTag({ amountSek, label, emphasize = false }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   container: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
-  amount: { fontSize: 16, fontWeight: '700', color: '#1b5e20' },
+  amount: { fontSize: 16, fontWeight: '700', color: c.onPrimaryTint },
   emphasize: { fontSize: 20 },
-  label: { fontSize: 12, color: '#666' },
-});
+  label: { fontSize: 12, color: c.textSecondary },
+}));

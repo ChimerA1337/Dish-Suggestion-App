@@ -1,10 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { NavigationContainer } from '@react-navigation/native';
+import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
 import React from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import { ServicesProvider } from './src/di/ServicesContext';
 import { RootStackParamList, TabParamList } from './src/navigation';
 import {
@@ -18,6 +18,7 @@ import {
   StoresScreen,
 } from './src/screens';
 import { Services } from './src/services/types';
+import { makeStyles, ThemeProvider, useTheme } from './src/theme';
 import { useAppViewModel } from './src/viewmodels';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -32,14 +33,15 @@ const TAB_ICONS: Record<keyof TabParamList, keyof typeof Ionicons.glyphMap> = {
 };
 
 function Tabs() {
+  const { colors } = useTheme();
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         tabBarIcon: ({ color, size }) => (
           <Ionicons name={TAB_ICONS[route.name]} size={size} color={color} />
         ),
-        tabBarActiveTintColor: '#2e7d32',
-        tabBarInactiveTintColor: '#888',
+        tabBarActiveTintColor: colors.accent,
+        tabBarInactiveTintColor: colors.textMuted,
         headerShown: false,
       })}
     >
@@ -54,18 +56,34 @@ function Tabs() {
 
 function Root() {
   const { ready, onboarded, markOnboarded } = useAppViewModel();
+  const { colors, scheme } = useTheme();
+  const styles = useStyles();
+  const baseTheme = scheme === 'dark' ? DarkTheme : DefaultTheme;
+  const navigationTheme = {
+    ...baseTheme,
+    colors: {
+      ...baseTheme.colors,
+      primary: colors.accent,
+      background: colors.background,
+      card: colors.surface,
+      text: colors.text,
+      border: colors.borderSubtle,
+      notification: colors.danger,
+    },
+  };
 
   if (!ready) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator size="large" color="#2e7d32" />
+        <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+        <ActivityIndicator size="large" color={colors.accent} />
       </View>
     );
   }
 
   return (
-    <NavigationContainer>
-      <StatusBar style="dark" />
+    <NavigationContainer theme={navigationTheme}>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {!onboarded && (
           <Stack.Screen name="Onboarding">
@@ -92,11 +110,13 @@ function Root() {
 export default function App({ services }: { services?: Services }) {
   return (
     <ServicesProvider services={services}>
-      <Root />
+      <ThemeProvider>
+        <Root />
+      </ThemeProvider>
     </ServicesProvider>
   );
 }
 
-const styles = StyleSheet.create({
-  loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fafafa' },
-});
+const useStyles = makeStyles((c) => ({
+  loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: c.background },
+}));

@@ -4,11 +4,11 @@ import React, { useEffect } from 'react';
 import {
   ActivityIndicator,
   FlatList,
-  StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { makeStyles, useTheme } from '../theme';
 import { RootStackParamList } from '../navigation';
 import { formatSek } from '../utils';
 import { useRecipeListViewModel } from '../viewmodels';
@@ -18,6 +18,8 @@ type Props = {
 };
 
 export function RecipeListScreen({ navigation }: Props) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const vm = useRecipeListViewModel();
   const { reload } = vm;
 
@@ -28,7 +30,7 @@ export function RecipeListScreen({ navigation }: Props) {
       <Text style={styles.header}>Recept</Text>
       <Text style={styles.subtitle}>Alla recept i katalogen</Text>
       {vm.loading ? (
-        <ActivityIndicator size="large" color="#2e7d32" style={styles.loader} />
+        <ActivityIndicator size="large" color={colors.accent} style={styles.loader} />
       ) : (
         <FlatList
           data={vm.items}
@@ -47,7 +49,7 @@ export function RecipeListScreen({ navigation }: Props) {
                   {recipe.timeMinutes} min · {recipe.difficulty} · {formatSek(costPerServingSek)}/port
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color="#999" />
+              <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
             </TouchableOpacity>
           )}
           contentContainerStyle={styles.list}
@@ -57,16 +59,16 @@ export function RecipeListScreen({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f5f5f5', paddingHorizontal: 16 },
-  header: { fontSize: 28, fontWeight: '800', color: '#222', marginTop: 16 },
-  subtitle: { fontSize: 14, color: '#777', marginTop: 2, marginBottom: 12 },
+const useStyles = makeStyles((c) => ({
+  container: { flex: 1, backgroundColor: c.background, paddingHorizontal: 16 },
+  header: { fontSize: 28, fontWeight: '800', color: c.text, marginTop: 16 },
+  subtitle: { fontSize: 14, color: c.textMuted, marginTop: 2, marginBottom: 12 },
   loader: { marginTop: 60 },
   list: { paddingBottom: 24 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: c.surface,
     borderRadius: 12,
     padding: 10,
     marginBottom: 8,
@@ -80,6 +82,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   info: { flex: 1 },
-  title: { fontSize: 16, fontWeight: '600', color: '#222' },
-  meta: { fontSize: 13, color: '#777', marginTop: 2, textTransform: 'capitalize' },
-});
+  title: { fontSize: 16, fontWeight: '600', color: c.text },
+  meta: { fontSize: 13, color: c.textMuted, marginTop: 2, textTransform: 'capitalize' },
+}));

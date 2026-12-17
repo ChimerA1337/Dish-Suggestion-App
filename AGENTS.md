@@ -78,7 +78,7 @@ The Expo app uses MVVM. Dependencies point one way only:
 | Service | `app/src/services/types.ts` (interfaces), `createServices.ts` (impl) | Use cases (suggestions, pantry, stores, recipes, shopping list, profile). Depend on repository interfaces only. |
 | DI | `app/src/di/ServicesContext.tsx` | `ServicesProvider` + `useServices()`. `App` accepts a `services` prop; tests pass `createTestServices()`. |
 | View model | `app/src/viewmodels/useXViewModel.ts` | One hook per screen: state + actions. Reach data only via `useServices()`. No `react-native` imports, no `Alert`, no navigation: return results (`{ ok, title, message }`) and let the view react. |
-| View | `app/src/screens/`, `app/src/components/` | Render and wire events. Own platform glue only (navigation, `Alert`, camera permissions). Never import from `data/` or `services/`. |
+| View | `app/src/screens/`, `app/src/components/` | Render and wire events. Own platform glue only (navigation, `Alert`, camera permissions). Never import from `data/` or `services/`. Take colours from `useTheme()` / `makeStyles()` (`app/src/theme/`); never hardcode them, except colours that are the same in both themes (chain badges, recipe images, shadows, camera overlay). |
 
 Adding a screen: model types/pure logic first, then a service method on the interface, then a
 `useXViewModel` hook with a test in `app/__tests__/viewmodels/`, then the view. Add a flow test
