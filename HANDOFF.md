@@ -29,6 +29,42 @@ agent tool) without the Claude project this started in. Read this first, then `A
 - **CI:** GitHub Actions runs pytest for both Python parts and `tsc` + Jest for the app.
 - **Phase:** between phase 0 (cleanup) and phase 1 (pantry) of `docs/PLAN.md`.
 
+## Start here (updated 2026-12-18, from the T3 Code session)
+
+**Next task: fix the backend allergy filter, before connecting the app to the backend.** Verified
+by running both scorers:
+
+| Allergy | Ingredient | `matching/scorer.py` | `fallback_score` |
+|---|---|---|---|
+| gluten | Vetemjöl | allowed (bug) | allowed (bug) |
+| laktos | Mjölk | allowed (bug) | allowed (bug) |
+| skaldjur | Räkor | allowed (bug) | allowed (bug) |
+| nötter | Mandel | excluded | allowed (bug) |
+
+- `hard_filter_reason` in `matching/scorer.py` compares the allergy word with ingredient names, so
+  category allergies only work where `SYNONYMS` covers them (nuts).
+- `fallback_score` in `backend/app/matching_client.py` never excludes a recipe for an allergy; it
+  only sets `taste_match` to 0.
+- The app has keyword lists for this (`ALLERGEN_KEYWORDS` in `app/src/models/scoring.ts`).
+- Done when: all four rows are excluded by both scorers, with a regression test for each.
+
+Other gaps found while reading the code:
+
+- Three separate scorers (app, engine, backend fallback) can disagree. Aim for the engine only.
+- The app can add to the shopping list, but no screen shows it.
+- Nothing calls the chain adapters yet, so real prices never reach the database.
+
+State of Tim's computer:
+
+- Work in `~/Desktop/DishSuggestionAPp`, the T3 Code project "DishSuggestionAPp (real)". The T3
+  project "DishSuggestionApp" is an empty starter; do not use it.
+- Python dependencies are in `.venv`, made with `uv`: run `.venv/bin/python -m pytest ...`.
+- Docker is not installed, so the Postgres/PostGIS setup below cannot run yet.
+- The Android bundle builds and the dev server answered on the LAN; not yet confirmed on the phone.
+- pstack is installed for the user. Each of the six agents has its own T3 Code thread.
+- `git stash` holds a small `app/tsconfig.json` tweak from before the sync; Expo generates that
+  kind of edit itself, so it is probably safe to drop.
+
 ## Open work, in order
 
 1. **Done (2026-12-17): MVVM refactor of the app + app tests.** Views, view-model hooks,
