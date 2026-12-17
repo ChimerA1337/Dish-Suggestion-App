@@ -4,13 +4,18 @@ import { recipeTotalCostSek } from '../models/recipe';
 import { Recipe } from '../models/types';
 
 export function useRecipeViewModel(recipeId: string) {
-  const { recipes, shoppingList } = useServices();
+  const { recipes, shoppingList, profile } = useServices();
   const [recipe, setRecipe] = useState<Recipe | null>(null);
+  const [hasAllergies, setHasAllergies] = useState(false);
   const [haveHome, setHaveHome] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
     recipes.get(recipeId).then((r) => setRecipe(r ?? null));
   }, [recipes, recipeId]);
+
+  useEffect(() => {
+    profile.getProfile().then(({ preferences }) => setHasAllergies(preferences.allergies.length > 0));
+  }, [profile]);
 
   const toggleHaveHome = useCallback((idx: number) => {
     setHaveHome((h) => ({ ...h, [idx]: !h[idx] }));
@@ -29,5 +34,5 @@ export function useRecipeViewModel(recipeId: string) {
     return missing.length;
   }, [recipe, missing, shoppingList]);
 
-  return { recipe, haveHome, toggleHaveHome, costPerServingSek, missing, addMissingToShoppingList };
+  return { recipe, hasAllergies, haveHome, toggleHaveHome, costPerServingSek, missing, addMissingToShoppingList };
 }

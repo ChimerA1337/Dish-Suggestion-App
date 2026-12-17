@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { makeStyles, useTheme } from '../theme';
+import { AllergyNote } from '../components';
 import { TRANSPORT_MODES } from '../models/transport';
 import { TRANSPORT_LABELS } from '../models/types';
 import {
@@ -70,11 +71,14 @@ export function OnboardingScreen({ onDone }: Props) {
         );
       case 2:
         return (
-          <View style={styles.chipWrap}>
-            {ALLERGIES.map((a) => (
-              <Chip key={a} label={a} selected={vm.allergies.includes(a)} onPress={() => vm.toggleAllergy(a)} />
-            ))}
-          </View>
+          <>
+            <AllergyNote />
+            <View style={styles.chipWrap}>
+              {ALLERGIES.map((a) => (
+                <Chip key={a} label={a} selected={vm.allergies.includes(a)} onPress={() => vm.toggleAllergy(a)} />
+              ))}
+            </View>
+          </>
         );
       case 3:
         return (

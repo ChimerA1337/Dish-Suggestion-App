@@ -6,7 +6,8 @@ import { Preference, TransportMode } from '../models/types';
 export const CUISINES = ['Svenskt', 'Italienskt', 'Asiatiskt', 'Mexikanskt', 'Indiskt', 'Mellanöstern'];
 export const DISLIKES = ['Koriander', 'Chili', 'Fisk', 'Svamp', 'Lök', 'Paprika'];
 export const ALLERGIES = ['Gluten', 'Laktos', 'Nötter', 'Ägg', 'Skaldjur'];
-export const DIETARY = ['Vegetariskt', 'Veganskt', 'Glutenfritt', 'Laktosfritt', 'Inget särskilt'];
+export const NO_DIET = 'Inget särskilt';
+export const DIETARY = ['Vegetariskt', 'Veganskt', 'Glutenfritt', 'Laktosfritt', NO_DIET];
 export const BUDGETS = [30, 50, 75, 100, 150];
 
 export const ONBOARDING_QUESTIONS = [

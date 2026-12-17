@@ -1,0 +1,218 @@
+{
+  "_generated": "from matching/restrictions.py and scorer.py by matching/export_restrictions.py",
+  "safeAsSpelled": "råkost[0-9a-z_\\u00df-\\u00f6\\u00f8-\\u024f]*|rårak[0-9a-z_\\u00df-\\u00f6\\u00f8-\\u024f]*",
+  "separators": "(?<!\\d),|,(?!\\d)|[;/+&|]|(?<![0-9a-z_\\u00df-\\u00f6\\u00f8-\\u024f])(?:och|eller|samt|med|plus)(?![0-9a-z_\\u00df-\\u00f6\\u00f8-\\u024f])",
+  "restrictionNames": [
+    [
+      "^(?:inget|inga|ingen|nej)(?: sarskilt| sarskild)?$",
+      "none"
+    ],
+    [
+      "\\bvegan|vaxtbasera",
+      "vegan"
+    ],
+    [
+      "vegetari|\\bvego",
+      "vegetarian"
+    ],
+    [
+      "gluten|celiaki|^vete$",
+      "gluten"
+    ],
+    [
+      "laktos",
+      "lactose"
+    ],
+    [
+      "^(?:ko)?mjolk(?:protein\\w*|allergi\\w*| ?fri\\w*)?$",
+      "milk"
+    ],
+    [
+      "skaldjur|kraftdjur|blotdjur|^rak(?:a|or)$",
+      "shellfish"
+    ],
+    [
+      "\\bfisk",
+      "fish"
+    ],
+    [
+      "\\bagg(?!plant)",
+      "egg"
+    ],
+    [
+      "(?<!kokos)(?<!muskot)notter|^not(?:allergi\\w*| ?fri\\w*)?$|^mandel$|^mandlar$|^(?:jord|val|hassel|cashew|pekan|para|pistage)not$|^cashew$|^pistage$",
+      "nuts"
+    ]
+  ],
+  "rules": {
+    "gluten": {
+      "freeLabel": null,
+      "groups": [
+        {
+          "contains": "(?:gluten)|(?:vete)|(?:mjol(?!k))|(?:havre)|(?:\\brag(?!u))|(?:matkorn)|(?:fullkorn)|(?:\\bkorn(?:mjol|gryn|flingor|ris|malt)?\\b)|(?:dinkel)|(?:\\bspelt)|(?:\\bemmer)|(?:enkorn)|(?:kamut)|(?:durum)|(?:semolina)|(?:\\bmanna)|(?:\\bmalt(?!o))|(?:cous ?cous)|(?:kuskus)|(?:bulgh?ur)|(?:seitan)|(?:pasta)|(?:spagh?et+i)|(?:\\bpenne)|(?:makaron)|(?:fusilli)|(?:farfalle)|(?:rigatoni)|(?:lasagn)|(?:tagliatelle)|(?:pappardelle)|(?:fet+uc+in)|(?:linguin)|(?:ravioli)|(?:tortellini)|(?:gnoc+hi)|(?:cannelloni)|(?:orzo)|(?:risoni)|(?:nud(?:l|el))|(?:noodle)|(?:\\bramen)|(?:\\budon)|(?:\\bsoba)|(?:brod)|(?:skorp(?:a|or|smul))|(?:panko)|(?:[kc]rou?ton)|(?:krutong)|(?:crostini)|(?:grissini)|(?:baguet)|(?:ciabatta)|(?:foc+ac+ia)|(?:\\bpita)|(?:\\bnaan)|(?:toast)|(?:limp(?:a|or)\\b)|(?:frall(?:a|or))|(?:bull(?:e|ar|en)\\b)|(?:croissant)|(?:\\bbagel)|(?:tortilla)|(?:\\bwrap)|(?:pizza)|(?:\\bpaj)|(?:paj\\b)|(?:pirog)|(?:deg(?:en|ar)?\\b)|(?:surdeg)|(?:\\bkex)|(?:digestive)|(?:muffin)|(?:musli)|(?:granola)|(?:corn ?flakes)|(?:bechamel)|(?:\\bredning)|(?:paner(?:ad|ing))|(?:schnitzel)|(?:nuggets)|(?:fiskpinn)|(?:kroppkak)|(?:\\bpalt)|(?:blodpudding)|(?:\\bol\\b)|(?:(?:lager|ljus|mork|stark|folk|latt|vete)ol\\b)|(?:pilsner)|(?:\\bporter)|(?:\\bstout)|(?:\\bsoja\\b)|(?:sojasas)|(?:teriyaki)|(?:hoisin)|(?:ostronsas)|(?:ponzu)|(?:worcester)|(?:\\bmiso)|(?:(?:brun|gradd|ost)sas)|(?:smorgasran)|(?:\\bran\\b)|(?:pannkak)|(?:vaff(?:l|el))|(?:crepe)|(?:kak(?:a|an|or)\\b)|(?:tart(?:a|or)\\b)|(?:bakelse)|(?:brioche)|(?:kottbull)",
+          "safe": "(?:\\bbovete\\w*)|(?:johannesbrod\\w*)|(?:fullkornsris\\b)|(?:majstortilla\\w*)|(?:tortillachips)|(?:\\b\\w*(?:mandel|kokos|ris|majs|potatis|kikarts?|tapioka|hirs|teff|quinoa|soja|bon|lins?|not|cashew|amarant|durra|sorghum)mjol\\w*)|(?:(?:curry|chili|tamarind|sesam|vanilj|harissa|krydd|wasabi|tandoori|tikka)pasta\\w*)|(?:pizza(?:krydd|sas|ost|tomat)\\w*)|(?:(?:ris|glas|soja|bon)nud(?:l|el)\\w*)|(?:(?:ris|majs)(?:kak|kex)\\w*)",
+          "freeLabel": "(?<!\\bej )(?<!\\binte )(?<!\\bicke )\\b(?:gluten ?fri\\w*|utan gluten|fri(?:tt|a)? fran gluten)"
+        }
+      ]
+    },
+    "lactose": {
+      "freeLabel": null,
+      "groups": [
+        {
+          "contains": "(?:laktos)|(?:mjolk)|(?:gradd)|(?:smor)|(?:ost)|(?:fraiche)|(?:yogh?urt)|(?:kefir)|(?:fil\\b)|(?:kvarg)|(?:keso)|(?:kesella)|(?:cottage)|(?:cheese)|(?:skyr)|(?:glass)|(?:parmesan)|(?:parmigian)|(?:padano)|(?:pecorino)|(?:mozzarella)|(?:halloumi)|(?:cheddar)|(?:gouda)|(?:\\bbrie)|(?:camembert)|(?:gruyere)|(?:em+ental)|(?:gorgonzola)|(?:roquefort)|(?:stilton)|(?:ricotta)|(?:mascarpone)|(?:burrata)|(?:philadelphia)|(?:boursin)|(?:\\bfeta)|(?:manchego)|(?:provolone)|(?:havarti)|(?:paneer)|(?:labneh)|(?:vassle)|(?:whey)|(?:[ck]asein)|(?:\\bghee)|(?:bechamel)|(?:bregott)|(?:margarin)|(?:pan+a ?cotta)|(?:\\bkola\\b)|(?:nutella)|(?:choklad)|(?:nougat)|(?:pesto)|(?:bearnais)|(?:hollandais)|(?:potatismos)|(?:gratang)|(?:mospulver)|(?:tzatziki)|(?:\\braita)|(?:c(?:ae|ea)sar)|(?:\\branch)|(?:croissant)|(?:carbonara)|(?:tiramisu)|(?:fondue)|(?:vanilj(?:sas|kram))|(?:vitlokssas)|(?:kebabsas)|(?:dressing)|(?:rhode ?island)|(?:pannkak)|(?:vaff(?:l|el))|(?:crepe)|(?:kak(?:a|an|or)\\b)|(?:tart(?:a|or)\\b)|(?:bakelse)|(?:brioche)|(?:kottbull)",
+          "safe": "(?:\\b(?:kokos(?:not)?|havre|mandel|soja|ris|hasselnots?|cashew(?:not)?|art|hampa|vaxt|bovete)(?:mjolk(?!choklad)|gradd)\\w*)|(?:\\b(?:soja|havre)(?:yogh?urt|fraiche|glass|ost)\\w*)|(?:(?:not|nots|mandel|cashew|kakao|shea|kokos|sesam)smor\\w*)|(?:smorgas(?:gurk|krasse|ran)\\w*)|(?:smorgas\\b)|(?:smorbon\\w*)|(?:smorsopp\\w*)|(?:mjolksyr\\w*)|(?:mork ?choklad\\w*)|(?:\\bostron\\w*)|(?:brost\\w*)|(?:rosta[dt]\\w*)|(?:\\brost\\w*)|(?:rostbiff\\w*)|(?:\\bfrost\\w*)|(?:\\bhost\\w*)|(?:\\bkost\\w*)|(?:most\\b)|(?:crostini)|(?:(?:ris|majs)(?:kak|kex)\\w*)",
+          "freeLabel": "(?<!\\bej )(?<!\\binte )(?<!\\bicke )\\b(?:laktos ?fri\\w*|mjolk ?fri\\w*|utan (?:laktos|mjolk)|fri(?:tt|a)? fran (?:laktos|mjolk)|vegan\\w*|vaxtbasera\\w*)"
+        }
+      ]
+    },
+    "milk": {
+      "freeLabel": null,
+      "groups": [
+        {
+          "contains": "(?:laktos)|(?:mjolk)|(?:gradd)|(?:smor)|(?:ost)|(?:fraiche)|(?:yogh?urt)|(?:kefir)|(?:fil\\b)|(?:kvarg)|(?:keso)|(?:kesella)|(?:cottage)|(?:cheese)|(?:skyr)|(?:glass)|(?:parmesan)|(?:parmigian)|(?:padano)|(?:pecorino)|(?:mozzarella)|(?:halloumi)|(?:cheddar)|(?:gouda)|(?:\\bbrie)|(?:camembert)|(?:gruyere)|(?:em+ental)|(?:gorgonzola)|(?:roquefort)|(?:stilton)|(?:ricotta)|(?:mascarpone)|(?:burrata)|(?:philadelphia)|(?:boursin)|(?:\\bfeta)|(?:manchego)|(?:provolone)|(?:havarti)|(?:paneer)|(?:labneh)|(?:vassle)|(?:whey)|(?:[ck]asein)|(?:\\bghee)|(?:bechamel)|(?:bregott)|(?:margarin)|(?:pan+a ?cotta)|(?:\\bkola\\b)|(?:nutella)|(?:choklad)|(?:nougat)|(?:pesto)|(?:bearnais)|(?:hollandais)|(?:potatismos)|(?:gratang)|(?:mospulver)|(?:tzatziki)|(?:\\braita)|(?:c(?:ae|ea)sar)|(?:\\branch)|(?:croissant)|(?:carbonara)|(?:tiramisu)|(?:fondue)|(?:vanilj(?:sas|kram))|(?:vitlokssas)|(?:kebabsas)|(?:dressing)|(?:rhode ?island)|(?:pannkak)|(?:vaff(?:l|el))|(?:crepe)|(?:kak(?:a|an|or)\\b)|(?:tart(?:a|or)\\b)|(?:bakelse)|(?:brioche)|(?:kottbull)",
+          "safe": "(?:\\b(?:kokos(?:not)?|havre|mandel|soja|ris|hasselnots?|cashew(?:not)?|art|hampa|vaxt|bovete)(?:mjolk(?!choklad)|gradd)\\w*)|(?:\\b(?:soja|havre)(?:yogh?urt|fraiche|glass|ost)\\w*)|(?:(?:not|nots|mandel|cashew|kakao|shea|kokos|sesam)smor\\w*)|(?:smorgas(?:gurk|krasse|ran)\\w*)|(?:smorgas\\b)|(?:smorbon\\w*)|(?:smorsopp\\w*)|(?:mjolksyr\\w*)|(?:mork ?choklad\\w*)|(?:\\bostron\\w*)|(?:brost\\w*)|(?:rosta[dt]\\w*)|(?:\\brost\\w*)|(?:rostbiff\\w*)|(?:\\bfrost\\w*)|(?:\\bhost\\w*)|(?:\\bkost\\w*)|(?:most\\b)|(?:crostini)|(?:(?:ris|majs)(?:kak|kex)\\w*)",
+          "freeLabel": "(?<!\\bej )(?<!\\binte )(?<!\\bicke )\\b(?:mjolk ?fri\\w*|utan mjolk|fri(?:tt|a)? fran mjolk)"
+        }
+      ]
+    },
+    "nuts": {
+      "freeLabel": null,
+      "groups": [
+        {
+          "contains": "(?:notter)|(?:\\bnot)|(?:\\wnot)|(?:mandel)|(?:mandlar)|(?:cashew)|(?:pista(?:ge|sch|ch|c))|(?:pe[ck]an)|(?:ma[ck]adamia)|(?:hassel)|(?:marsipan)|(?:nougat)|(?:nutella)|(?:krokant)|(?:amarett)|(?:frangipan)|(?:pralin)|(?:gianduj)|(?:mazarin)|(?:biskvi)|(?:baklava)|(?:dukka)|(?:pesto)|(?:\\bsatay)|(?:musli)|(?:granola)|(?:peanut)|(?:walnut)|(?:hazelnut)|(?:almond)",
+          "safe": "(?:muskotnot\\w*)|(?:kokosnot\\w*)|(?:butternot\\w*)|(?:\\bpinot\\b)|(?:mandelpotatis\\w*)|(?:hasselback\\w*)|(?:\\bnot(?:kott|fars|biff|stek|lever|hogrev|bog|rev|rostbiff|entreco|lagg|tunga|hjarta|njur|buljong|fond|korv|talg|gryt|innanlar|ytterfile|file|bringa|marg|kind|kotlett|svans)\\w*)|(?:(?:kott|fars(?!k)|biff|flask|kalv|lamm|hogrev|grytbit)\\w*[ ;]+(?:av )?not\\b)|(?:\\bnot\\b[ ;]+\\w*(?:kott|fars(?!k)|biff|flask|kalv|lamm|hogrev|grytbit)\\w*)",
+          "freeLabel": "(?<!\\bej )(?<!\\binte )(?<!\\bicke )\\b(?:not ?fri\\w*|utan notter|fri(?:tt|a)? fran notter)"
+        }
+      ]
+    },
+    "egg": {
+      "freeLabel": null,
+      "groups": [
+        {
+          "contains": "(?:agg)|(?:ma[jy]on+)|(?:\\bmayo)|(?:aioli)|(?:remoulad)|(?:bearnais)|(?:hollandais)|(?:marang)|(?:omelett)|(?:frittata)|(?:quorn)|(?:nud(?:l|el))|(?:noodle)|(?:farsk pasta)|(?:tagliatelle)|(?:pappardelle)|(?:fet+uc+in)|(?:ravioli)|(?:tortellini)|(?:gnoc+hi)|(?:glass)|(?:c(?:ae|ea)sar)|(?:carbonara)|(?:tiramisu)|(?:tartar)|(?:paner(?:ad|ing))|(?:albumin)|(?:vanilj(?:sas|kram))|(?:vitlokssas)|(?:kebabsas)|(?:dressing)|(?:rhode ?island)|(?:pannkak)|(?:vaff(?:l|el))|(?:crepe)|(?:kak(?:a|an|or)\\b)|(?:tart(?:a|or)\\b)|(?:bakelse)|(?:brioche)|(?:kottbull)",
+          "safe": "(?:aggplant\\w*)|(?:\\bmaggi\\b)|(?:(?:flask|lamm|kalv|ox|not|gris|vildsvins)lagg\\w*)|(?:\\blagg\\b)|(?:palagg\\w*)|(?:(?:ris|glas|soja|bon)nud(?:l|el)\\w*)|(?:(?:ris|majs)(?:kak|kex)\\w*)",
+          "freeLabel": "(?<!\\bej )(?<!\\binte )(?<!\\bicke )\\b(?:agg ?fri\\w*|utan agg|fri(?:tt|a)? fran agg)"
+        }
+      ]
+    },
+    "shellfish": {
+      "freeLabel": null,
+      "groups": [
+        {
+          "contains": "(?:skaldjur)|(?:rak(?:a|or|an|orna)\\b)|(?:\\brak(?!t|ad|ning))|(?:scampi)|(?:krafta\\b)|(?:kraftor)|(?:kraftst?jart)|(?:havskraft)|(?:krabb)|(?:\\bcrab)|(?:hummer)|(?:langust)|(?:mussl)|(?:mussel)|(?:ostron)|(?:blackfisk)|(?:[ck]alamar)|(?:squid)|(?:octopus)|(?:\\bsnackor)|(?:shrimp)|(?:prawn)|(?:\\bkrill)|(?:surimi)|(?:paella)|(?:bouillabaisse)|(?:tom yum)|(?:currypasta)|(?:kimchi)",
+          "safe": "(?:ostronskivling\\w*)|(?:\\brarak\\w*)",
+          "freeLabel": "(?<!\\bej )(?<!\\binte )(?<!\\bicke )\\b(?:skaldjurs? ?fri\\w*|utan skaldjur)"
+        }
+      ]
+    },
+    "fish": {
+      "freeLabel": null,
+      "groups": [
+        {
+          "contains": "(?:fisk)|(?:\\bfish)|(?:(?<!f)lax)|(?:torsk)|(?:sill)|(?:stromming)|(?:matjes)|(?:makrill)|(?:sardin)|(?:sardell)|(?:ansjovis)|(?:\\bkolja)|(?:spatta)|(?:\\bgos(?:file\\w*)?\\b)|(?:\\bgadd)|(?:abborr)|(?:\\bsej(?:file\\w*|rygg\\w*)?\\b)|(?:\\bhoki)|(?:pangasius)|(?:tilapia)|(?:roding)|(?:\\bsik(?:file\\w*|rom)?\\b)|(?:regnbag)|(?:\\boring)|(?:piggvar)|(?:sjotung)|(?:marulk)|(?:flundr)|(?:\\bal\\b(?! dente))|(?:braxen)|(?:havskatt)|(?:forell)|(?:gravad)|(?:bockling)|(?:\\btuna)|(?:[kc]aviar)|(?:(?:loj|stenbits|lax|forell|torsk)rom\\b)|(?:\\brom(?:sas)?\\b)|(?:surimi)|(?:bonito)|(?:\\bdashi)|(?:sushi)|(?:sashimi)|(?:worcester)|(?:c(?:ae|ea)sar)|(?:kimchi)|(?:currypasta)|(?:bouillabaisse)",
+          "safe": "(?:sushiris\\b)",
+          "freeLabel": null
+        }
+      ]
+    },
+    "vegetarian": {
+      "freeLabel": "(?<!\\bej )(?<!\\binte )(?<!\\bicke )\\b(?:vegetari\\w*|vego\\w*|kott ?fri\\w*|quorn\\w*|oumph\\w*|vegan\\w*|vaxtbasera\\w*)",
+      "groups": [
+        {
+          "contains": "(?:kott)|(?:fars(?!k))|(?:biff(?!tomat))|(?:kyckling(?!agg))|(?:\\bhons(?!agg))|(?:kalkon)|(?:tupp)|(?:fagel)|(?:\\bank(?:a|or|an|brost|lar|fett|file)\\b)|(?:\\band(?:e|brost|file)\\b)|(?:\\b(?:vild|gras)and\\b)|(?:\\bgas(?:brost|fett)?\\b)|(?:vaktel(?!agg))|(?:fasan)|(?:struts)|(?:flask(?!(?:a|or|an)\\b))|(?:gris(?!sini))|(?:svin(?!ager))|(?:pork)|(?:bacon)|(?:korv)|(?:w[uo]rst)|(?:vurst)|(?:skink)|(?:salami)|(?:chorizo)|(?:pep+eroni)|(?:prosciutto)|(?:pancetta)|(?:guanciale)|(?:serrano(?!chili|peppar))|(?:bresaola)|(?:mortadella)|(?:nduja)|(?:\\bspeck)|(?:kabanos)|(?:\\bister)|(?:talg\\b)|(?:spack\\b)|(?:kass[e]?ler)|(?:karre)|(?:kotlett)|(?:entreco)|(?:hogrev)|(?:brisket)|(?:pastrami)|(?:\\bribs\\b)|(?:spareribs)|(?:revben)|(?:stek(?:en|ar)?\\b)|(?:\\box(?!al))|(?:kalv)|(?:(?<!f)lamm)|(?:\\bfar\\b)|(?:\\bvilt)|(?:\\balg\\b)|(?:hjort(?!ron))|(?:radjur)|(?:\\bren(?:skav|kott|file|stek))|(?:kanin)|(?:\\bhare\\b)|(?:\\bnot\\b)|(?:\\bnot(?:kott|fars|biff|stek|lever|hogrev|bog|rev|rostbiff|entreco|lagg|tunga|hjarta|njur|buljong|fond|korv|talg|gryt|innanlar|ytterfile|file|bringa|marg|kind|kotlett|svans))|(?:beef)|(?:chicken)|(?:hamburg(?:are|er))|(?:kebab)|(?:gyros)|(?:shawarma)|(?:wallenberg)|(?:lever(?!ans))|(?:njur)|(?:pressylta)|(?:blod(?:pudding|korv|palt))|(?:\\bpalt)|(?:kroppkak)|(?:\\bpate\\b)|(?:\\blagg\\b)|(?:\\bbog\\b)|(?:benmarg)|(?:margben)|(?:kalops)|(?:\\bpytt)|(?:charkuteri)|(?:palagg)|(?:\\bfile(?:er)?\\b)|(?:grytbit)|(?:\\bflott\\b)|(?:animalisk)|(?:buljong)|(?:fond(?!ue|ant))|(?:gelatin)|(?:marshmallow)|(?:schnitzel)|(?:nuggets)",
+          "safe": "(?:fruktkott\\w*)|(?:bambuskott\\w*)|(?:korvbrod\\w*)|(?:hamburg(?:are?|er)(?:brod|ost|dressing)\\w*)|(?:\\b(?:soja|quorn|tofu|svamp|gronsaks?|rodbets?|halloumi|lins|bon|kikarts|art|morots)(?:fars(?!k)|biff|korv|burgare|bullar|buljong|fond|schnitzel|nuggets)\\w*)",
+          "freeLabel": null
+        },
+        {
+          "contains": "(?:fisk)|(?:\\bfish)|(?:(?<!f)lax)|(?:torsk)|(?:sill)|(?:stromming)|(?:matjes)|(?:makrill)|(?:sardin)|(?:sardell)|(?:ansjovis)|(?:\\bkolja)|(?:spatta)|(?:\\bgos(?:file\\w*)?\\b)|(?:\\bgadd)|(?:abborr)|(?:\\bsej(?:file\\w*|rygg\\w*)?\\b)|(?:\\bhoki)|(?:pangasius)|(?:tilapia)|(?:roding)|(?:\\bsik(?:file\\w*|rom)?\\b)|(?:regnbag)|(?:\\boring)|(?:piggvar)|(?:sjotung)|(?:marulk)|(?:flundr)|(?:\\bal\\b(?! dente))|(?:braxen)|(?:havskatt)|(?:forell)|(?:gravad)|(?:bockling)|(?:\\btuna)|(?:[kc]aviar)|(?:(?:loj|stenbits|lax|forell|torsk)rom\\b)|(?:\\brom(?:sas)?\\b)|(?:surimi)|(?:bonito)|(?:\\bdashi)|(?:sushi)|(?:sashimi)|(?:worcester)|(?:c(?:ae|ea)sar)|(?:kimchi)|(?:currypasta)|(?:bouillabaisse)",
+          "safe": "(?:sushiris\\b)",
+          "freeLabel": null
+        },
+        {
+          "contains": "(?:skaldjur)|(?:rak(?:a|or|an|orna)\\b)|(?:\\brak(?!t|ad|ning))|(?:scampi)|(?:krafta\\b)|(?:kraftor)|(?:kraftst?jart)|(?:havskraft)|(?:krabb)|(?:\\bcrab)|(?:hummer)|(?:langust)|(?:mussl)|(?:mussel)|(?:ostron)|(?:blackfisk)|(?:[ck]alamar)|(?:squid)|(?:octopus)|(?:\\bsnackor)|(?:shrimp)|(?:prawn)|(?:\\bkrill)|(?:surimi)|(?:paella)|(?:bouillabaisse)|(?:tom yum)|(?:currypasta)|(?:kimchi)",
+          "safe": "(?:ostronskivling\\w*)|(?:\\brarak\\w*)",
+          "freeLabel": "(?<!\\bej )(?<!\\binte )(?<!\\bicke )\\b(?:skaldjurs? ?fri\\w*|utan skaldjur)"
+        }
+      ]
+    },
+    "vegan": {
+      "freeLabel": "(?<!\\bej )(?<!\\binte )(?<!\\bicke )\\b(?:vegan\\w*|vaxtbasera\\w*)",
+      "groups": [
+        {
+          "contains": "(?:kott)|(?:fars(?!k))|(?:biff(?!tomat))|(?:kyckling(?!agg))|(?:\\bhons(?!agg))|(?:kalkon)|(?:tupp)|(?:fagel)|(?:\\bank(?:a|or|an|brost|lar|fett|file)\\b)|(?:\\band(?:e|brost|file)\\b)|(?:\\b(?:vild|gras)and\\b)|(?:\\bgas(?:brost|fett)?\\b)|(?:vaktel(?!agg))|(?:fasan)|(?:struts)|(?:flask(?!(?:a|or|an)\\b))|(?:gris(?!sini))|(?:svin(?!ager))|(?:pork)|(?:bacon)|(?:korv)|(?:w[uo]rst)|(?:vurst)|(?:skink)|(?:salami)|(?:chorizo)|(?:pep+eroni)|(?:prosciutto)|(?:pancetta)|(?:guanciale)|(?:serrano(?!chili|peppar))|(?:bresaola)|(?:mortadella)|(?:nduja)|(?:\\bspeck)|(?:kabanos)|(?:\\bister)|(?:talg\\b)|(?:spack\\b)|(?:kass[e]?ler)|(?:karre)|(?:kotlett)|(?:entreco)|(?:hogrev)|(?:brisket)|(?:pastrami)|(?:\\bribs\\b)|(?:spareribs)|(?:revben)|(?:stek(?:en|ar)?\\b)|(?:\\box(?!al))|(?:kalv)|(?:(?<!f)lamm)|(?:\\bfar\\b)|(?:\\bvilt)|(?:\\balg\\b)|(?:hjort(?!ron))|(?:radjur)|(?:\\bren(?:skav|kott|file|stek))|(?:kanin)|(?:\\bhare\\b)|(?:\\bnot\\b)|(?:\\bnot(?:kott|fars|biff|stek|lever|hogrev|bog|rev|rostbiff|entreco|lagg|tunga|hjarta|njur|buljong|fond|korv|talg|gryt|innanlar|ytterfile|file|bringa|marg|kind|kotlett|svans))|(?:beef)|(?:chicken)|(?:hamburg(?:are|er))|(?:kebab)|(?:gyros)|(?:shawarma)|(?:wallenberg)|(?:lever(?!ans))|(?:njur)|(?:pressylta)|(?:blod(?:pudding|korv|palt))|(?:\\bpalt)|(?:kroppkak)|(?:\\bpate\\b)|(?:\\blagg\\b)|(?:\\bbog\\b)|(?:benmarg)|(?:margben)|(?:kalops)|(?:\\bpytt)|(?:charkuteri)|(?:palagg)|(?:\\bfile(?:er)?\\b)|(?:grytbit)|(?:\\bflott\\b)|(?:animalisk)|(?:buljong)|(?:fond(?!ue|ant))|(?:gelatin)|(?:marshmallow)|(?:schnitzel)|(?:nuggets)",
+          "safe": "(?:fruktkott\\w*)|(?:bambuskott\\w*)|(?:korvbrod\\w*)|(?:hamburg(?:are?|er)(?:brod|ost|dressing)\\w*)|(?:\\b(?:soja|quorn|tofu|svamp|gronsaks?|rodbets?|halloumi|lins|bon|kikarts|art|morots)(?:fars(?!k)|biff|korv|burgare|bullar|buljong|fond|schnitzel|nuggets)\\w*)",
+          "freeLabel": null
+        },
+        {
+          "contains": "(?:fisk)|(?:\\bfish)|(?:(?<!f)lax)|(?:torsk)|(?:sill)|(?:stromming)|(?:matjes)|(?:makrill)|(?:sardin)|(?:sardell)|(?:ansjovis)|(?:\\bkolja)|(?:spatta)|(?:\\bgos(?:file\\w*)?\\b)|(?:\\bgadd)|(?:abborr)|(?:\\bsej(?:file\\w*|rygg\\w*)?\\b)|(?:\\bhoki)|(?:pangasius)|(?:tilapia)|(?:roding)|(?:\\bsik(?:file\\w*|rom)?\\b)|(?:regnbag)|(?:\\boring)|(?:piggvar)|(?:sjotung)|(?:marulk)|(?:flundr)|(?:\\bal\\b(?! dente))|(?:braxen)|(?:havskatt)|(?:forell)|(?:gravad)|(?:bockling)|(?:\\btuna)|(?:[kc]aviar)|(?:(?:loj|stenbits|lax|forell|torsk)rom\\b)|(?:\\brom(?:sas)?\\b)|(?:surimi)|(?:bonito)|(?:\\bdashi)|(?:sushi)|(?:sashimi)|(?:worcester)|(?:c(?:ae|ea)sar)|(?:kimchi)|(?:currypasta)|(?:bouillabaisse)",
+          "safe": "(?:sushiris\\b)",
+          "freeLabel": null
+        },
+        {
+          "contains": "(?:skaldjur)|(?:rak(?:a|or|an|orna)\\b)|(?:\\brak(?!t|ad|ning))|(?:scampi)|(?:krafta\\b)|(?:kraftor)|(?:kraftst?jart)|(?:havskraft)|(?:krabb)|(?:\\bcrab)|(?:hummer)|(?:langust)|(?:mussl)|(?:mussel)|(?:ostron)|(?:blackfisk)|(?:[ck]alamar)|(?:squid)|(?:octopus)|(?:\\bsnackor)|(?:shrimp)|(?:prawn)|(?:\\bkrill)|(?:surimi)|(?:paella)|(?:bouillabaisse)|(?:tom yum)|(?:currypasta)|(?:kimchi)",
+          "safe": "(?:ostronskivling\\w*)|(?:\\brarak\\w*)",
+          "freeLabel": "(?<!\\bej )(?<!\\binte )(?<!\\bicke )\\b(?:skaldjurs? ?fri\\w*|utan skaldjur)"
+        },
+        {
+          "contains": "(?:laktos)|(?:mjolk)|(?:gradd)|(?:smor)|(?:ost)|(?:fraiche)|(?:yogh?urt)|(?:kefir)|(?:fil\\b)|(?:kvarg)|(?:keso)|(?:kesella)|(?:cottage)|(?:cheese)|(?:skyr)|(?:glass)|(?:parmesan)|(?:parmigian)|(?:padano)|(?:pecorino)|(?:mozzarella)|(?:halloumi)|(?:cheddar)|(?:gouda)|(?:\\bbrie)|(?:camembert)|(?:gruyere)|(?:em+ental)|(?:gorgonzola)|(?:roquefort)|(?:stilton)|(?:ricotta)|(?:mascarpone)|(?:burrata)|(?:philadelphia)|(?:boursin)|(?:\\bfeta)|(?:manchego)|(?:provolone)|(?:havarti)|(?:paneer)|(?:labneh)|(?:vassle)|(?:whey)|(?:[ck]asein)|(?:\\bghee)|(?:bechamel)|(?:bregott)|(?:margarin)|(?:pan+a ?cotta)|(?:\\bkola\\b)|(?:nutella)|(?:choklad)|(?:nougat)|(?:pesto)|(?:bearnais)|(?:hollandais)|(?:potatismos)|(?:gratang)|(?:mospulver)|(?:tzatziki)|(?:\\braita)|(?:c(?:ae|ea)sar)|(?:\\branch)|(?:croissant)|(?:carbonara)|(?:tiramisu)|(?:fondue)|(?:vanilj(?:sas|kram))|(?:vitlokssas)|(?:kebabsas)|(?:dressing)|(?:rhode ?island)|(?:pannkak)|(?:vaff(?:l|el))|(?:crepe)|(?:kak(?:a|an|or)\\b)|(?:tart(?:a|or)\\b)|(?:bakelse)|(?:brioche)|(?:kottbull)",
+          "safe": "(?:\\b(?:kokos(?:not)?|havre|mandel|soja|ris|hasselnots?|cashew(?:not)?|art|hampa|vaxt|bovete)(?:mjolk(?!choklad)|gradd)\\w*)|(?:\\b(?:soja|havre)(?:yogh?urt|fraiche|glass|ost)\\w*)|(?:(?:not|nots|mandel|cashew|kakao|shea|kokos|sesam)smor\\w*)|(?:smorgas(?:gurk|krasse|ran)\\w*)|(?:smorgas\\b)|(?:smorbon\\w*)|(?:smorsopp\\w*)|(?:mjolksyr\\w*)|(?:mork ?choklad\\w*)|(?:\\bostron\\w*)|(?:brost\\w*)|(?:rosta[dt]\\w*)|(?:\\brost\\w*)|(?:rostbiff\\w*)|(?:\\bfrost\\w*)|(?:\\bhost\\w*)|(?:\\bkost\\w*)|(?:most\\b)|(?:crostini)|(?:(?:ris|majs)(?:kak|kex)\\w*)",
+          "freeLabel": "(?<!\\bej )(?<!\\binte )(?<!\\bicke )\\b(?:mjolk ?fri\\w*|utan mjolk|fri(?:tt|a)? fran mjolk)"
+        },
+        {
+          "contains": "(?:agg)|(?:ma[jy]on+)|(?:\\bmayo)|(?:aioli)|(?:remoulad)|(?:bearnais)|(?:hollandais)|(?:marang)|(?:omelett)|(?:frittata)|(?:quorn)|(?:nud(?:l|el))|(?:noodle)|(?:farsk pasta)|(?:tagliatelle)|(?:pappardelle)|(?:fet+uc+in)|(?:ravioli)|(?:tortellini)|(?:gnoc+hi)|(?:glass)|(?:c(?:ae|ea)sar)|(?:carbonara)|(?:tiramisu)|(?:tartar)|(?:paner(?:ad|ing))|(?:albumin)|(?:vanilj(?:sas|kram))|(?:vitlokssas)|(?:kebabsas)|(?:dressing)|(?:rhode ?island)|(?:pannkak)|(?:vaff(?:l|el))|(?:crepe)|(?:kak(?:a|an|or)\\b)|(?:tart(?:a|or)\\b)|(?:bakelse)|(?:brioche)|(?:kottbull)",
+          "safe": "(?:aggplant\\w*)|(?:\\bmaggi\\b)|(?:(?:flask|lamm|kalv|ox|not|gris|vildsvins)lagg\\w*)|(?:\\blagg\\b)|(?:palagg\\w*)|(?:(?:ris|glas|soja|bon)nud(?:l|el)\\w*)|(?:(?:ris|majs)(?:kak|kex)\\w*)",
+          "freeLabel": "(?<!\\bej )(?<!\\binte )(?<!\\bicke )\\b(?:agg ?fri\\w*|utan agg|fri(?:tt|a)? fran agg)"
+        },
+        {
+          "contains": "(?:honung(?!smelon|sros|sskivling))|(?:\\bbivax)|(?:shellack)|(?:karmin)|(?:\\bvego)|(?:\\bvegetari)",
+          "safe": null,
+          "freeLabel": null
+        }
+      ]
+    },
+    "none": {
+      "freeLabel": null,
+      "groups": []
+    }
+  },
+  "synonyms": {
+    "kottfars": "kottfars",
+    "fars": "kottfars",
+    "krossad": "krossad",
+    "krossade": "krossad",
+    "tomat": "tomat",
+    "tomater": "tomat",
+    "not": "not",
+    "notter": "not",
+    "mandel": "not",
+    "valnot": "not",
+    "valnotter": "not",
+    "jordnot": "not",
+    "jordnotter": "not",
+    "hasselnott": "not",
+    "hasselnottter": "not",
+    "cashewnot": "not",
+    "cashewnotter": "not",
+    "notmix": "not",
+    "pistage": "not",
+    "gradde": "gradde",
+    "vispgradde": "gradde",
+    "matlagningsgradde": "gradde",
+    "morot": "morot",
+    "morotter": "morot",
+    "lok": "lok",
+    "potatis": "potatis",
+    "potatisar": "potatis"
+  },
+  "pluralSuffixes": [
+    "arna",
+    "erna",
+    "orna",
+    "ar",
+    "er",
+    "or",
+    "en",
+    "n",
+    "s"
+  ]
+}

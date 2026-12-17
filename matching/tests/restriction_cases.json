@@ -881,5 +881,8 @@
   {"kind": "diet", "restriction": "INGET SÄRSKILT", "ingredient": "Mjölk", "excluded": false},
   {"kind": "diet", "restriction": "INGET SÄRSKILT", "ingredient": "Ägg", "excluded": false},
   {"kind": "diet", "restriction": "INGET SÄRSKILT", "ingredient": "Räkor", "excluded": false},
-  {"kind": "diet", "restriction": "INGET SÄRSKILT", "ingredient": "Mandel", "excluded": false}
+  {"kind": "diet", "restriction": "INGET SÄRSKILT", "ingredient": "Mandel", "excluded": false},
+  {"kind": "allergy", "restriction": "Gluten", "ingredient": "Glutenfri; vetemjöl", "excluded": true},
+  {"kind": "allergy", "restriction": "Nötter", "ingredient": "Nötfri, pinjenötter", "excluded": true},
+  {"kind": "allergy", "restriction": "Laktos", "ingredient": "Mjölkfri och fårost", "excluded": true}
 ]

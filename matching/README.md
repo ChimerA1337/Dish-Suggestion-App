@@ -9,6 +9,7 @@ Dish Suggestion App. No I/O in `scorer.py`; FastAPI wrapper in `engine.py`.
 |---|---|
 | `matching/scorer.py` | Pure functions: hard filters + sub-scores + `rank()`. Operates on plain dicts. |
 | `matching/restrictions.py` | Pure allergy and diet rules on ingredient names. Also used by the backend's fallback scorer. |
+| `matching/export_restrictions.py` | Writes those patterns to the app's `restrictionRules.json`. |
 | `matching/models.py` | Pydantic models for the `POST /score` contract. |
 | `matching/engine.py` | FastAPI app: `POST /score`, `GET /health`. |
 | `matching/tests/test_scorer.py`, `test_restrictions.py` | pytest suite. |
@@ -96,7 +97,10 @@ diet has **no effect**, so add a rule before offering one in the app.
 - It cannot see what a product's label says, such as traces or milk powder in a sausage.
 
 To change a rule, add the case to `tests/restriction_cases.json` first. The engine and the backend
-fallback both run that file. Its fields are `kind` (`allergy` or `diet`), `restriction`,
+fallback both run that file.
+Then run `python -m matching.export_restrictions`, which writes the patterns to
+`app/src/models/restrictionRules.json` (a test fails while it is out of date). The app runs the
+same cases. Its fields are `kind` (`allergy` or `diet`), `restriction`,
 `ingredient` and `excluded`.
 
 ## Fuzzy name matching

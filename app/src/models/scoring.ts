@@ -1,6 +1,7 @@
 import { daysUntil } from '../utils';
 import { PantryItem, Preference, Product, Recipe, Store, Suggestion, TransportMode } from './types';
 import { recipeTotalCostSek } from './recipe';
+import { breaksRestriction, namesMatch } from './restrictions';
 import { fastestTravel } from './transport';
 
 // Pure domain logic: no I/O, no React. Mirrors the backend scoring contract
@@ -59,14 +60,6 @@ export function ingredientMatchesPantry(ingredientName: string, item: PantryItem
   const aliases = INGREDIENT_ALIASES[ing] ?? [];
   return aliases.some((a) => pan.includes(a) || ing.includes(a));
 }
-
-const ALLERGEN_KEYWORDS: Record<string, string[]> = {
-  gluten: ['vetemjöl', 'mjöl', 'ströbröd', 'pasta', 'spaghetti', 'penne', 'tortilla', 'pannkaksmix'],
-  laktos: ['mjölk', 'grädde', 'vispgrädde', 'smör', 'ost', 'parmesan'],
-  nötter: ['nötter', 'mandel', 'hasselnöt'],
-  ägg: ['ägg'],
-  skaldjur: ['räkor', 'skaldjur', 'kräftor'],
-};
 
 export interface ScoringContext {
   pantry: PantryItem[];
@@ -148,20 +141,18 @@ export function scoreRecipe(recipe: Recipe, ctx: ScoringContext): Omit<Suggestio
   };
 }
 
-/** Recept som strider mot allergier/kosthållning filtreras bort helt. */
+/**
+ * Recept som strider mot allergier/kosthållning filtreras bort helt. Bedöms på
+ * ingredienserna, aldrig på receptets egna taggar (samma som `restriction_reason`
+ * i matching/scorer.py).
+ */
 export function violatesRestrictions(recipe: Recipe, prefs: Preference): boolean {
-  const ingNames = recipe.ingredients.map((i) => normalize(i.name));
-  for (const allergy of prefs.allergies) {
-    const keywords = ALLERGEN_KEYWORDS[normalize(allergy)] ?? [normalize(allergy)];
-    if (ingNames.some((n) => keywords.some((k) => n.includes(k)))) return true;
-  }
-  const wantsVeg = prefs.dietary.some((d) => d.toLowerCase().includes('vegetarisk'));
-  const wantsVegan = prefs.dietary.some((d) => d.toLowerCase().includes('vegan'));
-  const isVeg = recipe.dietary.some((d) => d.toLowerCase().includes('vegetarisk'));
-  const isVegan = recipe.dietary.some((d) => d.toLowerCase().includes('vegan'));
-  if (wantsVegan && !isVegan) return true;
-  if (wantsVeg && !isVeg) return true;
-  return false;
+  const names = recipe.ingredients.map((i) => i.name);
+  return (
+    prefs.allergies.some((allergy) =>
+      names.some((name) => breaksRestriction(allergy, name) ?? namesMatch(name, allergy)),
+    ) || prefs.dietary.some((diet) => names.some((name) => breaksRestriction(diet, name)))
+  );
 }
 
 /** Filtrerar, poängsätter och rangordnar recept till de `limit` bästa förslagen. */

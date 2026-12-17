@@ -51,7 +51,14 @@ export function IdagScreen({ navigation }: Props) {
             <RefreshControl refreshing={vm.refreshing} onRefresh={vm.refresh} tintColor={colors.accent} colors={[colors.accent]} progressBackgroundColor={colors.surface} />
           }
           ListEmptyComponent={
-            <Text style={styles.empty}>Inga förslag just nu. Kontrollera dina preferenser i Profil.</Text>
+            vm.restrictions.length > 0 ? (
+              <View>
+                <Text style={styles.emptyTitle}>Inga recept passar dina allergier och din kost</Text>
+                <Text style={styles.empty}>Vi har inget recept som passar: {vm.restrictions.join(', ')}.</Text>
+              </View>
+            ) : (
+              <Text style={styles.empty}>Inga förslag just nu. Kontrollera dina preferenser i Profil.</Text>
+            )
           }
         />
       )}
@@ -71,5 +78,6 @@ const useStyles = makeStyles((c) => ({
   },
   loader: { marginTop: 60 },
   list: { paddingBottom: 24 },
-  empty: { textAlign: 'center', color: c.textMuted, marginTop: 40 },
+  emptyTitle: { textAlign: 'center', color: c.text, fontSize: 18, fontWeight: '700', marginTop: 40 },
+  empty: { textAlign: 'center', color: c.textMuted, marginTop: 8 },
 }));

@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 import { makeStyles, useTheme } from '../theme';
-import { PriceTag } from '../components';
+import { AllergyNote, PriceTag } from '../components';
 import { RootStackParamList } from '../navigation';
 import { useRecipeViewModel } from '../viewmodels';
 
@@ -23,7 +23,7 @@ type Props = {
 export function RecipeScreen({ route, navigation }: Props) {
   const styles = useStyles();
   const { colors } = useTheme();
-  const { recipe, haveHome, toggleHaveHome, costPerServingSek, addMissingToShoppingList } =
+  const { recipe, hasAllergies, haveHome, toggleHaveHome, costPerServingSek, addMissingToShoppingList } =
     useRecipeViewModel(route.params.recipeId);
 
   if (!recipe) {
@@ -61,6 +61,7 @@ export function RecipeScreen({ route, navigation }: Props) {
       <PriceTag amountSek={costPerServingSek} label="/portion (uppskattat)" emphasize />
 
       <Text style={styles.sectionTitle}>Ingredienser</Text>
+      {hasAllergies && <AllergyNote />}
       {recipe.ingredients.map((ing, idx) => (
         <TouchableOpacity
           key={`${ing.name}-${idx}`}

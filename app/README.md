@@ -58,6 +58,8 @@ Se `AGENTS.md` för reglerna per lager.
 
 1. **Onboarding** – flerstegsquiz: favoritkök, ogillat, allergier, kosthållning,
    budget per mål i SEK, hushållsstorlek och färdsätt (flera går att välja).
+   Allergier och kosthållning filtreras på ingrediensernas namn (`src/models/restrictions.ts`,
+   mönster genererade från `matching/restrictions.py`). Idag säger ifrån om inget recept klarar dem.
 2. **Idag** – förslagskort med pris per portion och totalt i SEK, restid till butik,
    märkning "X varor går ut snart", saknade ingredienser samt knappar för
    "Visa recept" och "Lägg till i inköpslista".

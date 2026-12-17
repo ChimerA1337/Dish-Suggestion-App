@@ -31,18 +31,15 @@ agent tool) without the Claude project this started in. Read this first, then `A
 
 ## Start here (updated 2026-12-18, from the T3 Code session)
 
-**Next task: fix the app's allergy and diet filter, before connecting the app to the backend.**
-The two Python scorers are fixed; the app is not.
+**The allergy and diet filter is fixed everywhere** (engine, backend fallback and app). All three
+run `matching/tests/restriction_cases.json`.
 
-- **Fixed: `matching/scorer.py` and `fallback_score`.** Both use `matching/restrictions.py` and
-  exclude a recipe that breaks an allergy or diet, also through an optional ingredient. The rules
-  and their limits are in `matching/README.md`.
-- **Remaining: `violatesRestrictions` in `app/src/models/scoring.ts`.** It strips å/ä/ö from
-  ingredient names but not from `ALLERGEN_KEYWORDS`, so vetemjöl, mjölk, mandel and räkor all get
-  through. It also ignores "Glutenfritt" and "Laktosfritt", and trusts each recipe's `dietary` tag:
-  the demo "Pasta aglio e olio" is tagged `veganskt` but contains Parmesan.
-- Done when: the app passes every case in `matching/tests/restriction_cases.json` in a Jest test.
-  Both Python suites already run that file.
+- The rules live in `matching/restrictions.py`; their limits are in `matching/README.md`. After
+  changing them, run `python -m matching.export_restrictions` to update the app's copy
+  (`app/src/models/restrictionRules.json`). The app's evaluator, `app/src/models/restrictions.ts`,
+  mirrors the Python logic by hand, so change both when the logic changes.
+- The app warns that only ingredient names are checked (onboarding, and the recipe view for users
+  with allergies). The Recept tab still lists the whole catalogue, unfiltered.
 
 Other gaps found while reading the code:
 

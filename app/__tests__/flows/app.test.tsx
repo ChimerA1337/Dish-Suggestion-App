@@ -1,6 +1,9 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Alert, ColorSchemeName, StyleSheet } from 'react-native';
 import App from '../../App';
+import { ALLERGY_NOTE } from '../../src/components/AllergyNote';
+import { DEMO_PREFERENCES, RECIPES } from '../../src/data/mock/mockData';
+import { Recipe } from '../../src/models/types';
 import { createTestServices } from '../../src/testing/testServices';
 import { PALETTES } from '../../src/theme';
 
@@ -134,4 +137,44 @@ it('follows the device when the theme is Systemets', async () => {
 
   await fireEvent.press(screen.getByText('Systemets'));
   expect(titleColor()).toBe(PALETTES.dark.text);
+});
+
+it('never suggests a recipe with vetemjöl after onboarding with a gluten allergy', async () => {
+  // Cheap and Swedish, so it would rank first if the filter let it through.
+  const flour: Recipe = {
+    ...RECIPES[0],
+    id: 'r-redd',
+    title: 'Redd soppa',
+    ingredients: [{ name: 'Vetemjöl', amount: 1, unit: 'dl', estimatedPriceSek: 1 }],
+  };
+  const safe: Recipe = {
+    ...flour,
+    id: 'r-potatis',
+    title: 'Kokt potatis',
+    ingredients: [{ name: 'Potatis', amount: 1, unit: 'kg', estimatedPriceSek: 12 }],
+  };
+  await renderApp({ onboarded: false, recipes: [flour, safe] });
+  await screen.findByText('Steg 1 av 7');
+  await fireEvent.press(screen.getByText('Nästa'));
+  await fireEvent.press(screen.getByText('Nästa'));
+  expect(screen.getByText(ALLERGY_NOTE)).toBeTruthy();
+  await fireEvent.press(screen.getByText('Gluten'));
+  for (let i = 0; i < 4; i++) await fireEvent.press(screen.getByText('Nästa'));
+  await fireEvent.press(screen.getByText('Klart!'));
+
+  expect(await screen.findByText('Kokt potatis')).toBeTruthy();
+  expect(screen.queryByText('Redd soppa')).toBeNull();
+
+  await fireEvent.press(screen.getByText('Visa recept'));
+  expect(await screen.findByText('Ingredienser')).toBeTruthy();
+  expect(await screen.findByText(ALLERGY_NOTE)).toBeTruthy();
+});
+
+it('says why Idag is empty when no recipe passes the filter', async () => {
+  await renderApp({
+    onboarded: true,
+    preferences: { ...DEMO_PREFERENCES, allergies: ['Gluten'], dietary: ['Veganskt'] },
+  });
+  expect(await screen.findByText('Inga recept passar dina allergier och din kost')).toBeTruthy();
+  expect(screen.getByText('Vi har inget recept som passar: Gluten, Veganskt.')).toBeTruthy();
 });
