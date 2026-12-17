@@ -1,5 +1,5 @@
-import React, { createContext, ReactNode, useContext, useMemo } from 'react';
-import { ImageStyle, StyleSheet, TextStyle, useColorScheme, ViewStyle } from 'react-native';
+import React, { createContext, ReactNode, useContext, useEffect, useMemo } from 'react';
+import { Appearance, ImageStyle, StyleSheet, TextStyle, useColorScheme, ViewStyle } from 'react-native';
 import { ThemePreference } from '../models/types';
 import { useThemeViewModel } from '../viewmodels/useThemeViewModel';
 import { Colors, ColorScheme, PALETTES } from './colors';
@@ -18,6 +18,13 @@ const ThemeContext = createContext<Theme | null>(null);
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const { preference, setPreference } = useThemeViewModel();
   const systemScheme = useColorScheme();
+  // Makes Alert dialogs and the keyboard match; 'auto' hands control back to the phone.
+  // While overridden, useColorScheme reports the override; after 'auto' the native change
+  // event delivers the phone's own setting.
+  useEffect(() => {
+    // react-native-web has no setColorScheme.
+    Appearance.setColorScheme?.(preference === 'system' ? 'auto' : preference);
+  }, [preference]);
   const resolved = preference === 'system' ? systemScheme : preference;
   const scheme: ColorScheme = resolved === 'dark' ? 'dark' : 'light';
   const value = useMemo(

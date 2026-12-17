@@ -38,7 +38,7 @@ export const PALETTES: Record<ColorScheme, Colors> = {
     onPrimaryTint: '#1b5e20',
     danger: '#d32f2f',
     dangerTint: '#fdecea',
-    warning: '#f9a825',
+    warning: '#8f5b00',
     onPrimary: '#ffffff',
   },
   dark: {

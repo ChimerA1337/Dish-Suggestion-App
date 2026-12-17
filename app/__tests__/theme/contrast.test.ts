@@ -42,3 +42,10 @@ it.each(['danger', 'warning', 'accent'] as const)('keeps the dark %s expiry badg
   const tint = channels(dark.surface).map((v, i) => v + (fg[i] - v) * (0x22 / 255));
   expect(contrast(fg, tint)).toBeGreaterThanOrEqual(4.5);
 });
+
+it('keeps the light amber expiry badge readable', () => {
+  const { warning, surface } = PALETTES.light;
+  const fg = channels(warning);
+  const tint = channels(surface).map((v, i) => v + (fg[i] - v) * (0x22 / 255));
+  expect(contrast(fg, tint)).toBeGreaterThanOrEqual(4.5);
+});

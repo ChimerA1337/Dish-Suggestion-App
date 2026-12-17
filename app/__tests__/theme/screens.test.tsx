@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { ColorSchemeName, StyleSheet } from 'react-native';
+import { Appearance, ColorSchemeName, StyleSheet } from 'react-native';
 import App from '../../App';
 import { createTestServices } from '../../src/testing/testServices';
 import { PALETTES } from '../../src/theme/colors';
@@ -217,4 +217,33 @@ it('follows the phone switching theme while the app is open', async () => {
     mockListeners.forEach((listener) => listener());
   });
   expect(color()).toBe(PALETTES.dark.text);
+});
+
+it('overrides the native appearance for Ljust and Mörkt and releases it for Systemets', async () => {
+  mockScheme = 'light';
+  const phone = 'light';
+  const notify = () => mockListeners.forEach((listener) => listener());
+  // Like the device: an override is what useColorScheme reports, and releasing it
+  // only reveals the phone's setting once the native change event arrives.
+  const override = jest.spyOn(Appearance, 'setColorScheme').mockImplementation((value) => {
+    if (value === 'light' || value === 'dark') mockScheme = value;
+  });
+  await renderApp({ onboarded: true });
+  await fireEvent.press(await screen.findByText('Profil'));
+  await screen.findByText('Tema');
+  const color = () => StyleSheet.flatten(screen.getByText('Tema').props.style).color;
+  expect(override).toHaveBeenLastCalledWith('auto');
+
+  await fireEvent.press(screen.getByText('Mörkt'));
+  expect(override).toHaveBeenLastCalledWith('dark');
+  expect(color()).toBe(PALETTES.dark.text);
+
+  await fireEvent.press(screen.getByText('Systemets'));
+  expect(override).toHaveBeenLastCalledWith('auto');
+  await act(() => {
+    mockScheme = phone;
+    notify();
+  });
+  expect(color()).toBe(PALETTES.light.text);
+  override.mockRestore();
 });
