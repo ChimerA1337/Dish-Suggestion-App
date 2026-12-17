@@ -56,8 +56,8 @@ Other gaps found while reading the code:
 
 State of Tim's computer:
 
-- Work in `~/Desktop/DishSuggestionAPp`, the T3 Code project "DishSuggestionAPp (real)". The T3
-  project "DishSuggestionApp" is an empty starter; do not use it.
+- Work in `~/.t3/projects/dishsuggestionapp`, the T3 Code project "DishSuggestionApp". It is the
+  only checkout on this computer; the old copy on the Desktop was migrated here and removed.
 - Python dependencies are in `.venv`, made with `uv`: run `.venv/bin/python -m pytest ...`.
 - Docker is not installed, so the Postgres/PostGIS setup below cannot run yet.
 - The Android bundle builds and the dev server answered on the LAN; not yet confirmed on the phone.
