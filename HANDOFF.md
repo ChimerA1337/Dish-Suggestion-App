@@ -31,8 +31,8 @@ agent tool) without the Claude project this started in. Read this first, then `A
 
 ## Start here (updated 2026-12-18, from the T3 Code session)
 
-**Next task: fix the backend allergy filter, before connecting the app to the backend.** Verified
-by running both scorers:
+**Next task: fix the allergy and diet filters in all three scorers, before connecting the app to
+the backend.** Backend results, verified by running both scorers:
 
 | Allergy | Ingredient | `matching/scorer.py` | `fallback_score` |
 |---|---|---|---|
@@ -45,8 +45,13 @@ by running both scorers:
   category allergies only work where `SYNONYMS` covers them (nuts).
 - `fallback_score` in `backend/app/matching_client.py` never excludes a recipe for an allergy; it
   only sets `taste_match` to 0.
-- The app has keyword lists for this (`ALLERGEN_KEYWORDS` in `app/src/models/scoring.ts`).
-- Done when: all four rows are excluded by both scorers, with a regression test for each.
+- The app's filter is broken too, so do not copy it as is. `violatesRestrictions` in
+  `app/src/models/scoring.ts` strips å/ä/ö from ingredient names but not from
+  `ALLERGEN_KEYWORDS`, so vetemjöl, mjölk, mandel and räkor all get through.
+- Diet rules leak as well: the engine allows laxfilé and falukorv for "vegetarisk" and does not
+  know the app's spelling "Vegetariskt"; the app ignores "Glutenfritt" and "Laktosfritt".
+- Done when: all four rows are excluded by all three scorers, the diet cases above work, and each
+  case has a regression test.
 
 Other gaps found while reading the code:
 
