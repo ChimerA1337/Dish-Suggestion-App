@@ -17,7 +17,7 @@ In Claude Code these are subagents in `.claude/agents/` (model and effort set in
 | Validator | Sonnet 5.5 | medium | Running tests/typecheck/probes, checking acceptance criteria, adding missing tests | Fix features (reports instead) |
 | Debugger | Opus 5.5 | high | Root-causing failures from logs and code, smallest fix with a regression test | Refactor beyond the bug |
 | Creative | Sonnet 5.5 | medium | Feature ideas, Swedish UX copy, onboarding, growth ideas | Write production code |
-| Creative reviewer | Fable 5.2 | high | Honest, sometimes brutal review of the whole product at each milestone | Run on every task (cost) |
+| Creative reviewer | Opus 5.5 | xhigh | Honest, sometimes brutal review of the whole product at each milestone | Run on every task (cost) |
 
 Model guide: **Fable 5.2** most capable and most expensive, for rare deep reviews · **Opus 5.5**
 default for hard engineering · **Sonnet 5.5** everyday coding at half the cost · **Haiku 5.5**

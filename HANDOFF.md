@@ -73,7 +73,7 @@ For the phone to reach it, use the computer's LAN IP, not `localhost`.
 | `validator` | Sonnet 5.5 | medium | Tests, typecheck, acceptance criteria; gate before commit |
 | `debugger` | Opus 5.5 | high | Root cause and smallest fix |
 | `creative` | Sonnet 5.5 | medium | Ideas and Swedish copy |
-| `creative-reviewer` | Fable 5.2 | high | Brutal milestone review, once per phase |
+| `creative-reviewer` | Opus 5.5 | xhigh | Brutal milestone review, once per phase |
 
 Model guide: Fable 5.2 most capable and most expensive (rare deep reviews); Opus 5.5 default
 for hard engineering; Sonnet 5.5 everyday coding at half the price; Haiku 5.5 for cheap

@@ -193,7 +193,7 @@ Effort (low, medium, high) sets how long a model thinks before answering. Higher
 | Validator | Sonnet 5.5 | Medium | Runs tests, typecheck and adapter probes, checks each task against its acceptance criteria, writes missing tests. Gate before anything reaches Tim |
 | Debugger | Opus 5.5 | High | Called only when something breaks; root-causes from logs and code, proposes the smallest fix |
 | Creative | Sonnet 5.5 | Medium | Feature ideas, UX copy in Swedish, growth ideas, each with a one-line “why it matters”. Breadth over depth |
-| Creative reviewer | Fable 5.2 | High | Brutally honest review of the whole app at milestones (end of each phase), not on every task. Rare calls make the expensive model affordable |
+| Creative reviewer | Opus 5.5 | xhigh | Brutally honest review of the whole app at milestones (end of each phase), not on every task. Rare calls make the expensive model affordable |
 
 Why not Haiku for an agent: it is excellent inside the app (receipt parsing at under 1 öre each) and for quick lookups, but writing and judging code benefits from Sonnet or better. If cost matters more, the creative reviewer can drop to Opus 5.5 at high effort with a small loss in depth.
 
