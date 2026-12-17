@@ -18,7 +18,7 @@ commit messages are **English**.
 
 | Path | What | Run / test |
 |---|---|---|
-| `app/` | Expo SDK 58, TypeScript, React Navigation | `npm install && npm start` (root), `npm run typecheck` |
+| `app/` | Expo SDK 58, TypeScript, React Navigation, MVVM (see below) | `npm install && npm start` (root), `npm run typecheck`, `npm test` (Jest) |
 | `backend/` | FastAPI, SQLAlchemy 2, Alembic, PostGIS | `cd backend && docker compose up -d && alembic upgrade head && uvicorn app.main:app --port 8000`; tests `python -m pytest backend/tests -q` |
 | `backend/app/adapters/` | One adapter per chain (`axfood.py` = Willys + Hemköp, `coop.py`, `ica.py`) behind `base.py` | Contract tests in `research/probes/` |
 | `matching/` | Pure scoring functions, no I/O in `scorer.py` | `python -m pytest matching/tests -q` |
@@ -31,16 +31,18 @@ commit messages are **English**.
 python -m pytest matching/tests -q
 python -m pytest backend/tests -q
 npm run typecheck            # from repo root
+npm test                     # from repo root: app Jest suite (models, services, view models, flows)
 ```
 
-Run only the tests you touched while iterating; run all three before handing work back.
+Run only the tests you touched while iterating (`npm --prefix app test -- <path>`); run all four
+before handing work back.
 
 ## Rules
 
 1. **Never commit secrets.** API keys (Anthropic, Supabase, Coop APIM keys, Trafiklab) live in
    `.env` / config, never in code or docs. `.env*` stays in `.gitignore`.
 2. **Commit straight to `main`** (Tim's standing rule, 2026-12-17): no branches or PRs needed.
-   Every commit must pass the three commands above first, and must be pushed right away.
+   Every commit must pass the four commands above first, and must be pushed right away.
    Deploys and anything touching production still need Tim's explicit go-ahead.
 3. **Keep `matching/scorer.py` pure**: plain dicts in, plain dicts out, no network, no database.
 4. **Chain adapters are fragile by nature.** Low request rates, a browser User-Agent where the
@@ -63,6 +65,24 @@ Run only the tests you touched while iterating; run all three before handing wor
 - Ingredients are referenced by canonical id (`ing:kycklingfile`), never by free text, once the
   taxonomy lands (see `SPEC.md` §5).
 - Commit messages: `area: what changed` (e.g. `backend: add receipt parse endpoint`).
+
+## App architecture (MVVM)
+
+The Expo app uses MVVM. Dependencies point one way only:
+**view → view model → service interface → repository interface → implementation.**
+
+| Layer | Where | Rules |
+|---|---|---|
+| Model | `app/src/models/` | Domain types (`types.ts`) and pure functions (`scoring.ts`, `recipe.ts`, `pantry.ts`). No React, no I/O. |
+| Repository | `app/src/data/repositories.ts` (interfaces), `app/src/data/mock/` (in-memory impl + demo data) | Only place that stores or fetches data. A real HTTP implementation goes next to `mock/` and implements the same interfaces. |
+| Service | `app/src/services/types.ts` (interfaces), `createServices.ts` (impl) | Use cases (suggestions, pantry, stores, recipes, shopping list, profile). Depend on repository interfaces only. |
+| DI | `app/src/di/ServicesContext.tsx` | `ServicesProvider` + `useServices()`. `App` accepts a `services` prop; tests pass `createTestServices()`. |
+| View model | `app/src/viewmodels/useXViewModel.ts` | One hook per screen: state + actions. Reach data only via `useServices()`. No `react-native` imports, no `Alert`, no navigation: return results (`{ ok, title, message }`) and let the view react. |
+| View | `app/src/screens/`, `app/src/components/` | Render and wire events. Own platform glue only (navigation, `Alert`, camera permissions). Never import from `data/` or `services/`. |
+
+Adding a screen: model types/pure logic first, then a service method on the interface, then a
+`useXViewModel` hook with a test in `app/__tests__/viewmodels/`, then the view. Add a flow test
+in `app/__tests__/flows/` for anything a user taps through.
 
 ## Calling Claude from the backend
 

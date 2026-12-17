@@ -1,0 +1,107 @@
+import { DEMO_PANTRY, DEMO_PREFERENCES, PRODUCTS, RECIPES, STORES } from '../../src/data/mock/mockData';
+import {
+  ingredientMatchesPantry,
+  pickBestStore,
+  rankSuggestions,
+  ScoringContext,
+  violatesRestrictions,
+} from '../../src/models/scoring';
+import { recipeCostPerServingSek, recipeTotalCostSek } from '../../src/models/recipe';
+import { sortByExpiry } from '../../src/models/pantry';
+import { PantryItem, Preference } from '../../src/models/types';
+import { daysFromNow } from '../../src/utils';
+
+const ctx = (prefs: Partial<Preference> = {}, pantry: PantryItem[] = DEMO_PANTRY): ScoringContext => ({
+  pantry,
+  preferences: { ...DEMO_PREFERENCES, ...prefs },
+  transportMode: 'kollektivtrafik',
+  stores: STORES,
+  products: PRODUCTS,
+});
+
+const item = (name: string, days: number): PantryItem => ({
+  id: name,
+  name,
+  quantity: 1,
+  unit: 'st',
+  category: 'övrigt',
+  expiresAt: daysFromNow(days),
+  addedAt: daysFromNow(0),
+});
+
+describe('ingredientMatchesPantry', () => {
+  it('matches across diacritics and aliases', () => {
+    expect(ingredientMatchesPantry('Köttfärs', item('Köttfärs', 2))).toBe(true);
+    expect(ingredientMatchesPantry('Laxfilé', item('Lax', 2))).toBe(true);
+    expect(ingredientMatchesPantry('Spaghetti', item('Penne', 2))).toBe(true);
+    expect(ingredientMatchesPantry('Vitlök', item('Mjölk 3%', 2))).toBe(false);
+  });
+});
+
+describe('rankSuggestions', () => {
+  it('returns at most five suggestions, best first', () => {
+    const result = rankSuggestions(RECIPES, ctx());
+    expect(result.length).toBeLessThanOrEqual(5);
+    expect(result.length).toBeGreaterThan(0);
+    const scores = result.map((s) => s.score);
+    expect(scores).toEqual([...scores].sort((a, b) => b - a));
+    expect(result[0].id).toBe(`sug-${result[0].recipe.id}`);
+  });
+
+  it('filters out recipes that break allergies', () => {
+    const result = rankSuggestions(RECIPES, ctx({ allergies: ['Gluten'] }), 100);
+    const titles = result.map((s) => s.recipe.title);
+    expect(titles).not.toContain('Pasta aglio e olio');
+    expect(titles).not.toContain('Pannkakor med lingonsylt');
+  });
+
+  it('keeps only vegan recipes for vegans', () => {
+    const result = rankSuggestions(RECIPES, ctx({ dietary: ['Veganskt'] }), 100);
+    expect(result.map((s) => s.recipe.id)).toEqual(['r-pasta-aglio']);
+  });
+
+  it('rewards recipes that use food expiring soon', () => {
+    const recipe = RECIPES.find((r) => r.id === 'r-kottbullar')!;
+    const fresh = rankSuggestions([recipe], ctx({}, [item('Köttfärs', 30)]))[0];
+    const expiring = rankSuggestions([recipe], ctx({}, [item('Köttfärs', 1)]))[0];
+    expect(expiring.expiringSoonCount).toBe(1);
+    expect(fresh.expiringSoonCount).toBe(0);
+    expect(expiring.score - fresh.score).toBe(20);
+  });
+
+  it('lists ingredients that are not in the pantry as missing', () => {
+    const recipe = RECIPES.find((r) => r.id === 'r-kottbullar')!;
+    const s = rankSuggestions([recipe], ctx({}, []))[0];
+    expect(s.missingIngredients).toHaveLength(recipe.ingredients.length);
+  });
+});
+
+describe('violatesRestrictions', () => {
+  it('flags vegetarians on meat dishes', () => {
+    const meat = RECIPES.find((r) => r.id === 'r-falukorv')!;
+    expect(violatesRestrictions(meat, { ...DEMO_PREFERENCES, dietary: ['Vegetariskt'] })).toBe(true);
+    expect(violatesRestrictions(meat, DEMO_PREFERENCES)).toBe(false);
+  });
+});
+
+describe('pickBestStore', () => {
+  it('prefers a closer store when it is the only difference', () => {
+    const [a, b] = STORES;
+    const near = { ...a, id: 'near', travelMinutes: { ...a.travelMinutes, bil: 1 } };
+    const far = { ...b, id: 'far', travelMinutes: { ...b.travelMinutes, bil: 60 } };
+    expect(pickBestStore([far, near], [], 'bil').id).toBe('near');
+  });
+});
+
+describe('recipe and pantry helpers', () => {
+  it('computes cost per serving', () => {
+    const r = RECIPES[0];
+    expect(recipeCostPerServingSek(r)).toBeCloseTo(recipeTotalCostSek(r) / r.servings);
+  });
+
+  it('sorts pantry by expiry without mutating the input', () => {
+    const input = [item('b', 5), item('a', 1), item('c', -1)];
+    expect(sortByExpiry(input).map((i) => i.name)).toEqual(['c', 'a', 'b']);
+    expect(input.map((i) => i.name)).toEqual(['b', 'a', 'c']);
+  });
+});

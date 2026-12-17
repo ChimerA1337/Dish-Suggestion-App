@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import {
   Alert,
   ScrollView,
@@ -11,51 +11,25 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { addPantryItem } from '../api/client';
-import { PRODUCTS } from '../api/mockData';
-import { PantryCategory, PANTRY_CATEGORY_LABELS } from '../types';
+import { PANTRY_CATEGORIES, PANTRY_UNITS } from '../models/pantry';
+import { PANTRY_CATEGORY_LABELS } from '../models/types';
 import { RootStackParamList } from '../navigation';
-import { daysFromNow, formatDateSv } from '../utils';
+import { formatDateSv } from '../utils';
+import { useAddPantryItemViewModel } from '../viewmodels';
 
 type Props = {
   navigation: NativeStackNavigationProp<RootStackParamList>;
 };
 
-/** Smart förval för hållbarhet per kategori (dagar). */
-const SMART_DEFAULT_DAYS: Record<PantryCategory, number> = {
-  mejeri: 7,
-  kött: 3,
-  fisk: 2,
-  grönsaker: 5,
-  frukt: 4,
-  skafferi: 180,
-  bröd: 3,
-  övrigt: 30,
-};
-
-const CATEGORIES = Object.keys(PANTRY_CATEGORY_LABELS) as PantryCategory[];
-const UNITS = ['st', 'g', 'kg', 'ml', 'l', 'dl', 'msk', 'tsk', 'påse', 'burk', 'förp'];
+const CATEGORIES = PANTRY_CATEGORIES;
+const UNITS = PANTRY_UNITS;
 
 export function AddPantryItemScreen({ navigation }: Props) {
-  const [name, setName] = useState('');
-  const [quantity, setQuantity] = useState('1');
-  const [unit, setUnit] = useState('st');
-  const [category, setCategory] = useState<PantryCategory>('skafferi');
-  const [expiresAt, setExpiresAt] = useState(daysFromNow(SMART_DEFAULT_DAYS.skafferi));
-  const [saving, setSaving] = useState(false);
+  const vm = useAddPantryItemViewModel();
+  const { name, setName, quantity, setQuantity, unit, setUnit, category, changeCategory, expiresAt, shiftDays } = vm;
+  // Camera state is platform glue and stays in the view.
   const [cameraMode, setCameraMode] = useState<null | 'barcode' | 'receipt'>(null);
   const [permission, requestPermission] = useCameraPermissions();
-
-  const changeCategory = (c: PantryCategory) => {
-    setCategory(c);
-    setExpiresAt(daysFromNow(SMART_DEFAULT_DAYS[c]));
-  };
-
-  const shiftDays = (d: number) => {
-    const base = new Date(`${expiresAt}T12:00:00`);
-    base.setDate(base.getDate() + d);
-    setExpiresAt(base.toISOString().slice(0, 10));
-  };
 
   const openCamera = async (mode: 'barcode' | 'receipt') => {
     if (!permission?.granted) {
@@ -69,30 +43,16 @@ export function AddPantryItemScreen({ navigation }: Props) {
   };
 
   const onBarcodeScanned = ({ data }: { data: string }) => {
-    const product = PRODUCTS.find((p) => p.barcode === data);
-    setName(product ? product.name : `Okänd produkt (${data})`);
     setCameraMode(null);
+    vm.applyBarcode(data);
   };
 
   const save = async () => {
-    if (!name.trim()) {
-      Alert.alert('Namn saknas', 'Ange ett namn på varan.');
+    const result = await vm.save();
+    if (!result.ok) {
+      Alert.alert(result.title, result.message);
       return;
     }
-    const qty = parseFloat(quantity.replace(',', '.'));
-    if (isNaN(qty) || qty <= 0) {
-      Alert.alert('Ogiltig mängd', 'Ange en mängd större än 0.');
-      return;
-    }
-    setSaving(true);
-    await addPantryItem({
-      name: name.trim(),
-      quantity: qty,
-      unit,
-      category,
-      expiresAt,
-    });
-    setSaving(false);
     navigation.goBack();
   };
 
@@ -213,11 +173,11 @@ export function AddPantryItemScreen({ navigation }: Props) {
         </TouchableOpacity>
       </View>
       <Text style={styles.hint}>
-        Smart förval för {PANTRY_CATEGORY_LABELS[category].toLowerCase()}: {SMART_DEFAULT_DAYS[category]} dagar
+        Smart förval för {PANTRY_CATEGORY_LABELS[category].toLowerCase()}: {vm.smartDefaultDays} dagar
       </Text>
 
-      <TouchableOpacity style={styles.saveButton} onPress={save} disabled={saving}>
-        <Text style={styles.saveButtonText}>{saving ? 'Sparar…' : 'Spara vara'}</Text>
+      <TouchableOpacity style={styles.saveButton} onPress={save} disabled={vm.saving}>
+        <Text style={styles.saveButtonText}>{vm.saving ? 'Sparar…' : 'Spara vara'}</Text>
       </TouchableOpacity>
     </ScrollView>
   );

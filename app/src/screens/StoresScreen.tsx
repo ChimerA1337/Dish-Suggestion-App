@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -7,44 +7,29 @@ import {
   Text,
   View,
 } from 'react-native';
-import { getStores, getUser } from '../api/client';
 import { StoreRow } from '../components';
-import { Store as StoreT, TRANSPORT_LABELS, TransportMode } from '../types';
+import { TRANSPORT_LABELS } from '../models/types';
+import { useStoresViewModel } from '../viewmodels';
 
 export function StoresScreen() {
-  const [stores, setStores] = useState<StoreT[]>([]);
-  const [transportMode, setTransportMode] = useState<TransportMode>('kollektivtrafik');
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-
-  const load = useCallback(async () => {
-    const [storeData, user] = await Promise.all([getStores(), getUser()]);
-    setStores(storeData);
-    setTransportMode(user.transportMode);
-    setLoading(false);
-    setRefreshing(false);
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
+  const vm = useStoresViewModel();
 
   return (
     <View style={styles.container}>
       <Text style={styles.header}>Butiker</Text>
       <Text style={styles.subtitle}>
-        Sorterat efter restid med {TRANSPORT_LABELS[transportMode].toLowerCase()}
+        Sorterat efter restid med {TRANSPORT_LABELS[vm.transportMode].toLowerCase()}
       </Text>
-      {loading ? (
+      {vm.loading ? (
         <ActivityIndicator size="large" color="#2e7d32" style={styles.loader} />
       ) : (
         <FlatList
-          data={stores}
+          data={vm.stores}
           keyExtractor={(item) => item.id}
-          renderItem={({ item }) => <StoreRow store={item} transportMode={transportMode} />}
+          renderItem={({ item }) => <StoreRow store={item} transportMode={vm.transportMode} />}
           contentContainerStyle={styles.list}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor="#2e7d32" />
+            <RefreshControl refreshing={vm.refreshing} onRefresh={vm.refresh} tintColor="#2e7d32" />
           }
         />
       )}

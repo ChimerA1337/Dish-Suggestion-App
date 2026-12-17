@@ -19,20 +19,22 @@ agent tool) without the Claude project this started in. Read this first, then `A
 ## Current status
 
 - **App:** Expo SDK 58 (upgraded so the current Expo Go opens it), 8 screens, barcode scanning.
-  Runs entirely on mock data (`app/src/api/mockData.ts`); not yet wired to the backend.
+  MVVM structure (views → view-model hooks → service and repository interfaces; see `AGENTS.md`),
+  35 Jest tests (models, services, view models, tap-through flows). Runs entirely on mock data
+  (`app/src/data/mock/`); not yet wired to the backend.
 - **Backend:** FastAPI + PostGIS scaffold with pantry, preferences, products, stores, shopping
   lists and suggestions routes; 17 tests pass. Seed data: about 15 products, 6 recipes.
 - **Matching engine:** six weighted sub-scores, Swedish synonyms, allergy filters; 13 tests pass.
 - **Chain adapters:** Willys and Hemköp (Axfood) implemented; Coop and ICA are stubs.
-- **CI:** GitHub Actions runs pytest for both Python parts and `tsc` for the app; green on main.
+- **CI:** GitHub Actions runs pytest for both Python parts and `tsc` + Jest for the app.
 - **Phase:** between phase 0 (cleanup) and phase 1 (pantry) of `docs/PLAN.md`.
 
 ## Open work, in order
 
-1. **MVVM refactor of the app + app tests (in progress, may land on main separately).**
-   Goal: views, view-model hooks, services behind interfaces, low coupling; Jest + React Native
-   Testing Library with view-model and flow tests. Check `git log` for what landed; finish
-   whatever is missing and add the app tests to the "must pass" commands in `AGENTS.md`.
+1. **Done (2026-12-17): MVVM refactor of the app + app tests.** Views, view-model hooks,
+   services and repositories behind interfaces; Jest + React Native Testing Library with model,
+   service, view-model and flow tests; `npm test` is in the must-pass list in `AGENTS.md` and in
+   CI. Next step for the app is a real HTTP repository implementation (item 4).
 2. **Rotate out the committed Coop keys.** The public Coop APIM keys are hardcoded in
    `research/probes/probe_common.py` and `docs/sweden-data-sources.md`. Move them to `.env`
    (`COOP_EXT_KEY`, `COOP_STORE_KEY`, `COOP_OFFERS_KEY`), read them from config, and remove them

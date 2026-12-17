@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -10,47 +10,35 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { getPantry } from '../api/client';
 import { PantryItemRow } from '../components';
 import { RootStackParamList } from '../navigation';
-import { PantryItem } from '../types';
+import { usePantryViewModel } from '../viewmodels';
 
 type Props = {
   navigation: NativeStackNavigationProp<RootStackParamList>;
 };
 
 export function PantryScreen({ navigation }: Props) {
-  const [items, setItems] = useState<PantryItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
+  const vm = usePantryViewModel();
+  const { reload } = vm;
 
-  const load = useCallback(async () => {
-    const data = await getPantry();
-    setItems(data);
-    setLoading(false);
-    setRefreshing(false);
-  }, []);
-
-  useEffect(() => {
-    const unsubscribe = navigation.addListener('focus', load);
-    load();
-    return unsubscribe;
-  }, [navigation, load]);
+  // Reload when returning from "Lägg till vara".
+  useEffect(() => navigation.addListener('focus', reload), [navigation, reload]);
 
   return (
     <View style={styles.container}>
       <Text style={styles.header}>Skafferi</Text>
       <Text style={styles.subtitle}>Sorterat efter utgångsdatum</Text>
-      {loading ? (
+      {vm.loading ? (
         <ActivityIndicator size="large" color="#2e7d32" style={styles.loader} />
       ) : (
         <FlatList
-          data={items}
+          data={vm.items}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => <PantryItemRow item={item} />}
           contentContainerStyle={styles.list}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor="#2e7d32" />
+            <RefreshControl refreshing={vm.refreshing} onRefresh={vm.refresh} tintColor="#2e7d32" />
           }
           ListEmptyComponent={<Text style={styles.empty}>Skafferiet är tomt. Lägg till din första vara!</Text>}
         />

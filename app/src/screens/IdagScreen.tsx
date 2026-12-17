@@ -1,5 +1,5 @@
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import React, { useCallback, useEffect, useState } from 'react';
+import React from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -9,72 +9,40 @@ import {
   Text,
   View,
 } from 'react-native';
-import { addToShoppingList, getSuggestions } from '../api/client';
 import { SuggestionCard } from '../components';
 import { RootStackParamList } from '../navigation';
-import { Suggestion } from '../types';
+import { useIdagViewModel } from '../viewmodels';
 
 type Props = {
   navigation: NativeStackNavigationProp<RootStackParamList>;
 };
 
 export function IdagScreen({ navigation }: Props) {
-  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-
-  const load = useCallback(async () => {
-    const data = await getSuggestions();
-    setSuggestions(data);
-    setLoading(false);
-    setRefreshing(false);
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  const onRefresh = () => {
-    setRefreshing(true);
-    load();
-  };
-
-  const today = new Intl.DateTimeFormat('sv-SE', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  }).format(new Date());
+  const vm = useIdagViewModel();
 
   return (
     <View style={styles.container}>
       <Text style={styles.header}>Idag</Text>
-      <Text style={styles.date}>{today}</Text>
-      {loading ? (
+      <Text style={styles.date}>{vm.todayLabel}</Text>
+      {vm.loading ? (
         <ActivityIndicator size="large" color="#2e7d32" style={styles.loader} />
       ) : (
         <FlatList
-          data={suggestions}
+          data={vm.suggestions}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
             <SuggestionCard
               suggestion={item}
               onShowRecipe={() => navigation.navigate('Recipe', { recipeId: item.recipe.id })}
               onAddToShoppingList={async () => {
-                await addToShoppingList(
-                  item.missingIngredients.map((name) => ({
-                    name,
-                    priceSek: 0,
-                    storeId: item.store.id,
-                    recipeTitle: item.recipe.title,
-                  })),
-                );
+                await vm.addMissingToShoppingList(item);
                 Alert.alert('Inköpslistan', 'Saknade varor har lagts till i inköpslistan.');
               }}
             />
           )}
           contentContainerStyle={styles.list}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#2e7d32" />
+            <RefreshControl refreshing={vm.refreshing} onRefresh={vm.refresh} tintColor="#2e7d32" />
           }
           ListEmptyComponent={
             <Text style={styles.empty}>Inga förslag just nu. Kontrollera dina preferenser i Profil.</Text>

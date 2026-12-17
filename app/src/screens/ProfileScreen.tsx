@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React from 'react';
 import {
   Alert,
   ScrollView,
@@ -7,12 +7,10 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { getPreferences, getUser, updatePreferences, updateUser } from '../api/client';
 import { Slider } from '../components';
-import { Preference, TRANSPORT_LABELS, TransportMode, User } from '../types';
+import { TRANSPORT_LABELS } from '../models/types';
 import { formatSek } from '../utils';
-
-const TRANSPORTS: TransportMode[] = ['gang', 'cykel', 'kollektivtrafik', 'bil'];
+import { TRANSPORT_MODES as TRANSPORTS, useProfileViewModel } from '../viewmodels';
 
 function SummaryChips({ label, values }: { label: string; values: string[] }) {
   if (values.length === 0) return null;
@@ -31,20 +29,8 @@ function SummaryChips({ label, values }: { label: string; values: string[] }) {
 }
 
 export function ProfileScreen() {
-  const [user, setUser] = useState<User | null>(null);
-  const [prefs, setPrefs] = useState<Preference | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  const load = useCallback(async () => {
-    const [u, p] = await Promise.all([getUser(), getPreferences()]);
-    setUser(u);
-    setPrefs(p);
-    setLoading(false);
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
+  const vm = useProfileViewModel();
+  const { user, prefs, loading } = vm;
 
   if (loading || !user || !prefs) {
     return (
@@ -56,8 +42,7 @@ export function ProfileScreen() {
   }
 
   const save = async () => {
-    await updatePreferences({ budgetPerMealSek: prefs.budgetPerMealSek });
-    await updateUser({ transportMode: user.transportMode, householdSize: user.householdSize });
+    await vm.save();
     Alert.alert('Sparat', 'Dina inställningar har sparats.');
   };
 
@@ -73,7 +58,7 @@ export function ProfileScreen() {
         max={200}
         step={5}
         value={prefs.budgetPerMealSek}
-        onChange={(v) => setPrefs({ ...prefs, budgetPerMealSek: v })}
+        onChange={vm.setBudget}
         format={(v) => formatSek(v)}
       />
 
@@ -83,7 +68,7 @@ export function ProfileScreen() {
         max={8}
         step={1}
         value={user.householdSize}
-        onChange={(v) => setUser({ ...user, householdSize: v })}
+        onChange={vm.setHouseholdSize}
         format={(v) => `${v} ${v === 1 ? 'person' : 'personer'}`}
       />
 
@@ -93,7 +78,7 @@ export function ProfileScreen() {
           <TouchableOpacity
             key={t}
             style={[styles.chip, user.transportMode === t && styles.chipSelected]}
-            onPress={() => setUser({ ...user, transportMode: t })}
+            onPress={() => vm.setTransportMode(t)}
           >
             <Text style={[styles.chipText, user.transportMode === t && styles.chipTextSelected]}>
               {TRANSPORT_LABELS[t]}

@@ -18,10 +18,11 @@ npx expo start
 - iOS-simulator: tryck `i` i terminalen (eller `npm run ios`, kräver macOS)
 - Webbläsare: tryck `w` i terminalen (eller `npm run web`)
 
-## Typecheck
+## Typecheck och tester
 
 ```bash
 npm run typecheck   # kör tsc --noEmit
+npm test            # Jest: modeller, tjänster, view models och klickflöden
 ```
 
 ## Struktur
@@ -34,14 +35,22 @@ app/
 ├── tsconfig.json
 └── src/
     ├── navigation.ts           # nav-typer (root stack + bottom tabs)
-    ├── types.ts                # User, Preference, PantryItem, Store, Product, Recipe, Suggestion, ShoppingList
     ├── utils.ts                # formatering: "45,00 kr", utgångsdatum, färgkodning
-    ├── api/
-    │   ├── client.ts           # mock-API (async + konstgjord fördröjning) + scoring
-    │   └── mockData.ts         # svenska mock-data: butiker i Stockholm, produkter i SEK, recept, skafferi
+    ├── models/                 # domäntyper + ren logik (scoring, receptkostnad, skafferi)
+    ├── data/
+    │   ├── repositories.ts     # repository-gränssnitt
+    │   └── mock/               # minnesbaserad implementation + svenska mock-data
+    ├── services/               # tjänstegränssnitt (use cases) + implementation
+    ├── di/                     # ServicesProvider + useServices()
+    ├── viewmodels/             # en hook per skärm: tillstånd + åtgärder
     ├── components/             # SuggestionCard, PantryItemRow, ExpiryBadge, PriceTag, StoreRow, Slider
-    └── screens/                # Onboarding, Idag, Skafferi, Lägg till vara, Butiker, Recept, Profil
+    ├── screens/                # vyer: Onboarding, Idag, Skafferi, Lägg till vara, Butiker, Recept, Profil
+    └── testing/                # testhjälpare (isolerade tjänster utan fördröjning)
+__tests__/                      # Jest-tester: models, services, viewmodels, flows
 ```
+
+Arkitekturen är MVVM: vy → view model → tjänstegränssnitt → repository-gränssnitt → implementation.
+Se `AGENTS.md` för reglerna per lager.
 
 ## Flöde
 
@@ -60,16 +69,16 @@ app/
 
 ## Peka appen mot den riktiga backend-servern senare
 
-Mock-lagret i `src/api/client.ts` är avsiktligt strukturerat som ett riktigt API
-(async-funktioner). När FastAPI-backenden körs lokalt, sätt miljövariabeln:
+All data går via repository-gränssnitten i `src/data/repositories.ts`. Skriv en
+HTTP-implementation av samma gränssnitt (t.ex. `src/data/http/`) som läser
+`process.env.EXPO_PUBLIC_API_URL`, och koppla in den i `createDefaultServices()` i
+`src/di/ServicesContext.tsx`:
 
 ```bash
 EXPO_PUBLIC_API_URL=http://localhost:8000 npx expo start
 ```
 
-Läsningen sker redan i `client.ts` via `process.env.EXPO_PUBLIC_API_URL`
-(se `API_URL` längst ner i filen). Ersätt mock-funktionernas kroppar med
-`fetch(`${API_URL}/...`)`-anrop med samma returtyper, så behöver inga skärmar ändras.
+Inga tjänster, view models eller skärmar behöver ändras.
 
 ## Krav
 

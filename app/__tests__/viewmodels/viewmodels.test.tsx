@@ -1,0 +1,202 @@
+import { act, renderHook, waitFor } from '@testing-library/react-native';
+import { SMART_DEFAULT_DAYS } from '../../src/models/pantry';
+import { createTestServices, servicesWrapper } from '../../src/testing/testServices';
+import { daysFromNow } from '../../src/utils';
+import {
+  STEP_COUNT,
+  useAddPantryItemViewModel,
+  useAppViewModel,
+  useIdagViewModel,
+  useOnboardingViewModel,
+  usePantryViewModel,
+  useProfileViewModel,
+  useRecipeListViewModel,
+  useRecipeViewModel,
+  useStoresViewModel,
+} from '../../src/viewmodels';
+
+function setup(seed = {}) {
+  const ctx = createTestServices(seed);
+  return { ...ctx, wrapper: servicesWrapper(ctx.services) };
+}
+
+describe('useAppViewModel', () => {
+  it('reports onboarding status and can mark it done', async () => {
+    const { wrapper } = setup({ onboarded: false });
+    const { result } = await renderHook(() => useAppViewModel(), { wrapper });
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    expect(result.current.onboarded).toBe(false);
+    await act(() => result.current.markOnboarded());
+    expect(result.current.onboarded).toBe(true);
+  });
+});
+
+describe('useIdagViewModel', () => {
+  it('loads suggestions and adds missing items to the shopping list', async () => {
+    const { wrapper, services } = setup();
+    const { result } = await renderHook(() => useIdagViewModel(new Date(2026, 11, 17)), { wrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.suggestions.length).toBeGreaterThan(0);
+    expect(result.current.todayLabel).toBe('torsdag 17 december');
+
+    const first = result.current.suggestions[0];
+    await act(() => result.current.addMissingToShoppingList(first));
+    expect((await services.shoppingList.get()).items).toHaveLength(first.missingIngredients.length);
+  });
+
+  it('refresh reloads and clears the refreshing flag', async () => {
+    const { wrapper } = setup();
+    const { result } = await renderHook(() => useIdagViewModel(), { wrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    await act(async () => result.current.refresh());
+    await waitFor(() => expect(result.current.refreshing).toBe(false));
+  });
+});
+
+describe('usePantryViewModel', () => {
+  it('reload picks up items added elsewhere', async () => {
+    const { wrapper, services } = setup({ pantry: [] });
+    const { result } = await renderHook(() => usePantryViewModel(), { wrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.items).toEqual([]);
+    await services.pantry.add({ name: 'Ost', quantity: 1, unit: 'st', category: 'mejeri', expiresAt: '2030-01-01' });
+    await act(() => result.current.reload());
+    expect(result.current.items.map((i) => i.name)).toEqual(['Ost']);
+  });
+});
+
+describe('useAddPantryItemViewModel', () => {
+  it('rejects a missing name and an invalid quantity', async () => {
+    const { wrapper } = setup();
+    const { result } = await renderHook(() => useAddPantryItemViewModel(), { wrapper });
+    let res = await act(() => result.current.save());
+    expect(res).toEqual({ ok: false, title: 'Namn saknas', message: 'Ange ett namn på varan.' });
+
+    await act(() => result.current.setName('Mjölk'));
+    await act(() => result.current.setQuantity('0'));
+    res = await act(() => result.current.save());
+    expect(res).toMatchObject({ ok: false, title: 'Ogiltig mängd' });
+  });
+
+  it('sets a smart expiry per category and saves with a Swedish decimal comma', async () => {
+    const { wrapper, services } = setup({ pantry: [] });
+    const { result } = await renderHook(() => useAddPantryItemViewModel(), { wrapper });
+    expect(result.current.expiresAt).toBe(daysFromNow(SMART_DEFAULT_DAYS.skafferi));
+
+    await act(() => result.current.changeCategory('fisk'));
+    expect(result.current.expiresAt).toBe(daysFromNow(2));
+    expect(result.current.smartDefaultDays).toBe(2);
+    await act(() => result.current.shiftDays(7));
+    expect(result.current.expiresAt).toBe(daysFromNow(9));
+
+    await act(() => result.current.setName('  Lax  '));
+    await act(() => result.current.setQuantity('1,5'));
+    await act(() => result.current.setUnit('kg'));
+    const res = await act(() => result.current.save());
+    expect(res).toEqual({ ok: true });
+    const [saved] = await services.pantry.list();
+    expect(saved).toMatchObject({ name: 'Lax', quantity: 1.5, unit: 'kg', category: 'fisk', expiresAt: daysFromNow(9) });
+  });
+
+  it('fills the name from a scanned barcode', async () => {
+    const { wrapper } = setup();
+    const { result } = await renderHook(() => useAddPantryItemViewModel(), { wrapper });
+    await act(() => result.current.applyBarcode('7310960323456'));
+    expect(result.current.name).toBe('Mjölk 3% 1 l');
+    await act(() => result.current.applyBarcode('123'));
+    expect(result.current.name).toBe('Okänd produkt (123)');
+  });
+});
+
+describe('useStoresViewModel', () => {
+  it('loads stores sorted for the user transport mode', async () => {
+    const { wrapper } = setup();
+    const { result } = await renderHook(() => useStoresViewModel(), { wrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    const mins = result.current.stores.map((s) => s.travelMinutes[result.current.transportMode]);
+    expect(mins).toEqual([...mins].sort((a, b) => a - b));
+  });
+});
+
+describe('recipe view models', () => {
+  it('lists recipes with cost per serving', async () => {
+    const { wrapper } = setup();
+    const { result } = await renderHook(() => useRecipeListViewModel(), { wrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.items.length).toBeGreaterThan(0);
+    expect(result.current.items[0].costPerServingSek).toBeGreaterThan(0);
+  });
+
+  it('tracks what is at home and adds only the rest to the shopping list', async () => {
+    const { wrapper, services } = setup();
+    const { result } = await renderHook(() => useRecipeViewModel('r-pannkakor'), { wrapper });
+    await waitFor(() => expect(result.current.recipe).not.toBeNull());
+    const total = result.current.recipe!.ingredients.length;
+    expect(result.current.missing).toHaveLength(total);
+
+    await act(() => result.current.toggleHaveHome(0));
+    expect(result.current.haveHome[0]).toBe(true);
+    expect(result.current.missing).toHaveLength(total - 1);
+
+    const count = await act(() => result.current.addMissingToShoppingList());
+    expect(count).toBe(total - 1);
+    expect((await services.shoppingList.get()).items).toHaveLength(total - 1);
+  });
+});
+
+describe('useProfileViewModel', () => {
+  it('edits and saves budget, household size and transport mode', async () => {
+    const { wrapper, services } = setup();
+    const { result } = await renderHook(() => useProfileViewModel(), { wrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    await act(() => result.current.setBudget(120));
+    await act(() => result.current.setHouseholdSize(5));
+    await act(() => result.current.setTransportMode('cykel'));
+    await act(() => result.current.save());
+    const { user, preferences } = await services.profile.getProfile();
+    expect(preferences.budgetPerMealSek).toBe(120);
+    expect(user).toMatchObject({ householdSize: 5, transportMode: 'cykel' });
+  });
+});
+
+describe('useOnboardingViewModel', () => {
+  it('walks every step and saves the answers', async () => {
+    const { wrapper, services } = setup({ onboarded: false });
+    const onDone = jest.fn();
+    const { result } = await renderHook(() => useOnboardingViewModel(onDone), { wrapper });
+
+    await act(() => result.current.toggleCuisine('Svenskt'));
+    expect(result.current.cuisines).toEqual([]);
+    expect(result.current.canNext).toBe(false);
+    await act(() => result.current.toggleCuisine('Indiskt'));
+    expect(result.current.canNext).toBe(true);
+
+    await act(() => result.current.toggleAllergy('Nötter'));
+    await act(() => result.current.setBudget(50));
+    await act(() => result.current.setHouseholdSize(99));
+    expect(result.current.householdSize).toBe(8);
+    await act(() => result.current.setTransportMode('bil'));
+
+    for (let i = 0; i < STEP_COUNT - 1; i++) await act(() => result.current.next());
+    expect(result.current.isLastStep).toBe(true);
+    expect(result.current.canNext).toBe(false);
+
+    const res = await act(() => result.current.finish());
+    expect(res).toEqual({ ok: true });
+    expect(onDone).toHaveBeenCalledTimes(1);
+    expect(await services.profile.isOnboarded()).toBe(true);
+    const { user, preferences } = await services.profile.getProfile();
+    expect(preferences).toMatchObject({ cuisines: ['Indiskt'], allergies: ['Nötter'], budgetPerMealSek: 50 });
+    expect(user).toMatchObject({ householdSize: 8, transportMode: 'bil' });
+  });
+
+  it('refuses to finish without a cuisine', async () => {
+    const { wrapper } = setup({ onboarded: false });
+    const onDone = jest.fn();
+    const { result } = await renderHook(() => useOnboardingViewModel(onDone), { wrapper });
+    await act(() => result.current.toggleCuisine('Svenskt'));
+    const res = await act(() => result.current.finish());
+    expect(res).toEqual({ ok: false, message: 'Välj minst ett kök' });
+    expect(onDone).not.toHaveBeenCalled();
+  });
+});

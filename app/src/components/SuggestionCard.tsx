@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Suggestion } from '../types';
+import { Suggestion } from '../models/types';
 import { formatSek } from '../utils';
 import { PriceTag } from './PriceTag';
 

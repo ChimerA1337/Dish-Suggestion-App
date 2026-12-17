@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import React, { useState } from 'react';
+import React from 'react';
 import {
   Alert,
   ScrollView,
@@ -8,29 +8,21 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { completeOnboarding } from '../api/client';
-import { Preference, TRANSPORT_LABELS, TransportMode } from '../types';
+import { TRANSPORT_LABELS } from '../models/types';
+import {
+  ALLERGIES,
+  BUDGETS,
+  CUISINES,
+  DIETARY,
+  DISLIKES,
+  ONBOARDING_TRANSPORTS as TRANSPORTS,
+  STEP_COUNT,
+  useOnboardingViewModel,
+} from '../viewmodels';
 
 interface Props {
   onDone: () => void;
 }
-
-const CUISINES = ['Svenskt', 'Italienskt', 'Asiatiskt', 'Mexikanskt', 'Indiskt', 'Mellanöstern'];
-const DISLIKES = ['Koriander', 'Chili', 'Fisk', 'Svamp', 'Lök', 'Paprika'];
-const ALLERGIES = ['Gluten', 'Laktos', 'Nötter', 'Ägg', 'Skaldjur'];
-const DIETARY = ['Vegetariskt', 'Veganskt', 'Glutenfritt', 'Laktosfritt', 'Inget särskilt'];
-const BUDGETS = [30, 50, 75, 100, 150];
-const TRANSPORTS: TransportMode[] = ['gang', 'cykel', 'kollektivtrafik', 'bil'];
-
-const STEPS = [
-  'Favoritkök',
-  'Ogillar du',
-  'Allergier',
-  'Kosthållning',
-  'Budget',
-  'Hushåll',
-  'Transport',
-] as const;
 
 function Chip({
   label,
@@ -52,30 +44,8 @@ function Chip({
 }
 
 export function OnboardingScreen({ onDone }: Props) {
-  const [step, setStep] = useState(0);
-  const [cuisines, setCuisines] = useState<string[]>(['Svenskt']);
-  const [dislikes, setDislikes] = useState<string[]>([]);
-  const [allergies, setAllergies] = useState<string[]>([]);
-  const [dietary, setDietary] = useState<string[]>([]);
-  const [budget, setBudget] = useState(75);
-  const [householdSize, setHouseholdSize] = useState(2);
-  const [transportMode, setTransportMode] = useState<TransportMode>('kollektivtrafik');
-  const [saving, setSaving] = useState(false);
-
-  const toggle = (list: string[], setList: (v: string[]) => void, value: string) =>
-    setList(list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
-
-  const finish = async () => {
-    setSaving(true);
-    const preferences: Preference = { cuisines, dislikes, allergies, dietary, budgetPerMealSek: budget };
-    await completeOnboarding({ preferences, householdSize, transportMode });
-    setSaving(false);
-    onDone();
-  };
-
-  const canNext =
-    step < STEPS.length - 1 &&
-    (step !== 0 || cuisines.length > 0);
+  const vm = useOnboardingViewModel(onDone);
+  const { step } = vm;
 
   const renderStep = () => {
     switch (step) {
@@ -83,7 +53,7 @@ export function OnboardingScreen({ onDone }: Props) {
         return (
           <View style={styles.chipWrap}>
             {CUISINES.map((c) => (
-              <Chip key={c} label={c} selected={cuisines.includes(c)} onPress={() => toggle(cuisines, setCuisines, c)} />
+              <Chip key={c} label={c} selected={vm.cuisines.includes(c)} onPress={() => vm.toggleCuisine(c)} />
             ))}
           </View>
         );
@@ -91,7 +61,7 @@ export function OnboardingScreen({ onDone }: Props) {
         return (
           <View style={styles.chipWrap}>
             {DISLIKES.map((d) => (
-              <Chip key={d} label={d} selected={dislikes.includes(d)} onPress={() => toggle(dislikes, setDislikes, d)} />
+              <Chip key={d} label={d} selected={vm.dislikes.includes(d)} onPress={() => vm.toggleDislike(d)} />
             ))}
           </View>
         );
@@ -99,7 +69,7 @@ export function OnboardingScreen({ onDone }: Props) {
         return (
           <View style={styles.chipWrap}>
             {ALLERGIES.map((a) => (
-              <Chip key={a} label={a} selected={allergies.includes(a)} onPress={() => toggle(allergies, setAllergies, a)} />
+              <Chip key={a} label={a} selected={vm.allergies.includes(a)} onPress={() => vm.toggleAllergy(a)} />
             ))}
           </View>
         );
@@ -107,7 +77,7 @@ export function OnboardingScreen({ onDone }: Props) {
         return (
           <View style={styles.chipWrap}>
             {DIETARY.map((d) => (
-              <Chip key={d} label={d} selected={dietary.includes(d)} onPress={() => toggle(dietary, setDietary, d)} />
+              <Chip key={d} label={d} selected={vm.dietary.includes(d)} onPress={() => vm.toggleDietary(d)} />
             ))}
           </View>
         );
@@ -118,8 +88,8 @@ export function OnboardingScreen({ onDone }: Props) {
               <Chip
                 key={b}
                 label={`${b} kr / mål`}
-                selected={budget === b}
-                onPress={() => setBudget(b)}
+                selected={vm.budget === b}
+                onPress={() => vm.setBudget(b)}
               />
             ))}
           </View>
@@ -129,16 +99,18 @@ export function OnboardingScreen({ onDone }: Props) {
           <View style={styles.stepperRow}>
             <TouchableOpacity
               style={styles.stepperButton}
-              onPress={() => setHouseholdSize(Math.max(1, householdSize - 1))}
+              onPress={() => vm.setHouseholdSize(vm.householdSize - 1)}
+              accessibilityLabel="Färre personer"
             >
               <Ionicons name="remove" size={22} color="#2e7d32" />
             </TouchableOpacity>
             <Text style={styles.stepperValue}>
-              {householdSize} {householdSize === 1 ? 'person' : 'personer'}
+              {vm.householdSize} {vm.householdSize === 1 ? 'person' : 'personer'}
             </Text>
             <TouchableOpacity
               style={styles.stepperButton}
-              onPress={() => setHouseholdSize(Math.min(8, householdSize + 1))}
+              onPress={() => vm.setHouseholdSize(vm.householdSize + 1)}
+              accessibilityLabel="Fler personer"
             >
               <Ionicons name="add" size={22} color="#2e7d32" />
             </TouchableOpacity>
@@ -151,8 +123,8 @@ export function OnboardingScreen({ onDone }: Props) {
               <Chip
                 key={t}
                 label={TRANSPORT_LABELS[t]}
-                selected={transportMode === t}
-                onPress={() => setTransportMode(t)}
+                selected={vm.transportMode === t}
+                onPress={() => vm.setTransportMode(t)}
               />
             ))}
           </View>
@@ -162,58 +134,45 @@ export function OnboardingScreen({ onDone }: Props) {
     }
   };
 
-  const questions = [
-    'Vilka kök gillar du? (välj flera)',
-    'Vad ogillar du? (valfritt)',
-    'Har du några allergier?',
-    'Har du någon kosthållning?',
-    'Vad får en middag kosta per person?',
-    'Hur många är ni i hushållet?',
-    'Hur tar du dig till butiken?',
-  ];
-
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.progress}>
-        Steg {step + 1} av {STEPS.length}
+        Steg {step + 1} av {STEP_COUNT}
       </Text>
       <View style={styles.progressBar}>
-        <View style={[styles.progressFill, { width: `${((step + 1) / STEPS.length) * 100}%` }]} />
+        <View style={[styles.progressFill, { width: `${((step + 1) / STEP_COUNT) * 100}%` }]} />
       </View>
       <Text style={styles.title}>Välkommen till Dish Suggestion App</Text>
       <Text style={styles.subtitle}>Svara på några frågor så hittar vi rätt middag åt dig.</Text>
-      <Text style={styles.question}>{questions[step]}</Text>
+      <Text style={styles.question}>{vm.question}</Text>
       {renderStep()}
 
       <View style={styles.navRow}>
         {step > 0 ? (
-          <TouchableOpacity style={styles.backButton} onPress={() => setStep(step - 1)}>
+          <TouchableOpacity style={styles.backButton} onPress={vm.back}>
             <Text style={styles.backText}>Tillbaka</Text>
           </TouchableOpacity>
         ) : (
           <View />
         )}
-        {step < STEPS.length - 1 ? (
+        {!vm.isLastStep ? (
           <TouchableOpacity
-            style={[styles.nextButton, !canNext && styles.disabled]}
-            disabled={!canNext}
-            onPress={() => setStep(step + 1)}
+            style={[styles.nextButton, !vm.canNext && styles.disabled]}
+            disabled={!vm.canNext}
+            onPress={vm.next}
           >
             <Text style={styles.nextText}>Nästa</Text>
           </TouchableOpacity>
         ) : (
           <TouchableOpacity
             style={styles.nextButton}
-            disabled={saving}
-            onPress={() => {
-              if (cuisines.length === 0) {
-                Alert.alert('Välj minst ett kök');
-                return;
-              }
-              finish();
+            disabled={vm.saving}
+            onPress={async () => {
+              const result = await vm.finish();
+              if (!result.ok) Alert.alert(result.message);
             }}
           >
-            <Text style={styles.nextText}>{saving ? 'Sparar…' : 'Klart!'}</Text>
+            <Text style={styles.nextText}>{vm.saving ? 'Sparar…' : 'Klart!'}</Text>
           </TouchableOpacity>
         )}
       </View>

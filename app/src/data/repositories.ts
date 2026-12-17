@@ -1,0 +1,60 @@
+import {
+  PantryItem,
+  Preference,
+  Product,
+  Recipe,
+  ShoppingList,
+  ShoppingListItem,
+  Store,
+  User,
+} from '../models/types';
+
+// Repository interfaces: the only way the rest of the app reads or writes data.
+// Swap the mock implementations for HTTP ones (EXPO_PUBLIC_API_URL) without
+// touching services, view models or views.
+
+export type NewPantryItem = Omit<PantryItem, 'id' | 'addedAt'>;
+export type NewShoppingListItem = Omit<ShoppingListItem, 'id' | 'checked'>;
+
+export interface PantryRepository {
+  list(): Promise<PantryItem[]>;
+  add(item: NewPantryItem): Promise<PantryItem>;
+}
+
+export interface RecipeRepository {
+  list(): Promise<Recipe[]>;
+  get(id: string): Promise<Recipe | undefined>;
+}
+
+export interface StoreRepository {
+  list(): Promise<Store[]>;
+}
+
+export interface ProductRepository {
+  list(): Promise<Product[]>;
+  findByBarcode(barcode: string): Promise<Product | undefined>;
+}
+
+export interface UserRepository {
+  getUser(): Promise<User>;
+  updateUser(update: Partial<User>): Promise<User>;
+  getPreferences(): Promise<Preference>;
+  updatePreferences(update: Partial<Preference>): Promise<Preference>;
+  isOnboarded(): Promise<boolean>;
+  setOnboarded(done: boolean): Promise<void>;
+}
+
+export interface ShoppingListRepository {
+  get(): Promise<ShoppingList>;
+  addItems(items: NewShoppingListItem[]): Promise<ShoppingList>;
+  toggleItem(id: string): Promise<ShoppingList>;
+}
+
+export interface Repositories {
+  pantry: PantryRepository;
+  recipes: RecipeRepository;
+  stores: StoreRepository;
+  products: ProductRepository;
+  user: UserRepository;
+  shoppingList: ShoppingListRepository;
+}

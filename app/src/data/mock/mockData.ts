@@ -6,8 +6,8 @@ import {
   Store,
   TransportMode,
   User,
-} from '../types';
-import { daysFromNow } from '../utils';
+} from '../../models/types';
+import { daysFromNow } from '../../utils';
 
 // ---------------------------------------------------------------------------
 // Butiker i Stockholm

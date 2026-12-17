@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -9,53 +9,42 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { getRecipes } from '../api/client';
 import { RootStackParamList } from '../navigation';
-import { Recipe } from '../types';
 import { formatSek } from '../utils';
+import { useRecipeListViewModel } from '../viewmodels';
 
 type Props = {
   navigation: NativeStackNavigationProp<RootStackParamList>;
 };
 
 export function RecipeListScreen({ navigation }: Props) {
-  const [recipes, setRecipes] = useState<Recipe[]>([]);
-  const [loading, setLoading] = useState(true);
+  const vm = useRecipeListViewModel();
+  const { reload } = vm;
 
-  const load = useCallback(async () => {
-    setRecipes(await getRecipes());
-    setLoading(false);
-  }, []);
-
-  useEffect(() => {
-    const unsubscribe = navigation.addListener('focus', load);
-    load();
-    return unsubscribe;
-  }, [navigation, load]);
+  useEffect(() => navigation.addListener('focus', reload), [navigation, reload]);
 
   return (
     <View style={styles.container}>
       <Text style={styles.header}>Recept</Text>
       <Text style={styles.subtitle}>Alla recept i katalogen</Text>
-      {loading ? (
+      {vm.loading ? (
         <ActivityIndicator size="large" color="#2e7d32" style={styles.loader} />
       ) : (
         <FlatList
-          data={recipes}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
+          data={vm.items}
+          keyExtractor={(item) => item.recipe.id}
+          renderItem={({ item: { recipe, costPerServingSek } }) => (
             <TouchableOpacity
               style={styles.row}
-              onPress={() => navigation.navigate('Recipe', { recipeId: item.id })}
+              onPress={() => navigation.navigate('Recipe', { recipeId: recipe.id })}
             >
-              <View style={[styles.imagePlaceholder, { backgroundColor: item.imageColor }]}>
+              <View style={[styles.imagePlaceholder, { backgroundColor: recipe.imageColor }]}>
                 <Ionicons name="restaurant" size={22} color="#ffffffcc" />
               </View>
               <View style={styles.info}>
-                <Text style={styles.title}>{item.title}</Text>
+                <Text style={styles.title}>{recipe.title}</Text>
                 <Text style={styles.meta}>
-                  {item.timeMinutes} min · {item.difficulty} ·{' '}
-                  {formatSek(item.ingredients.reduce((s, i) => s + i.estimatedPriceSek, 0) / item.servings)}/port
+                  {recipe.timeMinutes} min · {recipe.difficulty} · {formatSek(costPerServingSek)}/port
                 </Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color="#999" />

@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Store, TRANSPORT_LABELS, TransportMode } from '../types';
+import { Store, TRANSPORT_LABELS, TransportMode } from '../models/types';
 
 interface Props {
   store: Store;

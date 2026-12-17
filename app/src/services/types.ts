@@ -1,0 +1,74 @@
+import { NewPantryItem } from '../data/repositories';
+import {
+  PantryItem,
+  Preference,
+  Product,
+  Recipe,
+  RecipeIngredient,
+  ShoppingList,
+  Store,
+  Suggestion,
+  TransportMode,
+  User,
+} from '../models/types';
+
+// Service interfaces: the use cases view models depend on. View models only
+// ever see these interfaces (through useServices()), never repositories or
+// concrete classes.
+
+export interface SuggestionService {
+  /** Top suggestions for the current user, best first. */
+  getSuggestions(): Promise<Suggestion[]>;
+}
+
+export interface PantryService {
+  /** Pantry items sorted by expiry, soonest first. */
+  list(): Promise<PantryItem[]>;
+  add(item: NewPantryItem): Promise<PantryItem>;
+  findProductByBarcode(barcode: string): Promise<Product | undefined>;
+}
+
+export interface StoreService {
+  /** Stores sorted by travel time for the user's transport mode. */
+  listByTravelTime(): Promise<{ stores: Store[]; transportMode: TransportMode }>;
+}
+
+export interface RecipeService {
+  list(): Promise<Recipe[]>;
+  get(id: string): Promise<Recipe | undefined>;
+}
+
+export interface ShoppingListService {
+  get(): Promise<ShoppingList>;
+  addMissingFromSuggestion(suggestion: Suggestion): Promise<ShoppingList>;
+  addRecipeIngredients(recipe: Recipe, ingredients: RecipeIngredient[]): Promise<ShoppingList>;
+  toggleItem(id: string): Promise<ShoppingList>;
+}
+
+export interface OnboardingInput {
+  preferences: Preference;
+  householdSize: number;
+  transportMode: TransportMode;
+}
+
+export interface ProfileUpdate {
+  budgetPerMealSek: number;
+  householdSize: number;
+  transportMode: TransportMode;
+}
+
+export interface ProfileService {
+  getProfile(): Promise<{ user: User; preferences: Preference }>;
+  saveProfile(update: ProfileUpdate): Promise<void>;
+  isOnboarded(): Promise<boolean>;
+  completeOnboarding(input: OnboardingInput): Promise<User>;
+}
+
+export interface Services {
+  suggestions: SuggestionService;
+  pantry: PantryService;
+  stores: StoreService;
+  recipes: RecipeService;
+  shoppingList: ShoppingListService;
+  profile: ProfileService;
+}

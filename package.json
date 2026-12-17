@@ -10,6 +10,7 @@
     "android": "npm --prefix app run android",
     "ios": "npm --prefix app run ios",
     "web": "npm --prefix app run web",
-    "typecheck": "npm --prefix app run typecheck"
+    "typecheck": "npm --prefix app run typecheck",
+    "test": "npm --prefix app test"
   }
 }

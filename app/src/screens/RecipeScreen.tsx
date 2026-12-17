@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -11,10 +11,9 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { addToShoppingList, getRecipe } from '../api/client';
 import { PriceTag } from '../components';
 import { RootStackParamList } from '../navigation';
-import { Recipe } from '../types';
+import { useRecipeViewModel } from '../viewmodels';
 
 type Props = {
   route: RouteProp<RootStackParamList, 'Recipe'>;
@@ -22,13 +21,8 @@ type Props = {
 };
 
 export function RecipeScreen({ route, navigation }: Props) {
-  const { recipeId } = route.params;
-  const [recipe, setRecipe] = useState<Recipe | null>(null);
-  const [haveHome, setHaveHome] = useState<Record<number, boolean>>({});
-
-  useEffect(() => {
-    getRecipe(recipeId).then((r) => setRecipe(r ?? null));
-  }, [recipeId]);
+  const { recipe, haveHome, toggleHaveHome, costPerServingSek, addMissingToShoppingList } =
+    useRecipeViewModel(route.params.recipeId);
 
   if (!recipe) {
     return (
@@ -37,9 +31,6 @@ export function RecipeScreen({ route, navigation }: Props) {
       </View>
     );
   }
-
-  const totalCost = recipe.ingredients.reduce((sum, i) => sum + i.estimatedPriceSek, 0);
-  const missing = recipe.ingredients.filter((_, idx) => !haveHome[idx]);
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -65,14 +56,14 @@ export function RecipeScreen({ route, navigation }: Props) {
         </View>
       </View>
 
-      <PriceTag amountSek={totalCost / recipe.servings} label="/portion (uppskattat)" emphasize />
+      <PriceTag amountSek={costPerServingSek} label="/portion (uppskattat)" emphasize />
 
       <Text style={styles.sectionTitle}>Ingredienser</Text>
       {recipe.ingredients.map((ing, idx) => (
         <TouchableOpacity
           key={`${ing.name}-${idx}`}
           style={styles.ingredientRow}
-          onPress={() => setHaveHome((h) => ({ ...h, [idx]: !h[idx] }))}
+          onPress={() => toggleHaveHome(idx)}
         >
           <View style={[styles.checkbox, haveHome[idx] && styles.checkboxChecked]}>
             {haveHome[idx] && <Ionicons name="checkmark" size={16} color="#fff" />}
@@ -105,15 +96,8 @@ export function RecipeScreen({ route, navigation }: Props) {
       <TouchableOpacity
         style={styles.addButton}
         onPress={async () => {
-          await addToShoppingList(
-            missing.map((ing) => ({
-              name: `${ing.amount} ${ing.unit} ${ing.name}`,
-              priceSek: ing.estimatedPriceSek,
-              storeId: 'store-willys-sodermalm',
-              recipeTitle: recipe.title,
-            })),
-          );
-          Alert.alert('Inköpslistan', `${missing.length} varor lades till i inköpslistan.`);
+          const count = await addMissingToShoppingList();
+          Alert.alert('Inköpslistan', `${count} varor lades till i inköpslistan.`);
           navigation.goBack();
         }}
       >

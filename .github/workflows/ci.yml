@@ -45,3 +45,4 @@ jobs:
           node-version: "20"
       - run: npm ci || npm install
       - run: npx tsc --noEmit
+      - run: npm test -- --ci

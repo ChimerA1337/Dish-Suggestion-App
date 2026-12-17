@@ -3,9 +3,9 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { isOnboarded } from './src/api/client';
+import { ServicesProvider } from './src/di/ServicesContext';
 import { RootStackParamList, TabParamList } from './src/navigation';
 import {
   AddPantryItemScreen,
@@ -17,6 +17,8 @@ import {
   RecipeScreen,
   StoresScreen,
 } from './src/screens';
+import { Services } from './src/services/types';
+import { useAppViewModel } from './src/viewmodels';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
@@ -50,16 +52,8 @@ function Tabs() {
   );
 }
 
-export default function App() {
-  const [ready, setReady] = useState(false);
-  const [onboarded, setOnboarded] = useState(false);
-
-  useEffect(() => {
-    isOnboarded().then((done) => {
-      setOnboarded(done);
-      setReady(true);
-    });
-  }, []);
+function Root() {
+  const { ready, onboarded, markOnboarded } = useAppViewModel();
 
   if (!ready) {
     return (
@@ -75,7 +69,7 @@ export default function App() {
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {!onboarded && (
           <Stack.Screen name="Onboarding">
-            {() => <OnboardingScreen onDone={() => setOnboarded(true)} />}
+            {() => <OnboardingScreen onDone={markOnboarded} />}
           </Stack.Screen>
         )}
         <Stack.Screen name="Tabs" component={Tabs} />
@@ -91,6 +85,15 @@ export default function App() {
         />
       </Stack.Navigator>
     </NavigationContainer>
+  );
+}
+
+/** Composition root. Pass `services` to run the app against other implementations (tests, real backend). */
+export default function App({ services }: { services?: Services }) {
+  return (
+    <ServicesProvider services={services}>
+      <Root />
+    </ServicesProvider>
   );
 }
 
