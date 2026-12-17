@@ -70,8 +70,26 @@ logged-in exact shelf prices (not planned).
 - Works offline for viewing the pantry.
 - Swedish UI; accessibility: dynamic type, 44 pt targets, screen-reader labels.
 
-## 8. Open questions
+## 8. Platforms
 
-- Hobby, portfolio or company? Decides timing of legal review of chain data use.
+- Primary test device: Google Pixel on GrapheneOS (Android). Expo Go, camera and local
+  notifications work without Google services; remote push (FCM) and Play billing need
+  sandboxed Google Play.
+- Cross-platform is required: test on a stock Android phone and an iPhone before launch.
+
+## 9. Monetization (portfolio first, revenue later)
+
+- **Plus subscription** at public launch: unlimited receipt scans, weekly planner, household
+  sharing, offer alerts, savings stats. Free tier keeps pantry, alerts and Laga gratis.
+- **Affiliate shopping handoff** of the missing basket to online grocers (phase 2b to 3).
+- **Sponsored chain offers and clearly labelled brand recipes** only after traction; never
+  ranked above Laga gratis.
+- Build implications: a `plan` field and entitlement checks in the backend from phase 0;
+  RevenueCat in phase 3 (needs the EAS dev build); track weekly active users, dinners cooked
+  from the app and kronor saved per user from the MVP.
+
+## 10. Open questions
+
 - Solo users first or households from day one?
-- Free forever, or a paid tier later?
+- Which Plus features and price to test first?
+- Legal review of chain data use before charging users or signing partners.
