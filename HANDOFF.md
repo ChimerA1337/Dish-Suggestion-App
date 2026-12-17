@@ -23,39 +23,31 @@ agent tool) without the Claude project this started in. Read this first, then `A
   35 Jest tests (models, services, view models, tap-through flows). Runs entirely on mock data
   (`app/src/data/mock/`); not yet wired to the backend.
 - **Backend:** FastAPI + PostGIS scaffold with pantry, preferences, products, stores, shopping
-  lists and suggestions routes; 17 tests pass. Seed data: about 15 products, 6 recipes.
-- **Matching engine:** six weighted sub-scores, Swedish synonyms, allergy filters; 13 tests pass.
+  lists and suggestions routes; all tests pass. Seed data: about 15 products, 6 recipes.
+- **Matching engine:** six weighted sub-scores, Swedish synonyms, allergy and diet filters; all tests pass.
 - **Chain adapters:** Willys and Hemköp (Axfood) implemented; Coop and ICA are stubs.
 - **CI:** GitHub Actions runs pytest for both Python parts and `tsc` + Jest for the app.
 - **Phase:** between phase 0 (cleanup) and phase 1 (pantry) of `docs/PLAN.md`.
 
 ## Start here (updated 2026-12-18, from the T3 Code session)
 
-**Next task: fix the allergy and diet filters in all three scorers, before connecting the app to
-the backend.** Backend results, verified by running both scorers:
+**Next task: fix the app's allergy and diet filter, before connecting the app to the backend.**
+The two Python scorers are fixed; the app is not.
 
-| Allergy | Ingredient | `matching/scorer.py` | `fallback_score` |
-|---|---|---|---|
-| gluten | Vetemjöl | allowed (bug) | allowed (bug) |
-| laktos | Mjölk | allowed (bug) | allowed (bug) |
-| skaldjur | Räkor | allowed (bug) | allowed (bug) |
-| nötter | Mandel | excluded | allowed (bug) |
-
-- `hard_filter_reason` in `matching/scorer.py` compares the allergy word with ingredient names, so
-  category allergies only work where `SYNONYMS` covers them (nuts).
-- `fallback_score` in `backend/app/matching_client.py` never excludes a recipe for an allergy; it
-  only sets `taste_match` to 0.
-- The app's filter is broken too, so do not copy it as is. `violatesRestrictions` in
-  `app/src/models/scoring.ts` strips å/ä/ö from ingredient names but not from
-  `ALLERGEN_KEYWORDS`, so vetemjöl, mjölk, mandel and räkor all get through.
-- Diet rules leak as well: the engine allows laxfilé and falukorv for "vegetarisk" and does not
-  know the app's spelling "Vegetariskt"; the app ignores "Glutenfritt" and "Laktosfritt".
-- Done when: all four rows are excluded by all three scorers, the diet cases above work, and each
-  case has a regression test.
+- **Fixed: `matching/scorer.py` and `fallback_score`.** Both use `matching/restrictions.py` and
+  exclude a recipe that breaks an allergy or diet, also through an optional ingredient. The rules
+  and their limits are in `matching/README.md`.
+- **Remaining: `violatesRestrictions` in `app/src/models/scoring.ts`.** It strips å/ä/ö from
+  ingredient names but not from `ALLERGEN_KEYWORDS`, so vetemjöl, mjölk, mandel and räkor all get
+  through. It also ignores "Glutenfritt" and "Laktosfritt", and trusts each recipe's `dietary` tag:
+  the demo "Pasta aglio e olio" is tagged `veganskt` but contains Parmesan.
+- Done when: the app passes every case in `matching/tests/restriction_cases.json` in a Jest test.
+  Both Python suites already run that file.
 
 Other gaps found while reading the code:
 
-- Three separate scorers (app, engine, backend fallback) can disagree. Aim for the engine only.
+- Three separate scorers (app, engine, backend fallback) can disagree on ranking. Aim for the
+  engine only.
 - The app can add to the shopping list, but no screen shows it.
 - Nothing calls the chain adapters yet, so real prices never reach the database.
 

@@ -2,17 +2,29 @@
 
 If the engine is unreachable, a simple fallback scorer computes the same
 response shape inline and the caller marks the response "fallback": true.
+Allergy and diet rules come from matching/ itself, so both scorers agree on them.
 """
 
 from __future__ import annotations
 
 import math
+import sys
+from pathlib import Path
 from typing import Any
 
 import httpx
 
 from .config import get_settings
 from .schemas import DEFAULT_WEIGHTS
+
+# matching/ sits next to backend/ and the server starts from backend/, so the repo root
+# is not on sys.path. Appended last, so it cannot shadow anything. A missing matching/
+# must stop the server: suggestions without the allergy rules are unsafe.
+_REPO_ROOT = str(Path(__file__).resolve().parents[2])
+if _REPO_ROOT not in sys.path:
+    sys.path.append(_REPO_ROOT)
+
+from matching.scorer import restriction_reason  # noqa: E402
 
 
 class MatchingEngineError(Exception):
@@ -42,9 +54,6 @@ def _norm(name: str) -> str:
     return " ".join(str(name).lower().split())
 
 
-_MEATY = ("köttfärs", "kyckling", "falukorv", "korv", "lax", "fläsk", "bacon", "skinka", "fisk")
-
-
 def fallback_score(payload: dict[str, Any]) -> dict[str, Any]:
     """Compute the /score response shape inline with a simple weighted model."""
     weights = {**DEFAULT_WEIGHTS, **(payload.get("weights") or {})}
@@ -52,8 +61,6 @@ def fallback_score(payload: dict[str, Any]) -> dict[str, Any]:
     taste_vector = payload.get("taste_vector") or {}
     cuisines: dict[str, float] = taste_vector.get("cuisines") or {}
     dislikes: list[str] = [str(d) for d in taste_vector.get("dislikes") or []]
-    allergies: list[str] = [str(a) for a in taste_vector.get("allergies") or []]
-    dietary: list[str] = [str(d) for d in taste_vector.get("dietary") or []]
     pantry: list[dict[str, Any]] = payload.get("pantry") or []
     stores: list[dict[str, Any]] = payload.get("stores") or []
 
@@ -62,7 +69,13 @@ def fallback_score(payload: dict[str, Any]) -> dict[str, Any]:
     max_travel = max(store_travel.values()) if store_travel else 1.0
 
     ranked: list[dict[str, Any]] = []
+    excluded: list[dict[str, Any]] = []
     for cand in payload.get("candidates") or []:
+        reason = restriction_reason(cand, taste_vector)
+        if reason is not None:
+            excluded.append({"recipe_id": cand.get("recipe_id"), "reason": reason})
+            continue
+
         ingredients = cand.get("ingredients") or []
         required = [i for i in ingredients if not i.get("optional")]
         offers = cand.get("offers") or []
@@ -119,16 +132,12 @@ def fallback_score(payload: dict[str, Any]) -> dict[str, Any]:
             else 0.0
         )
 
-        # Taste: best cuisine tag score, penalized by dislikes/allergies/diet.
+        # Taste: best cuisine tag score, penalized by dislikes.
         tags = [str(t) for t in cand.get("tags") or []]
         taste_match = max((cuisines.get(t, 0.0) for t in tags), default=0.0)
         ing_text = " ".join(_norm(i["name"]) for i in ingredients)
         if any(_norm(d) in ing_text for d in dislikes):
             taste_match *= 0.2
-        if any(_norm(a) in ing_text for a in allergies):
-            taste_match = 0.0
-        if "vegetarisk" in dietary and any(m in ing_text for m in _MEATY):
-            taste_match *= 0.3
 
         # Accessibility: how far the store(s) we would buy at are.
         used = {m["store_id"] for m in missing if m.get("store_id")}
@@ -159,4 +168,4 @@ def fallback_score(payload: dict[str, Any]) -> dict[str, Any]:
         )
 
     ranked.sort(key=lambda r: r["score"], reverse=True)
-    return {"ranked": ranked}
+    return {"ranked": ranked, "excluded": excluded}

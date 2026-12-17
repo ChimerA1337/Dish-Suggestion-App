@@ -14,8 +14,9 @@ from __future__ import annotations
 
 import math
 import re
-import unicodedata
 from typing import Any, Mapping, Optional
+
+from .restrictions import breaks_restriction, strip_diacritics
 
 SUBSCORES = (
     "pantry_coverage",
@@ -80,32 +81,7 @@ SYNONYMS = {
     "potatisar": "potatis",
 }
 
-# Dietary rules -> forbidden canonical ingredient tokens (Swedish rules).
-_MEAT_FISH = {
-    "kottfars", "kott", "kyckling", "kalkon", "flask", "gris", "bacon",
-    "korv", "skinka", "fisk", "lax", "torsk", "sill", "rakor", "tonfisk",
-    "ansjovis", "musslor", "hummer", "krabba", "lamm", "vilt", "ande",
-}
-_DAIRY_EGG = {
-    "mjolk", "ost", "gradde", "smor", "yoghurt", "glass", "kvarg",
-    "kesella", "keso", "agg", "honung",
-}
-DIETARY_FORBIDDEN = {
-    "vegetarisk": _MEAT_FISH,
-    "vegansk": _MEAT_FISH | _DAIRY_EGG,
-    "laktosfri": {t for t in _DAIRY_EGG if t not in {"agg", "honung"}},
-    "glutenfri": {
-        "vete", "vetemjol", "mjol", "rag", "ragmjol", "korn", "pasta",
-        "couscous", "bulgur", "seitan",
-    },
-}
-
 _PLURAL_SUFFIXES = ("arna", "erna", "orna", "ar", "er", "or", "en", "n", "s")
-
-
-def strip_diacritics(text: str) -> str:
-    nfkd = unicodedata.normalize("NFKD", text)
-    return "".join(ch for ch in nfkd if not unicodedata.combining(ch))
 
 
 def _singular(token: str) -> str:
@@ -170,22 +146,34 @@ def _is_covered(ingredient: Mapping[str, Any], pantry: list[Mapping[str, Any]]) 
     return any(names_match(name, p.get("name", "")) for p in pantry)
 
 
+def restriction_reason(
+    recipe: Mapping[str, Any], taste: Mapping[str, Any]
+) -> Optional[str]:
+    """Return which allergy or diet the recipe breaks, or None.
+
+    Optional ingredients count too. An allergy without a rule of its own ("selleri")
+    is matched by ingredient name; a diet without a rule has no effect.
+    """
+    names = [str(ing.get("name") or "") for ing in _ingredients(recipe)]
+    for allergy in taste.get("allergies") or []:
+        for name in names:
+            broken = breaks_restriction(allergy, name)
+            if broken or (broken is None and names_match(name, allergy)):
+                return f"allergy:{allergy}"
+    for diet in taste.get("dietary") or []:
+        if any(breaks_restriction(diet, name) for name in names):
+            return f"dietary:{diet}"
+    return None
+
+
 def hard_filter_reason(
     recipe: Mapping[str, Any], taste: Mapping[str, Any]
 ) -> Optional[str]:
     """Return an exclusion reason, or None if the recipe passes all hard filters."""
+    reason = restriction_reason(recipe, taste)
+    if reason is not None:
+        return reason
     ingredients = _ingredients(recipe)
-    for ing in ingredients:
-        for allergy in taste.get("allergies", []):
-            if names_match(ing.get("name", ""), allergy):
-                return f"allergy:{allergy}"
-    for rule in taste.get("dietary", []):
-        forbidden = DIETARY_FORBIDDEN.get(strip_diacritics(rule.strip().lower()))
-        if not forbidden:
-            continue
-        for ing in ingredients:
-            if canonical_tokens(ing.get("name", "")) & forbidden:
-                return f"dietary:{rule}"
     for ing in ingredients:
         if ing.get("optional"):
             continue

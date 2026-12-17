@@ -8,9 +8,11 @@ Dish Suggestion App. No I/O in `scorer.py`; FastAPI wrapper in `engine.py`.
 | File | Purpose |
 |---|---|
 | `matching/scorer.py` | Pure functions: hard filters + sub-scores + `rank()`. Operates on plain dicts. |
+| `matching/restrictions.py` | Pure allergy and diet rules on ingredient names. Also used by the backend's fallback scorer. |
 | `matching/models.py` | Pydantic models for the `POST /score` contract. |
 | `matching/engine.py` | FastAPI app: `POST /score`, `GET /health`. |
-| `matching/tests/test_scorer.py` | pytest suite. |
+| `matching/tests/test_scorer.py`, `test_restrictions.py` | pytest suite. |
+| `matching/tests/restriction_cases.json` | Expected result per restriction and ingredient, shared by every scorer. |
 | `matching/demo.py` | Runnable demo with sample Swedish data. |
 
 ## Run
@@ -55,9 +57,8 @@ Response: `{"ranked": [{"recipe_id", "score", "breakdown", "missing",
 ## Scoring pipeline
 
 1. **Hard filters** (recipe excluded, listed under `excluded`):
-   - any ingredient fuzzy-matching an **allergy** → `allergy:<name>`
-   - any ingredient whose canonical tokens hit the **dietary** rule's forbidden
-     set (`vegetarisk`, `vegansk`, `laktosfri`, `glutenfri`) → `dietary:<rule>`
+   - any ingredient, optional ones too, that breaks an **allergy** →
+     `allergy:<name>` or a **diet** → `dietary:<rule>` (see below)
    - a **non-optional** ingredient matching a **dislike** → `dislike:<name>`
      (an optional disliked ingredient only penalizes `taste_match`)
 2. **Sub-scores** (each normalized to 0..1):
@@ -81,12 +82,29 @@ Response: `{"ranked": [{"recipe_id", "score", "breakdown", "missing",
    and are **normalized to sum 1** (scaling all weights by a constant does not
    change scores). Recipes are sorted by `score` descending.
 
+## Allergies and diets
+
+`restrictions.py` judges each ingredient by its name. It knows gluten, laktos, nötter, ägg,
+skaldjur, mjölk, fisk, vegetarisk, vegansk, glutenfri and laktosfri, in the app's spellings too
+("Vegetariskt"). "Inget särskilt" has no rule. Any other allergy is matched by name; any other
+diet has **no effect**, so add a rule before offering one in the app.
+
+- Ambiguous names break the rule: `margarin`, `buljong` and `pannkaksmix` are excluded, and
+  regular oats count as gluten.
+- Labels are trusted: `glutenfri pasta`, `laktosfri mjölk`, `vegansk ost`. A vegan label does not
+  clear an egg or shellfish allergy.
+- It cannot see what a product's label says, such as traces or milk powder in a sausage.
+
+To change a rule, add the case to `tests/restriction_cases.json` first. The engine and the backend
+fallback both run that file. Its fields are `kind` (`allergy` or `diet`), `restriction`,
+`ingredient` and `excluded`.
+
 ## Fuzzy name matching
 
 `canonical_tokens(name)`: lowercase → strip diacritics (NFKD) → tokenize →
 naive Swedish singular/plural (strip `-ar/-er/-or/-en/-n/-s` with stem >= 3)
 → synonym map (`SYNONYMS`, e.g. `köttfärs`~`färs`, `krossade tomater`~
-`tomat krossad`, `nötter`~`mandel`/`valnötter` for allergies).
+`tomat krossad`).
 `names_match(a, b)` is true when the token sets are equal, one is a subset of
 the other, or a token of one is a substring of a token of the other (min
 length 4, so `koriander` matches `korianderblad`).
