@@ -4,10 +4,6 @@ import data from './restrictionRules.json';
 // in matching/restrictions.py. The data is generated (python -m matching.export_restrictions)
 // and the behaviour is pinned by matching/tests/restriction_cases.json.
 
-const synonyms = new Map(Object.entries(data.synonyms));
-
-const stripDiacritics = (text: string) => text.normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
-
 const invisible = new RegExp(`[${data.invisible}]`, 'g');
 
 /** The form in which names are compared, as `_key` in restrictions.py. */
@@ -56,23 +52,4 @@ export function breaksRestriction(restriction: string, ingredient: string): bool
  */
 export function isUnrecognised(restriction: string, ingredient: string): boolean {
   return judge(restriction, ingredient) === 'unsure';
-}
-
-function singular(token: string): string {
-  const suffix = data.pluralSuffixes.find((s) => token.endsWith(s) && token.length - s.length >= 3);
-  return suffix ? token.slice(0, -suffix.length) : token;
-}
-
-function canonicalTokens(name: string): string[] {
-  const tokens = stripDiacritics(name.toLowerCase()).match(/[a-z0-9]+/g) ?? [];
-  return tokens.map((t) => synonyms.get(t) ?? synonyms.get(singular(t)) ?? singular(t));
-}
-
-/** Fuzzy ingredient-name equality, as `names_match` in matching/scorer.py. */
-export function namesMatch(a: string, b: string): boolean {
-  const ta = canonicalTokens(a);
-  const tb = canonicalTokens(b);
-  if (ta.length === 0 || tb.length === 0) return false;
-  if (ta.every((t) => tb.includes(t)) || tb.every((t) => ta.includes(t))) return true;
-  return ta.some((x) => tb.some((y) => (x.includes(y) || y.includes(x)) && Math.min(x.length, y.length) >= 4));
 }

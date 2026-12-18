@@ -69,7 +69,5 @@
 "shellfish egg? gluten?":["scampi"],
 "shellfish fish? gluten?":["hummerfond","lobster stock","shellfish stock","skaldjursfond"],
 "wheat_starch egg? lactose? milk?":["gluten-free bread","gluten-free breadcrumbs","gluten-free flour","gluten-free flour mix","gluten-free pasta","gluten-free spaghetti","glutenfri mjolmix","glutenfri mjölmix","glutenfri pasta","glutenfri spaghetti","glutenfria makaroner","glutenfritt brod","glutenfritt bröd","glutenfritt mjol","glutenfritt mjöl","glutenfritt strobrod","glutenfritt ströbröd"]
-},
-"synonyms":{"kottfars":"kottfars","fars":"kottfars","krossad":"krossad","krossade":"krossad","tomat":"tomat","tomater":"tomat","not":"not","notter":"not","mandel":"not","valnot":"not","valnotter":"not","jordnot":"not","jordnotter":"not","hasselnott":"not","hasselnottter":"not","cashewnot":"not","cashewnotter":"not","notmix":"not","pistage":"not","gradde":"gradde","vispgradde":"gradde","matlagningsgradde":"gradde","morot":"morot","morotter":"morot","lok":"lok","potatis":"potatis","potatisar":"potatis"},
-"pluralSuffixes":["arna","erna","orna","ar","er","or","en","n","s"]
+}
 }

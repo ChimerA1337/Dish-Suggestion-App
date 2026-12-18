@@ -9,7 +9,7 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-from . import restrictions, scorer
+from . import restrictions
 
 TARGET = Path(__file__).resolve().parents[1] / "app/src/models/restrictionRules.json"
 
@@ -37,9 +37,6 @@ def generate() -> str:
         "invisible": compact(restrictions.INVISIBLE),
         "restrictions": lines(spellings),
         "ingredients": lines(by_tags),
-        # For namesMatch.
-        "synonyms": compact(scorer.SYNONYMS),
-        "pluralSuffixes": compact(scorer._PLURAL_SUFFIXES),
     }
     return "{\n" + ",\n".join(f"{compact(k)}:{v}" for k, v in fields.items()) + "\n}\n"
 
