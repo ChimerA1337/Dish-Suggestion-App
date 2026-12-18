@@ -24,6 +24,7 @@ _REPO_ROOT = str(Path(__file__).resolve().parents[2])
 if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)
 
+from matching.restrictions import is_known_restriction  # noqa: E402, F401 (used by schemas.py)
 from matching.scorer import restriction_reason  # noqa: E402
 
 
@@ -76,7 +77,9 @@ def fallback_score(payload: dict[str, Any]) -> dict[str, Any]:
             excluded.append({"recipe_id": cand.get("recipe_id"), "reason": reason})
             continue
 
-        ingredients = cand.get("ingredients") or []
+        ingredients = [
+            {**i, "name": i.get("name") or ""} for i in cand.get("ingredients") or []
+        ]
         required = [i for i in ingredients if not i.get("optional")]
         offers = cand.get("offers") or []
 

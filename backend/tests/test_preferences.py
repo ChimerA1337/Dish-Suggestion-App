@@ -58,3 +58,30 @@ def test_preferences_upsert_for_new_user(client, db_session):
     resp = client.get("/api/preferences", params={"user_id": uid})
     assert resp.status_code == 200
     assert resp.json()["budget_per_meal_sek"] == 50.0
+
+
+def test_unknown_allergy_or_diet_is_rejected_and_nothing_is_saved(client, demo_user_id):
+    url = f"/api/preferences?user_id={demo_user_id}"
+    before = client.get(url).json()
+    for change in (
+        {"allergies": ["Gluten", "Sesam"]},
+        {"allergies": ["Gluten och nötter"]},
+        {"allergies": [""]},
+        {"dietary": ["Halal"]},
+    ):
+        resp = client.put(url, json={**change, "budget_per_meal_sek": 99})
+        assert resp.status_code == 422, change
+    assert "unknown allergy or diet: 'Halal'" in resp.json()["detail"][0]["msg"]
+    assert client.get(url).json() == before
+
+
+def test_known_spellings_of_an_allergy_are_accepted(client, demo_user_id):
+    url = f"/api/preferences?user_id={demo_user_id}"
+    before = client.get(url).json()
+    change = {"allergies": ["Räkallergi", "Dairy", "notter"], "dietary": ["Inget särskilt"]}
+    try:
+        resp = client.put(url, json=change)
+        assert resp.status_code == 200
+        assert resp.json()["allergies"] == change["allergies"]
+    finally:
+        client.put(url, json={k: before[k] for k in ("allergies", "dietary")})

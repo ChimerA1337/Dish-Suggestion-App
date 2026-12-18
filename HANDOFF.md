@@ -35,13 +35,15 @@ agent tool) without the Claude project this started in. Read this first, then `A
 is display only. Not yet translated: the camera permission dialog from the OS, and data a future
 backend sends (recipes without `translations` show in Swedish).
 
-**The allergy and diet filter is fixed everywhere** (engine, backend fallback and app). All three
-run `matching/tests/restriction_cases.json`.
+**The allergy and diet filter only allows what it knows is safe** (engine, backend fallback and
+app). An ingredient that is not in `matching/ingredients.json` is excluded for everyone with an
+allergy or diet. All three run `matching/tests/restriction_cases.json`.
 
-- The rules live in `matching/restrictions.py`; their limits are in `matching/README.md`. After
-  changing them, run `python -m matching.export_restrictions` to update the app's copy
-  (`app/src/models/restrictionRules.json`). The app's evaluator, `app/src/models/restrictions.ts`,
-  mirrors the Python logic by hand, so change both when the logic changes.
+- **Every ingredient of a new recipe must be in that table**, or the recipe is hidden from those
+  people. How it works, and its limits: `matching/README.md`. After changing the table or
+  `matching/restrictions.py`, run `python -m matching.export_restrictions` to update the app's copy
+  (`app/src/models/restrictionRules.json`).
+- Products that differ by brand, such as falukorv and senap, count as containing the allergen.
 - The app warns that only ingredient names are checked (onboarding, and the recipe view for users
   with allergies, Profil). Profil edits the same choices as onboarding.
 - The Recept tab and recipe view show every recipe and mark the ones that break a restriction

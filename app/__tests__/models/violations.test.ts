@@ -9,8 +9,15 @@ const falukorv = RECIPES.find((r) => r.id === 'r-falukorv')!;
 it('labels each broken restriction and lists the ingredients behind it', () => {
   const prefs = { ...DEMO_PREFERENCES, allergies: ['Gluten', 'Skaldjur'], dietary: ['Vegetariskt'] };
   expect(restrictionViolations(falukorv, prefs)).toEqual([
-    { kind: 'allergy', restriction: 'Gluten', ingredients: ['Vetemjöl'], uncertain: false },
+    { kind: 'allergy', restriction: 'Gluten', ingredients: ['Falukorv', 'Vetemjöl', 'Senap'], uncertain: false },
     { kind: 'diet', restriction: 'Vegetariskt', ingredients: ['Falukorv'], uncertain: false },
+  ]);
+});
+
+it('excludes a recipe without ingredients, as it cannot be judged', () => {
+  const prefs = { ...DEMO_PREFERENCES, allergies: ['Gluten'], dietary: ['Inget särskilt'] };
+  expect(restrictionViolations({ ...falukorv, ingredients: [] }, prefs)).toEqual([
+    { kind: 'allergy', restriction: 'Gluten', ingredients: [''], uncertain: true },
   ]);
 });
 

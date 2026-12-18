@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from typing import Any, Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 # --------------------------------------------------------------------------- #
@@ -116,6 +116,21 @@ class PreferenceUpdate(BaseModel):
     home_lat: Optional[float] = Field(default=None, ge=-90, le=90)
     home_lon: Optional[float] = Field(default=None, ge=-180, le=180)
     transport_mode: Optional[str] = None  # walk | bike | car | transit
+
+    @field_validator("allergies", "dietary")
+    @classmethod
+    def _known_restrictions(cls, values: Optional[list[str]]) -> Optional[list[str]]:
+        """Nothing can be suggested safely for a restriction without a rule, so refuse it."""
+        # Imported here because matching_client imports this module.
+        from .matching_client import is_known_restriction
+
+        unknown = [v for v in values or [] if not is_known_restriction(v)]
+        if unknown:
+            raise ValueError(
+                f"unknown allergy or diet: {', '.join(map(repr, unknown))}. Supported: Gluten, "
+                "Laktos, Mjölk, Nötter, Ägg, Skaldjur, Fisk, Vete, Vegetariskt, Veganskt"
+            )
+        return values
 
 
 class PreferenceOut(BaseModel):

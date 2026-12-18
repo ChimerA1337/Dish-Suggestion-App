@@ -16,7 +16,7 @@ import math
 import re
 from typing import Any, Mapping, Optional
 
-from .restrictions import breaks_restriction, strip_diacritics
+from .restrictions import breaks_restriction, is_known_restriction, strip_diacritics
 
 SUBSCORES = (
     "pantry_coverage",
@@ -151,18 +151,16 @@ def restriction_reason(
 ) -> Optional[str]:
     """Return which allergy or diet the recipe breaks, or None.
 
-    Optional ingredients count too. An allergy without a rule of its own ("selleri")
-    is matched by ingredient name; a diet without a rule has no effect.
+    Optional ingredients count too. A recipe without ingredients cannot be judged, so it
+    breaks every restriction, as does any recipe when the restriction itself is unknown.
     """
-    names = [str(ing.get("name") or "") for ing in _ingredients(recipe)]
-    for allergy in taste.get("allergies") or []:
-        for name in names:
-            broken = breaks_restriction(allergy, name)
-            if broken or (broken is None and names_match(name, allergy)):
-                return f"allergy:{allergy}"
-    for diet in taste.get("dietary") or []:
-        if any(breaks_restriction(diet, name) for name in names):
-            return f"dietary:{diet}"
+    names = [str(ing.get("name") or "") for ing in _ingredients(recipe)] or [""]
+    for kind, key in (("allergy", "allergies"), ("dietary", "dietary")):
+        for restriction in taste.get(key) or []:
+            if not is_known_restriction(restriction):
+                return f"{kind}:{restriction} (unknown)"
+            if any(breaks_restriction(restriction, name) for name in names):
+                return f"{kind}:{restriction}"
     return None
 
 

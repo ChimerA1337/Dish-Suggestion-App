@@ -8,11 +8,12 @@ Dish Suggestion App. No I/O in `scorer.py`; FastAPI wrapper in `engine.py`.
 | File | Purpose |
 |---|---|
 | `matching/scorer.py` | Pure functions: hard filters + sub-scores + `rank()`. Operates on plain dicts. |
-| `matching/restrictions.py` | Pure allergy and diet rules on ingredient names. Also used by the backend's fallback scorer. |
-| `matching/export_restrictions.py` | Writes those patterns to the app's `restrictionRules.json`. |
+| `matching/ingredients.json` | Known ingredients and what they contain. |
+| `matching/restrictions.py` | Pure allergy and diet rules on top of that table. Also used by the backend's fallback scorer. |
+| `matching/export_restrictions.py` | Writes the finished table to the app's `restrictionRules.json`. |
 | `matching/models.py` | Pydantic models for the `POST /score` contract. |
 | `matching/engine.py` | FastAPI app: `POST /score`, `GET /health`. |
-| `matching/tests/test_scorer.py`, `test_restrictions.py` | pytest suite. |
+| `matching/tests/test_scorer.py`, `test_restrictions.py`, `test_ingredients.py` | pytest suite. |
 | `matching/tests/restriction_cases.json` | Expected result per restriction and ingredient, shared by every scorer. |
 | `matching/demo.py` | Runnable demo with sample Swedish data. |
 
@@ -58,7 +59,7 @@ Response: `{"ranked": [{"recipe_id", "score", "breakdown", "missing",
 ## Scoring pipeline
 
 1. **Hard filters** (recipe excluded, listed under `excluded`):
-   - any ingredient, optional ones too, that breaks an **allergy** →
+   - any ingredient, optional ones too, that breaks or may break an **allergy** →
      `allergy:<name>` or a **diet** → `dietary:<rule>` (see below)
    - a **non-optional** ingredient matching a **dislike** → `dislike:<name>`
      (an optional disliked ingredient only penalizes `taste_match`)
@@ -85,23 +86,41 @@ Response: `{"ranked": [{"recipe_id", "score", "breakdown", "missing",
 
 ## Allergies and diets
 
-`restrictions.py` judges each ingredient by its name. It knows gluten, laktos, nötter, ägg,
-skaldjur, mjölk, fisk, vegetarisk, vegansk, glutenfri and laktosfri, in the app's spellings too
-("Vegetariskt"). "Inget särskilt" has no rule. Any other allergy is matched by name; any other
-diet has **no effect**, so add a rule before offering one in the app.
+An ingredient passes an allergy or diet only if `ingredients.json` lists it and says it is free
+from it. These are excluded:
 
-- Ambiguous names break the rule: `margarin`, `buljong` and `pannkaksmix` are excluded, and
-  regular oats count as gluten.
-- Labels are trusted: `glutenfri pasta`, `laktosfri mjölk`, `vegansk ost`. A vegan label does not
-  clear an egg or shellfish allergy.
-- It cannot see what a product's label says, such as traces or milk powder in a sausage.
+- an ingredient that is not in the table, or has no name
+- a recipe without ingredients
+- every recipe, when the allergy or diet itself is unknown. The reason then ends in `(unknown)`,
+  and the backend's preferences endpoint refuses such a value with a 422.
 
-To change a rule, add the case to `tests/restriction_cases.json` first. The engine and the backend
-fallback both run that file.
-Then run `python -m matching.export_restrictions`, which writes the patterns to
-`app/src/models/restrictionRules.json` (a test fails while it is out of date). The app runs the
-same cases. Its fields are `kind` (`allergy` or `diet`), `restriction`,
-`ingredient` and `excluded`.
+**A new recipe needs every ingredient in the table**, or people with an allergy or diet never see
+it. Tests check this for the seed, demo and app recipes.
+
+Each entry has a Swedish `name`, optional `aliases`, its English names in `en` (the first is the one
+to show), and what it `contains`: gluten, lactose, milk, nuts, egg, shellfish, fish, meat, or animal
+(other animal products, such as honey). Use `may_contain` when it depends on the brand or recipe, or
+when you are not sure: it excludes just the same, but the app says "may contain". Leave out a name
+that could also mean another food. Three tags cover special cases:
+
+- `wheat_starch`: gluten-free products, which can still harm someone allergic to wheat
+- `milk_traces`, `egg_traces`: products labelled vegan, which are no allergen guarantee
+
+Names are compared as a whole. Case, invisible characters, extra spaces and missing å/ä/ö do not
+matter; anything else does. "Glutenfri pasta" is allowed because it has its own entry, and
+"glutenfri pasta eller vanlig" is not.
+
+The patterns in `restrictions.py` read the names in the table too and can only add to what an entry
+contains. A test fails when they disagree with an entry, which usually means a forgotten tag.
+
+Limits: it cannot see traces or what a certain product's label says, and soy, sesame and celery
+have no rule.
+
+To change a rule, add the case to `tests/restriction_cases.json` first. The engine, the backend
+fallback and the app all run that file. Its fields are `kind` (`allergy` or `diet`),
+`restriction`, `ingredient` and `excluded`. Then run `python -m matching.export_restrictions`,
+which writes the finished table to `app/src/models/restrictionRules.json` (a test fails while it
+is out of date).
 
 ## Fuzzy name matching
 

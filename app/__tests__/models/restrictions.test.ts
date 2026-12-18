@@ -1,7 +1,9 @@
 import cases from '../../../matching/tests/restriction_cases.json';
 import { DEMO_PREFERENCES, RECIPES } from '../../src/data/mock/mockData';
+import rules from '../../src/models/restrictionRules.json';
 import { violatesRestrictions } from '../../src/models/scoring';
 import { Preference, Recipe } from '../../src/models/types';
+import { isUnrecognised } from '../../src/models/violations';
 
 // The same cases run against both Python scorers.
 
@@ -23,10 +25,40 @@ it('agrees with every case in matching/tests/restriction_cases.json', () => {
   expect(failures).toEqual([]);
 });
 
-it('matches an allergy without a rule by ingredient name', () => {
+it('excludes everything for an allergy it does not know', () => {
   const allergic = prefs({ allergies: ['Selleri'] });
   expect(violatesRestrictions(recipeWith('Rotselleri'), allergic)).toBe(true);
-  expect(violatesRestrictions(recipeWith('Morot'), allergic)).toBe(false);
+  expect(violatesRestrictions(recipeWith('Potatis'), allergic)).toBe(true);
+});
+
+it('applies every allergy, not only the first', () => {
+  const wrong = ['Mjölk', 'Äggula', 'Räkor'].filter(
+    (name) =>
+      !violatesRestrictions(recipeWith(name), prefs({ allergies: ['Laktos', 'Ägg', 'Skaldjur'] })) ||
+      !violatesRestrictions(recipeWith(name), prefs({ allergies: ['Skaldjur', 'Ägg', 'Laktos'] })),
+  );
+  expect(wrong).toEqual([]);
+});
+
+it('knows every demo ingredient, or the recipe would vanish for everyone with a restriction', () => {
+  const known = new Set(Object.values(rules.ingredients).flat());
+  const names = RECIPES.flatMap((r) => r.ingredients.map((i) => i.name));
+  expect(names.filter((name) => !known.has(name.toLowerCase()))).toEqual([]);
+});
+
+it.each([
+  ['Gluten', 'Vetemjöl', false],
+  ['Gluten', 'Potatis', false],
+  ['Gluten', 'Kryptonit', true],
+  ['Gluten', '', true],
+  // Depends on the brand.
+  ['Gluten', 'Falukorv', true],
+  ['Vegetariskt', 'Falukorv', false],
+  ['Veganskt', 'Pannkaksmix', true],
+  ['Inget särskilt', 'Kryptonit', false],
+  ['Selleri', 'Potatis', true],
+])('isUnrecognised(%s, %s) is %s', (restriction, ingredient, expected) => {
+  expect(isUnrecognised(restriction, ingredient)).toBe(expected);
 });
 
 it('gives a diet without a rule no effect', () => {

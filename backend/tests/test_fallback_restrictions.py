@@ -12,6 +12,7 @@ from typing import Any
 import pytest
 
 from app.matching_client import fallback_score
+from matching import restrictions
 from seed.seed_sweden import RECIPES
 
 CASES: list[dict[str, Any]] = json.loads(
@@ -47,6 +48,29 @@ def test_optional_ingredient_still_counts_and_reason_is_reported():
     assert out == {"ranked": [], "excluded": [{"recipe_id": "r", "reason": "allergy:Gluten"}]}
 
 
+def test_every_allergy_counts_not_only_the_first():
+    for allergies in (["Nötter", "Laktos"], ["Laktos", "Nötter"]):
+        out = _score({"allergies": allergies}, {"name": "Potatis"}, {"name": "Mjölk"})
+        assert out["excluded"] == [{"recipe_id": "r", "reason": "allergy:Laktos"}]
+
+
+@pytest.mark.parametrize("ingredient", [{}, {"name": None}, {"name": ""}])
+def test_ingredient_without_a_name(ingredient):
+    assert _score({"allergies": ["Gluten"]}, ingredient)["ranked"] == []
+    # Without a restriction there is nothing to break, and it must not crash.
+    assert len(_score({}, ingredient)["ranked"]) == 1
+
+
+def test_recipe_without_ingredients_is_excluded():
+    assert _score({"allergies": ["Gluten"]})["ranked"] == []
+
+
+def test_every_seed_ingredient_is_in_the_ingredient_table():
+    """Otherwise the recipe is hidden from everyone with an allergy or diet."""
+    names = {name for recipe in RECIPES for name, *_ in recipe[5]}
+    assert {n for n in names if n.lower() not in restrictions.INGREDIENTS} == set()
+
+
 def test_every_seed_ingredient_has_a_case_for_every_restriction():
     covered = {(c["restriction"], c["ingredient"].lower()) for c in CASES}
     restrictions = [
@@ -61,12 +85,14 @@ def test_every_seed_ingredient_has_a_case_for_every_restriction():
 @pytest.mark.parametrize(
     ("change", "expected"),
     [
-        ({"allergies": ["Gluten"]}, {"kottbullar-med-potatismos", "falukorv-i-ugn", "lax-i-ugn"}),
+        ({"allergies": ["Gluten"]}, {"kottbullar-med-potatismos", "lax-i-ugn"}),
         ({"allergies": ["Laktos"]}, {"pasta-aglio-e-olio"}),
+        ({"allergies": ["Skaldjur", "Ägg", "Gluten"]}, {"lax-i-ugn"}),
         ({"dietary": ["Vegetariskt"]}, {"pasta-aglio-e-olio", "pannkakor"}),
-        ({"dietary": ["Veganskt"]}, {"pasta-aglio-e-olio"}),
+        # Plain "pasta" may be fresh, with egg.
+        ({"dietary": ["Veganskt"]}, set()),
     ],
-    ids=["gluten", "laktos", "vegetariskt", "veganskt"],
+    ids=["gluten", "laktos", "several", "vegetariskt", "veganskt"],
 )
 def test_suggestions_endpoint_never_returns_a_restricted_recipe(
     client, demo_user_id, change, expected

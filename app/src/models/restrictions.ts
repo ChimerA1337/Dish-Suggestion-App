@@ -1,81 +1,61 @@
 import data from './restrictionRules.json';
 
-// Evaluator for the rules in matching/restrictions.py; read the explanation there.
-// The patterns are generated (python -m matching.export_restrictions). The steps below
-// mirror the Python by hand and are pinned by matching/tests/restriction_cases.json.
+// Looks ingredients up in the table from matching/ingredients.json; the rules are explained
+// in matching/restrictions.py. The data is generated (python -m matching.export_restrictions)
+// and the behaviour is pinned by matching/tests/restriction_cases.json.
 
-interface Group {
-  contains: string;
-  safe: string | null;
-  freeLabel: string | null;
-}
-
-interface Rule {
-  freeLabel: string | null;
-  groups: Group[];
-}
-
-const rules: Record<string, Rule> = data.rules;
-const safeAsSpelled = new RegExp(data.safeAsSpelled, 'g');
-const separators = new RegExp(data.separators, 'g');
 const synonyms = new Map(Object.entries(data.synonyms));
 
 const stripDiacritics = (text: string) => text.normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
 
-// Compile each pattern once: they are long and run for every ingredient.
-const compiled = new Map<string, RegExp>();
-function regex(source: string, flags = ''): RegExp {
-  const key = `${flags}/${source}`;
-  let rx = compiled.get(key);
-  if (!rx) compiled.set(key, (rx = new RegExp(source, flags)));
-  return rx;
+const invisible = new RegExp(`[${data.invisible}]`, 'g');
+
+/** The form in which names are compared, as `_key` in restrictions.py. */
+const key = (name: string) =>
+  name
+    .replace(invisible, '')
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/[ \t\r\n\u00a0]+/g, ' ')
+    .replace(/^ | $/g, '');
+
+/** Name to tags, from lists of names per set of tags. */
+const byName = (groups: Record<string, string[]>) =>
+  new Map(
+    Object.entries(groups).flatMap(([tags, names]) => {
+      const list = tags.split(' ').filter(Boolean);
+      return names.map((name): [string, string[]] => [name, list]);
+    }),
+  );
+
+const restrictions = byName(data.restrictions);
+const ingredients = byName(data.ingredients);
+
+/**
+ * 'unsure' when the restriction or the ingredient is not in the table, or when it depends
+ * on the product (a tag ending in "?").
+ */
+function judge(restriction: string, ingredient: string): 'free' | 'contains' | 'unsure' {
+  const forbidden = restrictions.get(key(restriction));
+  if (!forbidden) return 'unsure';
+  if (forbidden.length === 0) return 'free';
+  const tags = ingredients.get(key(ingredient));
+  if (!tags) return 'unsure';
+  if (forbidden.some((tag) => tags.includes(tag))) return 'contains';
+  return forbidden.some((tag) => tags.includes(`${tag}?`)) ? 'unsure' : 'free';
 }
 
-/** Lowercase ASCII words; list separators become ";". */
-function fold(text: string): string {
-  return stripDiacritics(text.normalize('NFC').toLowerCase().replace(safeAsSpelled, ' '))
-    .replace(/([a-z0-9_])-(?=[a-z0-9_])/g, '$1')
-    .replace(/(gluten|laktos)- och (?=[a-z0-9_]+fri)/g, '$1fri ')
-    .replace(separators, ';')
-    .replace(/[^a-z0-9;]+/g, ' ')
-    .trim();
+/** Whether an ingredient breaks an allergy or diet, or cannot be shown not to. */
+export function breaksRestriction(restriction: string, ingredient: string): boolean {
+  return judge(restriction, ingredient) !== 'free';
 }
 
-/** Split on separators, keeping a lone label with the food it describes. */
-function splitParts(text: string, label: string): string[] {
-  const loneLabel = regex(`^(?:${label})$`);
-  const parts: string[] = [];
-  for (const part of text.split(';').map((p) => p.trim())) {
-    const previous = parts[parts.length - 1];
-    if (previous !== undefined && (loneLabel.test(part) || (loneLabel.test(previous) && /^\w+fri/.test(part)))) {
-      parts[parts.length - 1] = `${previous} ${part}`;
-    } else {
-      parts.push(part);
-    }
-  }
-  return parts;
-}
-
-function contains(group: Group, folded: string, ruleLabel: string | null): boolean {
-  let text = group.safe === null ? folded : folded.replace(regex(group.safe, 'g'), ' ');
-  for (const label of [group.freeLabel, ruleLabel]) {
-    if (label === null) continue;
-    const labelled = regex(label);
-    text = splitParts(text, label)
-      .filter((p) => !labelled.test(p))
-      .join(';');
-  }
-  return regex(group.contains).test(text);
-}
-
-/** Whether an ingredient breaks an allergy or diet; undefined if the restriction is unknown. */
-export function breaksRestriction(restriction: string, ingredient: string): boolean | undefined {
-  const name = fold(restriction);
-  const match = data.restrictionNames.find(([pattern]) => regex(pattern).test(name));
-  if (!match) return undefined;
-  const rule = rules[match[1]];
-  const text = fold(ingredient);
-  return rule.groups.some((group) => contains(group, text, rule.freeLabel));
+/**
+ * Whether an ingredient is excluded without knowing that it breaks the restriction: it is
+ * not in the table, or it depends on the product. The user is told "may contain".
+ */
+export function isUnrecognised(restriction: string, ingredient: string): boolean {
+  return judge(restriction, ingredient) === 'unsure';
 }
 
 function singular(token: string): string {
