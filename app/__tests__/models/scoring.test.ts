@@ -104,6 +104,27 @@ describe('ingredientMatchesPantry', () => {
     expect([...new Set(unmatched)]).toEqual([]);
   });
 
+  it.each([
+    ['Potatis', 'Potatisar'],
+    ['Spaghetti', 'Spagetti'],
+    ['Tortillabröd', 'Tortillas'],
+    ['Rödlök', 'Rödlökar'],
+    ['Morot', 'Morötter'],
+    ['Laxfilé', 'Laxfiléer'],
+  ])('takes %s from a pantry with the plural or spelling %s', (ingredient, pantry) => {
+    expect(ingredientMatchesPantry(ingredient, item(pantry, 2))).toBe(true);
+  });
+
+  // More specific kinds standing in for each other is not decided yet.
+  it.each([
+    ['Köttfärs', 'Blandfärs'],
+    ['Lök', 'Rödlökar'],
+    ['Ost', 'Prästost'],
+    ['Vispgrädde', 'Matlagningsgrädde'],
+  ])('does not yet take %s from a pantry with %s', (ingredient, pantry) => {
+    expect(ingredientMatchesPantry(ingredient, item(pantry, 2))).toBe(false);
+  });
+
   // Worked out by hand. In the demo pantry, within five days: Mjölk, Vispgrädde, Köttfärs (and Äpplen).
   it.each([
     ['r-kottbullar', 3, ['Ströbröd', 'Smör', 'Lingonsylt']],

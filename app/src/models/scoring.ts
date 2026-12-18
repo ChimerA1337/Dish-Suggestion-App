@@ -41,7 +41,7 @@ const INGREDIENT_ALIASES: Record<string, string[]> = {
   citron: ['citron', 'citroner'],
   torskfilé: ['torsk', 'fiskfile'],
   purjolök: ['purjolok'],
-  spaghetti: ['spaghetti', 'pasta', 'penne'],
+  spaghetti: ['spaghetti', 'spagetti', 'pasta', 'penne'],
   vitlök: ['vitlok'],
   olivolja: ['olivolja', 'olja'],
   chili: ['chili'],
@@ -72,6 +72,23 @@ const ENGLISH = new Map(
   ),
 );
 
+const isPlural = (word: string, singular: string) =>
+  ['r', 'n', 'ar', 'er', 'or', 'ter', 's'].some((end) => word === singular + end) ||
+  // flicka → flickor, gurka → gurkor
+  (/[ae]$/.test(singular) && ['or', 'ar'].some((end) => word === singular.slice(0, -1) + end));
+
+// The table lists plurals beside other names for an entry. Only the plurals are taken:
+// its other names may be different kinds, which must not stand in for each other.
+const PLURALS = new Map(
+  (ingredientTable.english as [string[], string[]][]).flatMap(([swedish]) => {
+    const names = swedish.map(normalize);
+    return names.flatMap((word) => {
+      const singular = names.find((name) => isPlural(word, name));
+      return singular ? [[word, singular] as [string, string]] : [];
+    });
+  }),
+);
+
 /** Both names normalised. */
 function swedishMatch(ing: string, pan: string): boolean {
   // Either "Mjölk 3%" names the ingredient, or "Ost" is part of "Riven ost".
@@ -83,6 +100,8 @@ export function ingredientMatchesPantry(ingredientName: string, item: PantryItem
   const pan = normalize(item.name);
   if (!pan) return false;
   if (swedishMatch(ing, pan)) return true;
+  const singular = PLURALS.get(pan);
+  if (singular && swedishMatch(ing, singular)) return true;
   // A pantry name that is exactly an English ingredient name counts as the Swedish one.
   const swedish = ENGLISH.get(pan);
   return !!swedish && (swedish.includes(ing) || swedishMatch(ing, swedish[0]));
