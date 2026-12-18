@@ -82,11 +82,38 @@ describe('useAddPantryItemViewModel', () => {
     expect(res).toMatchObject({ ok: false, title: 'badAmountTitle' });
   });
 
+  it('never gives a typed or scanned item a date nobody chose', async () => {
+    const { wrapper, services } = setup({ pantry: [] });
+    const { result } = await renderHook(() => useAddPantryItemViewModel(), { wrapper });
+    const refused = { ok: false, title: 'noCategoryTitle', message: 'noCategory' };
+    expect(result.current).toMatchObject({ category: null, expiresAt: null, smartDefaultDays: null });
+
+    await act(() => result.current.setName('Kycklingfilé'));
+    await act(() => result.current.shiftDays(7));
+    expect(result.current.expiresAt).toBeNull();
+    expect(await act(() => result.current.save())).toEqual(refused);
+
+    // Neither a scanned product nor an unknown one keeps what was chosen for the one before.
+    for (const barcode of ['7310960123456', '123']) {
+      await act(() => result.current.changeCategory('skafferi'));
+      await act(() => result.current.applyBarcode(barcode));
+      expect(result.current).toMatchObject({ category: null, expiresAt: null });
+    }
+    await act(() => result.current.setName('Köttfärs'));
+    expect(await act(() => result.current.save())).toEqual(refused);
+    expect(await services.pantry.list()).toEqual([]);
+  });
+
+  it('keeps minced meat two days', async () => {
+    const { wrapper } = setup();
+    const { result } = await renderHook(() => useAddPantryItemViewModel(), { wrapper });
+    await act(() => result.current.changeCategory('kött'));
+    expect(result.current.expiresAt).toBe(daysFromNow(2));
+  });
+
   it('sets a smart expiry per category and saves with a Swedish decimal comma', async () => {
     const { wrapper, services } = setup({ pantry: [] });
     const { result } = await renderHook(() => useAddPantryItemViewModel(), { wrapper });
-    expect(result.current.expiresAt).toBe(daysFromNow(SMART_DEFAULT_DAYS.skafferi));
-
     await act(() => result.current.changeCategory('fisk'));
     expect(result.current.expiresAt).toBe(daysFromNow(2));
     expect(result.current.smartDefaultDays).toBe(2);

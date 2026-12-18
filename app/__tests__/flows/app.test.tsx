@@ -68,6 +68,13 @@ it('adds a pantry item and shows it in Skafferi', async () => {
   await fireEvent.press(screen.getByLabelText('Lägg till vara'));
   await fireEvent.changeText(await screen.findByPlaceholderText('t.ex. Mjölk 3%'), 'Gurka');
   await fireEvent.press(screen.getByText('Spara vara'));
+  await waitFor(() =>
+    expect(Alert.alert).toHaveBeenCalledWith('Kategori saknas', 'Välj en kategori. Den bestämmer utgångsdatumet.'),
+  );
+
+  expect(screen.getByText(sv.chooseCategoryForDate)).toBeTruthy();
+  await fireEvent.press(screen.getByText('Grönsaker'));
+  await fireEvent.press(screen.getByText('Spara vara'));
 
   expect(await screen.findByText('Gurka')).toBeTruthy();
 });

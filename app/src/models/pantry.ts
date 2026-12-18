@@ -4,7 +4,7 @@ import { PantryCategory, PantryItem } from './types';
 /** Smart förval för hållbarhet per kategori (dagar). */
 export const SMART_DEFAULT_DAYS: Record<PantryCategory, number> = {
   mejeri: 7,
-  kött: 3,
+  kött: 2,
   fisk: 2,
   grönsaker: 5,
   frukt: 4,

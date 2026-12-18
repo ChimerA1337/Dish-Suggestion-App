@@ -30,7 +30,7 @@ export function AddPantryItemScreen({ navigation }: Props) {
   const styles = useStyles();
   const { colors } = useTheme();
   const vm = useAddPantryItemViewModel();
-  const { name, setName, quantity, setQuantity, unit, setUnit, category, changeCategory, expiresAt, shiftDays } = vm;
+  const { name, setName, quantity, setQuantity, unit, setUnit, category, changeCategory, shiftDays } = vm;
   // Camera state is platform glue and stays in the view.
   const [cameraMode, setCameraMode] = useState<null | 'barcode' | 'receipt'>(null);
   const [permission, requestPermission] = useCameraPermissions();
@@ -164,24 +164,30 @@ export function AddPantryItemScreen({ navigation }: Props) {
         ))}
       </View>
 
-      <Text style={styles.label}>{t.expiryDate}</Text>
-      <View style={styles.dateBox}>
-        <Text style={styles.dateValue}>{formatDate(expiresAt, language)}</Text>
-        <View style={styles.dateButtons}>
-          <TouchableOpacity style={styles.dateButton} onPress={() => shiftDays(-1)}>
-            <Text style={styles.dateButtonText}>{t.minusDay}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.dateButton} onPress={() => shiftDays(1)}>
-            <Text style={styles.dateButtonText}>{t.plusDay}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.dateButton} onPress={() => shiftDays(7)}>
-            <Text style={styles.dateButtonText}>{t.plusWeek}</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-      <Text style={styles.hint}>
-        {t.smartDefault(t.categories[category], vm.smartDefaultDays)}
-      </Text>
+      {category && vm.expiresAt && vm.smartDefaultDays ? (
+        <>
+          <Text style={styles.label}>{t.expiryDate}</Text>
+          <View style={styles.dateBox}>
+            <Text style={styles.dateValue}>{formatDate(vm.expiresAt, language)}</Text>
+            <View style={styles.dateButtons}>
+              <TouchableOpacity style={styles.dateButton} onPress={() => shiftDays(-1)}>
+                <Text style={styles.dateButtonText}>{t.minusDay}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.dateButton} onPress={() => shiftDays(1)}>
+                <Text style={styles.dateButtonText}>{t.plusDay}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.dateButton} onPress={() => shiftDays(7)}>
+                <Text style={styles.dateButtonText}>{t.plusWeek}</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+          <Text style={styles.hint}>
+            {t.smartDefault(t.categories[category], vm.smartDefaultDays)}
+          </Text>
+        </>
+      ) : (
+        <Text style={styles.hint}>{t.chooseCategoryForDate}</Text>
+      )}
 
       <TouchableOpacity style={styles.saveButton} onPress={save} disabled={vm.saving}>
         <Text style={styles.saveButtonText}>{vm.saving ? t.saving : t.saveItem}</Text>

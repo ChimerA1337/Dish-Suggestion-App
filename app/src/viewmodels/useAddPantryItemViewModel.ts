@@ -12,8 +12,9 @@ export function useAddPantryItemViewModel() {
   const [name, setName] = useState('');
   const [quantity, setQuantity] = useState('1');
   const [unit, setUnit] = useState('st');
-  const [category, setCategory] = useState<PantryCategory>('skafferi');
-  const [expiresAt, setExpiresAt] = useState(daysFromNow(SMART_DEFAULT_DAYS.skafferi));
+  // No category until the user picks one: a preset would give typed or scanned meat its date.
+  const [category, setCategory] = useState<PantryCategory | null>(null);
+  const [expiresAt, setExpiresAt] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   /** Byter kategori och sätter smart förvalt utgångsdatum. */
@@ -24,6 +25,7 @@ export function useAddPantryItemViewModel() {
 
   const shiftDays = useCallback((d: number) => {
     setExpiresAt((current) => {
+      if (!current) return current;
       const base = new Date(`${current}T12:00:00`);
       base.setDate(base.getDate() + d);
       return base.toISOString().slice(0, 10);
@@ -38,6 +40,9 @@ export function useAddPantryItemViewModel() {
       const product = await pantry.findProductByBarcode(barcode);
       setName(product ? product.name : '');
       setUnknownBarcode(product ? null : barcode);
+      // What was chosen for the previous item says nothing about this one.
+      setCategory(null);
+      setExpiresAt(null);
     },
     [pantry],
   );
@@ -49,6 +54,9 @@ export function useAddPantryItemViewModel() {
     const qty = parseFloat(quantity.replace(',', '.'));
     if (isNaN(qty) || qty <= 0) {
       return { ok: false, title: 'badAmountTitle', message: 'badAmount' };
+    }
+    if (!category || !expiresAt) {
+      return { ok: false, title: 'noCategoryTitle', message: 'noCategory' };
     }
     setSaving(true);
     await pantry.add({ name: name.trim(), quantity: qty, unit, category, expiresAt });
@@ -67,7 +75,7 @@ export function useAddPantryItemViewModel() {
     changeCategory,
     expiresAt,
     shiftDays,
-    smartDefaultDays: SMART_DEFAULT_DAYS[category],
+    smartDefaultDays: category && SMART_DEFAULT_DAYS[category],
     saving,
     applyBarcode,
     unknownBarcode,
