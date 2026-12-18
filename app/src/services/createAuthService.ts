@@ -1,4 +1,4 @@
-import { AccountApi, AuthApi, TokenStore } from '../data/repositories';
+import { AccountApi, Authorized, AuthApi, TokenStore } from '../data/repositories';
 import { AuthError, Session } from '../models/auth';
 import { AuthService, AuthState } from './types';
 
@@ -58,19 +58,34 @@ export function createAuthService(auth: AuthApi, account: AccountApi, store: Tok
     return current;
   }
 
-  /** Runs a call that needs the login, refreshing the access token once if needed. */
-  async function authorized<T>(call: (token: string) => Promise<T>): Promise<T> {
-    const used = accessToken ?? (await refresh());
+  /**
+   * Runs a call that needs the login, refreshing the access token once if needed. An answer
+   * that arrives after the user signed out, or signed in again, belongs to the old login: it
+   * is thrown away, never retried with the new token, and never signs the new one out.
+   */
+  const authorized: Authorized = async (call) => {
+    const started = generation;
+    const sameLogin = () => {
+      if (started !== generation) throw new AuthError('sessionEnded');
+    };
     try {
+      const used = accessToken ?? (await refresh());
+      sameLogin();
+      let result;
       try {
-        return await call(used);
+        result = await call(used);
       } catch (error) {
+        sameLogin();
         if (!(error instanceof AuthError) || error.code !== 'sessionEnded') throw error;
         // Another call may have refreshed while this one was on its way.
         const next = accessToken && accessToken !== used ? accessToken : await refresh();
-        return await call(next);
+        sameLogin();
+        result = await call(next);
       }
+      sameLogin();
+      return result;
     } catch (error) {
+      if (started !== generation) throw new AuthError('sessionEnded');
       if (error instanceof AuthError) {
         // Never create the account again by itself: it was deleted on purpose.
         if (error.code === 'accountGone') await forget('accountGone');
@@ -79,7 +94,7 @@ export function createAuthService(auth: AuthApi, account: AccountApi, store: Tok
       }
       throw error;
     }
-  }
+  };
 
   return {
     state: () => state,
@@ -103,6 +118,7 @@ export function createAuthService(auth: AuthApi, account: AccountApi, store: Tok
       await account.create(session.accessToken);
       pending = null;
       generation++;
+      refreshing = null;
       await keep(session);
       set({ status: 'signedIn', email: session.email });
     },
@@ -112,11 +128,16 @@ export function createAuthService(auth: AuthApi, account: AccountApi, store: Tok
       // Best effort: the phone has forgotten the login either way.
       if (token) await auth.logout(token).catch(() => {});
     },
+    authorized,
     exportData: () => authorized((token) => account.export(token)),
     async deleteAccount(code) {
       if (state.status !== 'signedIn') throw new AuthError('sessionEnded');
       // Deleting needs a login made just now.
-      await keep(await auth.verifyCode(state.email!, code.trim()));
+      const started = generation;
+      const session = await auth.verifyCode(state.email!, code.trim());
+      // Signed out meanwhile: the new tokens must not bring the login back.
+      if (started !== generation) throw new AuthError('sessionEnded');
+      await keep(session);
       await authorized((token) => account.delete(token));
       await forget();
     },

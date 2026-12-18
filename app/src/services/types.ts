@@ -1,4 +1,4 @@
-import { NewPantryItem } from '../data/repositories';
+import { Authorized, NewPantryItem } from '../data/repositories';
 import {
   LanguagePreference,
   PantryItem,
@@ -103,6 +103,8 @@ export interface AuthService {
   signIn(email: string, code: string): Promise<void>;
   signOut(): Promise<void>;
   exportData(): Promise<string>;
+  /** For the HTTP repositories. */
+  authorized: Authorized;
   /** `code` is a new one, sent with `requestCode` to the signed-in address. */
   deleteAccount(code: string): Promise<void>;
 }

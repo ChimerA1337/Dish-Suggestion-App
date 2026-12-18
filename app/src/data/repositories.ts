@@ -79,6 +79,12 @@ export interface AuthApi {
   logout(accessToken: string): Promise<void>;
 }
 
+/**
+ * Runs a call with the current access token; a call that throws `sessionEnded` is run once
+ * more with a new one. Throws `sessionEnded` when the login changed while it ran.
+ */
+export type Authorized = <T>(call: (accessToken: string) => Promise<T>) => Promise<T>;
+
 /** Our backend's account routes. Throws `sessionEnded` on 401. */
 export interface AccountApi {
   create(accessToken: string): Promise<void>;
