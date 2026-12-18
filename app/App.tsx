@@ -10,6 +10,7 @@ import { RootStackParamList, TabParamList } from './src/navigation';
 import {
   AddPantryItemScreen,
   IdagScreen,
+  LoginScreen,
   OnboardingScreen,
   PantryScreen,
   ProfileScreen,
@@ -60,7 +61,7 @@ function Tabs() {
 
 function Root() {
   const { t } = useI18n();
-  const { ready, onboarded, markOnboarded } = useAppViewModel();
+  const { ready, onboarded, markOnboarded, welcome, useDemo: tryDemo } = useAppViewModel();
   const { colors, scheme } = useTheme();
   const styles = useStyles();
   const baseTheme = scheme === 'dark' ? DarkTheme : DefaultTheme;
@@ -90,28 +91,39 @@ function Root() {
     <NavigationContainer theme={navigationTheme}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack.Navigator screenOptions={{ headerShown: false }}>
-        {!onboarded && (
-          <Stack.Screen name="Onboarding">
-            {() => <OnboardingScreen onDone={markOnboarded} />}
-          </Stack.Screen>
+        {welcome ? (
+          // Its own name: with "Login" the navigator would stay here after signing in.
+          <Stack.Screen name="Welcome">{() => <LoginScreen onDemo={tryDemo} />}</Stack.Screen>
+        ) : (
+          <>
+          {!onboarded && (
+            <Stack.Screen name="Onboarding">
+              {() => <OnboardingScreen onDone={markOnboarded} />}
+            </Stack.Screen>
+          )}
+          {/* The header is hidden; the title is what the back button on the next screen says. */}
+          <Stack.Screen name="Tabs" component={Tabs} options={{ title: t.back }} />
+          <Stack.Screen
+            name="AddPantryItem"
+            component={AddPantryItemScreen}
+            options={{ presentation: 'modal', headerShown: true, title: t.addItemTitle }}
+          />
+          <Stack.Screen
+            name="ShoppingList"
+            component={ShoppingListScreen}
+            options={{ headerShown: true, title: t.shoppingListTitle }}
+          />
+          <Stack.Screen
+            name="Recipe"
+            component={RecipeScreen}
+            options={{ headerShown: true, title: t.recipeTitle }}
+          />
+            {/* Reached from Profil by someone who has been trying the app without an account. */}
+            <Stack.Screen name="Login" options={{ headerShown: true, title: t.account }}>
+              {({ navigation }) => <LoginScreen onSignedIn={navigation.goBack} />}
+            </Stack.Screen>
+          </>
         )}
-        {/* The header is hidden; the title is what the back button on the next screen says. */}
-        <Stack.Screen name="Tabs" component={Tabs} options={{ title: t.back }} />
-        <Stack.Screen
-          name="AddPantryItem"
-          component={AddPantryItemScreen}
-          options={{ presentation: 'modal', headerShown: true, title: t.addItemTitle }}
-        />
-        <Stack.Screen
-          name="ShoppingList"
-          component={ShoppingListScreen}
-          options={{ headerShown: true, title: t.shoppingListTitle }}
-        />
-        <Stack.Screen
-          name="Recipe"
-          component={RecipeScreen}
-          options={{ headerShown: true, title: t.recipeTitle }}
-        />
       </Stack.Navigator>
     </NavigationContainer>
   );

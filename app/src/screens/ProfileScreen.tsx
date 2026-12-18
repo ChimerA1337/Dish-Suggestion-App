@@ -1,3 +1,5 @@
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import React from 'react';
 import {
   Alert,
@@ -5,9 +7,10 @@ import {
   Text,
   View,
 } from 'react-native';
+import { RootStackParamList } from '../navigation';
 import { makeStyles, useTheme } from '../theme';
 import { LANGUAGE_HEADING, useI18n } from '../i18n';
-import { AllergyNote, MilkNote, ChipGroup, LanguagePicker, Slider } from '../components';
+import { AccountSection, AllergyNote, MilkNote, ChipGroup, LanguagePicker, Slider } from '../components';
 import { ALLERGIES, CUISINES, DIETARY, DISLIKES } from '../models/preferences';
 import { TRANSPORT_MODES } from '../models/transport';
 import { THEME_PREFERENCES } from '../models/types';
@@ -15,6 +18,7 @@ import { formatSek } from '../utils';
 import { ProfileSaveResult, useProfileViewModel } from '../viewmodels';
 
 export function ProfileScreen() {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { t, language } = useI18n();
   const styles = useStyles();
   const vm = useProfileViewModel();
@@ -99,6 +103,7 @@ export function ProfileScreen() {
 
       <Text style={styles.sectionTitle}>{t.diet}</Text>
       <ChipGroup options={DIETARY} selected={prefs.dietary} onPress={(v) => report(vm.toggleDietary(v))} label={choice} />
+      <AccountSection onLogIn={() => navigation.navigate('Login')} />
     </ScrollView>
   );
 }
