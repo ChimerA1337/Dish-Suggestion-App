@@ -10,7 +10,8 @@ Dish Suggestion App. No I/O in `scorer.py`; FastAPI wrapper in `engine.py`.
 | `matching/scorer.py` | Pure functions: hard filters + sub-scores + `rank()`. Operates on plain dicts. |
 | `matching/ingredients.json` | Known ingredients and what they contain. |
 | `matching/restrictions.py` | Pure allergy and diet rules on top of that table. Also used by the backend's fallback scorer. |
-| `matching/export_restrictions.py` | Writes the finished table to the app's `restrictionRules.json`. |
+| `matching/export_restrictions.py` | Writes the finished tables to the app's `restrictionRules.json` and `pantryCategories.json`. |
+| `matching/categories.py` | Pantry category per food, for suggested expiry dates. Never used by the allergy rules. |
 | `matching/models.py` | Pydantic models for the `POST /score` contract. |
 | `matching/engine.py` | FastAPI app: `POST /score`, `GET /health`. |
 | `matching/tests/test_scorer.py`, `test_restrictions.py`, `test_ingredients.py` | pytest suite. |
@@ -141,6 +142,19 @@ fallback and the app all run that file. Its fields are `kind` (`allergy` or `die
 `restriction`, `ingredient` and `excluded`. Then run `python -m matching.export_restrictions`,
 which writes the finished table to `app/src/models/restrictionRules.json` (a test fails while it
 is out of date).
+
+## Pantry categories
+
+An entry's optional `category` (kött, fisk, mejeri, grönsaker, frukt, bröd, skafferi) lets the app
+suggest an expiry date. The days per category are in `app/src/models/pantry.ts`. `category_not_for`
+lists names of the entry that keep differently: "Kokt ris" is not skafferi. Look up the exact name on
+the shopping list, never the entry it belongs to.
+
+Leave `category` out when you are not sure, or when the food is sold both fresh and shelf-stable
+(tonfisk). Then the user chooses. Skafferi means 180 days, so only food that
+keeps unopened at room temperature may have it; a test lists the only ten animal products allowed.
+The category must never be longer than Livsmedelsverket's
+[storage advice](https://www.livsmedelsverket.se/matvanor-halsa--miljo/matsvinn/forvara-maten-ratt/).
 
 ## Fuzzy name matching
 

@@ -1,4 +1,4 @@
-"""Write the finished ingredient table to the app, so it never keeps rules of its own.
+"""Write the finished ingredient tables to the app, so it never keeps rules of its own.
 
 Run after changing ingredients.json or restrictions.py:  python -m matching.export_restrictions
 """
@@ -9,9 +9,11 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-from . import restrictions
+from . import categories, restrictions
 
-TARGET = Path(__file__).resolve().parents[1] / "app/src/models/restrictionRules.json"
+MODELS = Path(__file__).resolve().parents[1] / "app/src/models"
+TARGET = MODELS / "restrictionRules.json"
+CATEGORIES_TARGET = MODELS / "pantryCategories.json"
 
 
 def generate() -> str:
@@ -49,5 +51,19 @@ def generate() -> str:
     return "{\n" + ",\n".join(f"{compact(k)}:{v}" for k, v in fields.items()) + "\n}\n"
 
 
+def generate_categories() -> str:
+    """Names by pantry category. A file of its own, so the allergy rules cannot read it."""
+    by_category: dict[str, list[str]] = defaultdict(list)
+    for name, category in sorted(categories.CATEGORIES.items()):
+        by_category[category].append(name)
+    rows = (
+        f"{json.dumps(category, ensure_ascii=False)}:"
+        f"{json.dumps(names, ensure_ascii=False, separators=(',', ':'))}"
+        for category, names in sorted(by_category.items())
+    )
+    return "{\n" + ",\n".join(rows) + "\n}\n"
+
+
 if __name__ == "__main__":
     TARGET.write_text(generate(), encoding="utf-8")
+    CATEGORIES_TARGET.write_text(generate_categories(), encoding="utf-8")

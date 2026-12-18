@@ -7,7 +7,7 @@ import data from './restrictionRules.json';
 const invisible = new RegExp(`[${data.invisible}]`, 'g');
 
 /** The form in which names are compared, as `_key` in restrictions.py. */
-const key = (name: string) =>
+export const key = (name: string) =>
   name
     .replace(invisible, '')
     .normalize('NFC')
