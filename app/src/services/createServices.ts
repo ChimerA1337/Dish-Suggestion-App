@@ -105,8 +105,12 @@ export function createProfileService(repos: Repositories): ProfileService {
     },
     async saveProfile(update) {
       const { householdSize, transportModes, ...preferences } = update;
-      await repos.user.updatePreferences(preferences);
-      await repos.user.updateUser({ transportModes, householdSize });
+      if (Object.keys(preferences).length > 0) await repos.user.updatePreferences(preferences);
+      const user = {
+        ...(householdSize !== undefined && { householdSize }),
+        ...(transportModes && { transportModes }),
+      };
+      if (Object.keys(user).length > 0) await repos.user.updateUser(user);
     },
     isOnboarded: () => repos.user.isOnboarded(),
     async completeOnboarding(input) {

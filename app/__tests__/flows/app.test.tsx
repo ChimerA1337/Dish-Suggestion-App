@@ -93,17 +93,15 @@ it('re-sorts stores after adding a second transport mode in the profile', async 
 
   await fireEvent.press(screen.getByText('Profil'));
   await fireEvent.press(await screen.findByText('Cykel'));
-  await fireEvent.press(screen.getByText('Spara'));
-  await waitFor(() => expect(Alert.alert).toHaveBeenCalledWith('Sparat', 'Dina inställningar har sparats.'));
 
   await fireEvent.press(screen.getByText('Butiker'));
   expect(await screen.findByText('Sorterat efter restid med cykel eller med kollektivtrafik')).toBeTruthy();
 });
 
 const titleColor = () => StyleSheet.flatten(screen.getByText('Tema').props.style).color;
-const selected = (label: string) => screen.getAllByRole('button', { name: label, selected: true })[0];
+const selected = (label: string) => screen.getAllByRole('button', { name: new RegExp(`${label}$`), selected: true })[0];
 
-it('switches the colours from the Tema chips without losing unsaved edits', async () => {
+it('switches the colours from the Tema chips without losing other choices', async () => {
   const { services } = await renderApp({ onboarded: true });
   await fireEvent.press(await screen.findByText('Profil'));
   await screen.findByText('Tema');
@@ -118,8 +116,8 @@ it('switches the colours from the Tema chips without losing unsaved edits', asyn
   await fireEvent.press(screen.getByText('Ljust'));
   expect(titleColor()).toBe(PALETTES.light.text);
 
-  // The Cykel tap made before switching themes is still there to save.
-  await fireEvent.press(screen.getByText('Spara'));
+  // The Cykel tap made before switching themes was stored at once, with no save button.
+  expect(screen.queryByText('Spara')).toBeNull();
   await waitFor(async () =>
     expect((await services.profile.getProfile()).user.transportModes).toContain('cykel'),
   );
@@ -181,22 +179,20 @@ it('says why Idag is empty when no recipe passes the filter', async () => {
 
 it('lets a gluten allergy be added in Profil and marks the recipes it rules out', async () => {
   await renderApp({ onboarded: true });
-  expect(await screen.findByText('Pasta aglio e olio')).toBeTruthy();
+  expect(await screen.findByText('Köttbullar med potatismos')).toBeTruthy();
 
   await fireEvent.press(screen.getByText('Profil'));
   await fireEvent.press(await screen.findByText('Gluten'));
-  await fireEvent.press(screen.getByText('Spara'));
-  await waitFor(() => expect(Alert.alert).toHaveBeenCalledWith('Sparat', 'Dina inställningar har sparats.'));
 
   await fireEvent.press(screen.getByText('Idag'));
-  await waitFor(() => expect(screen.queryByText('Pasta aglio e olio')).toBeNull());
+  await waitFor(() => expect(screen.queryByText('Köttbullar med potatismos')).toBeNull());
 
   await fireEvent.press(screen.getByText('Recept'));
-  expect(await screen.findByText('Pasta aglio e olio')).toBeTruthy();
+  expect(await screen.findByText('Köttbullar med potatismos')).toBeTruthy();
   expect(await screen.findAllByText('Innehåller gluten')).not.toHaveLength(0);
 
-  await fireEvent.press(screen.getByText('Pasta aglio e olio'));
-  expect(await screen.findByText('Innehåller gluten: Spaghetti')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Köttbullar med potatismos'));
+  expect(await screen.findByText('Innehåller gluten: Ströbröd')).toBeTruthy();
 });
 
 it('tells vegetarians about rennet without hiding or flagging the recipe', async () => {
@@ -217,4 +213,20 @@ it('tells vegetarians about rennet without hiding or flagging the recipe', async
   await screen.findByText('Ingredienser');
   expect(await screen.findAllByText('Pecorino innehåller löpe')).not.toHaveLength(0);
   expect(screen.queryByText(/Inte vegetariskt/)).toBeNull();
+});
+
+it('keeps an allergy tapped in Profil and says so when the last cuisine is tapped', async () => {
+  const { services } = await renderApp({
+    onboarded: true,
+    preferences: { ...DEMO_PREFERENCES, cuisines: ['Svenskt'] },
+  });
+  await fireEvent.press(await screen.findByText('Profil'));
+  await fireEvent.press(await screen.findByText('Ägg'));
+  await fireEvent.press(screen.getByText('Idag'));
+  await fireEvent.press(screen.getByText('Profil'));
+  await waitFor(async () => expect((await services.profile.getProfile()).preferences.allergies).toEqual(['Ägg']));
+  expect(Alert.alert).not.toHaveBeenCalled();
+
+  await fireEvent.press(screen.getByText('Svenskt'));
+  await waitFor(() => expect(Alert.alert).toHaveBeenCalledWith('Inte sparat', 'Välj minst ett kök'));
 });

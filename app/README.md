@@ -78,9 +78,10 @@ Valet gäller direkt och nollställs vid omstart, precis som övrig data.
 5. **Butiker** – butiker sorterade efter restid med det snabbaste av dina färdsätt, med taggen "Billigast just nu".
 6. **Recept** – receptlista och detaljvy med ingredienser ("har jag detta hemma?"), instruktioner och näringsvärden.
 7. **Profil** – budget- och hushållsstorlek-sliders, färdsätt, favoritkök, ogillat, allergier och
-   kosthållning (samma val som i onboarding, minst ett kök) och Spara.
-   Under **Tema** väljs Ljust, Mörkt eller Systemets (förval, följer telefonen). Valet gäller direkt
-   utan Spara och nollställs vid omstart, precis som övrig data.
+   kosthållning (samma val som i onboarding). Det finns ingen Spara-knapp: varje val sparas
+   direkt, reglagen när man släpper. Sista köket och sista färdsättet går inte att ta bort.
+   Under **Tema** väljs Ljust, Mörkt eller Systemets (förval, följer telefonen).
+   Allt nollställs vid omstart så länge appen använder minnesdata.
 
 ## Peka appen mot den riktiga backend-servern senare
 

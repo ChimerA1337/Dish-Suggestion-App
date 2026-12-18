@@ -30,11 +30,14 @@ export function useAddPantryItemViewModel() {
     });
   }, []);
 
-  /** Fyller i namnet från en skannad streckkod. */
+  const [unknownBarcode, setUnknownBarcode] = useState<string | null>(null);
+
+  /** Fills in the name of a scanned product. An unknown one is left for the user to name. */
   const applyBarcode = useCallback(
-    async (barcode: string, unknownName: string) => {
+    async (barcode: string) => {
       const product = await pantry.findProductByBarcode(barcode);
-      setName(product ? product.name : unknownName);
+      setName(product ? product.name : '');
+      setUnknownBarcode(product ? null : barcode);
     },
     [pantry],
   );
@@ -67,6 +70,7 @@ export function useAddPantryItemViewModel() {
     smartDefaultDays: SMART_DEFAULT_DAYS[category],
     saving,
     applyBarcode,
+    unknownBarcode,
     save,
   };
 }

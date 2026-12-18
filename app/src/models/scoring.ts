@@ -17,7 +17,10 @@ export const normalize = (s: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-/** Alias så att "Köttfärs" matchar skafferiets "Köttfärs", "Laxfilé" matchar "Lax", osv. */
+/**
+ * Other words in a pantry name that count as the ingredient, so that "Laxfilé" finds "Lax".
+ * Compounds and plurals must be listed: names only match on whole words.
+ */
 const INGREDIENT_ALIASES: Record<string, string[]> = {
   köttfärs: ['kottfars', 'fars'],
   potatis: ['potatis'],
@@ -25,7 +28,7 @@ const INGREDIENT_ALIASES: Record<string, string[]> = {
   vispgrädde: ['gradde', 'vispgradde'],
   ägg: ['agg'],
   ströbröd: ['strobrod'],
-  lök: ['lok', 'gul lok'],
+  lök: ['lok', 'gul lok', 'lokar'],
   smör: ['smor'],
   lingonsylt: ['lingonsylt', 'sylt'],
   falukorv: ['falukorv'],
@@ -34,7 +37,7 @@ const INGREDIENT_ALIASES: Record<string, string[]> = {
   senap: ['senap'],
   laxfilé: ['lax', 'laxfile'],
   'färsk dill': ['dill'],
-  citron: ['citron'],
+  citron: ['citron', 'citroner'],
   torskfilé: ['torsk', 'fiskfile'],
   purjolök: ['purjolok'],
   spaghetti: ['spaghetti', 'pasta', 'penne'],
@@ -54,12 +57,18 @@ const INGREDIENT_ALIASES: Record<string, string[]> = {
   nachochips: ['chips', 'nachochips'],
 };
 
+// Looked up by normalised name, or keys with å, ä and ö would never be found.
+const ALIASES = new Map(Object.entries(INGREDIENT_ALIASES).map(([name, aliases]) => [normalize(name), aliases]));
+
+/** Whole words only: "lok" is in "gul lok" but not in "vitlok". */
+const hasWords = (name: string, words: string) => ` ${name} `.includes(` ${words} `);
+
 export function ingredientMatchesPantry(ingredientName: string, item: PantryItem): boolean {
   const ing = normalize(ingredientName);
   const pan = normalize(item.name);
-  if (ing.includes(pan) || pan.includes(ing)) return true;
-  const aliases = INGREDIENT_ALIASES[ing] ?? [];
-  return aliases.some((a) => pan.includes(a) || ing.includes(a));
+  if (!pan) return false;
+  // Either "Mjölk 3%" names the ingredient, or "Ost" is part of "Riven ost".
+  return hasWords(ing, pan) || [ing, ...(ALIASES.get(ing) ?? [])].some((a) => hasWords(pan, a));
 }
 
 export interface ScoringContext {

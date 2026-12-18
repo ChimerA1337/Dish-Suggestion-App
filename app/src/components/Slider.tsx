@@ -8,29 +8,45 @@ interface Props {
   step: number;
   value: number;
   onChange: (value: number) => void;
+  /** Called once, with the last value, when the finger lets go. */
+  onRelease?: (value: number) => void;
   format?: (value: number) => string;
 }
 
 /** Enkel slider byggd på PanResponder — fungerar i Expo Go utan extra native-moduler. */
-export function Slider({ min, max, step, value, onChange, format }: Props) {
+export function Slider(props: Props) {
+  const { min, max, step, value, format } = props;
   const styles = useStyles();
   const [width, setWidth] = useState(0);
   const widthRef = useRef(0);
+  // The responder is created once, so it reads the props of the latest render from here.
+  const latest = useRef(props);
+  latest.current = props;
+  const dragged = useRef(value);
 
-  const valueFromX = (x: number) => {
+  const drag = (x: number) => {
     const w = widthRef.current;
-    if (w <= 0) return value;
+    if (w <= 0) return;
+    const { min, max, step, onChange } = latest.current;
     const ratio = Math.min(1, Math.max(0, x / w));
-    const raw = min + ratio * (max - min);
-    return Math.round(raw / step) * step;
+    dragged.current = Math.round((min + ratio * (max - min)) / step) * step;
+    onChange(dragged.current);
   };
+  const release = () => latest.current.onRelease?.(dragged.current);
 
   const panResponder = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
-      onPanResponderGrant: (e) => onChange(valueFromX(e.nativeEvent.locationX)),
-      onPanResponderMove: (e) => onChange(valueFromX(e.nativeEvent.locationX)),
+      // Keeps the scroll view from taking over mid-drag.
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderGrant: (e) => {
+        dragged.current = latest.current.value;
+        drag(e.nativeEvent.locationX);
+      },
+      onPanResponderMove: (e) => drag(e.nativeEvent.locationX),
+      onPanResponderRelease: release,
+      onPanResponderTerminate: release,
     }),
   ).current;
 
@@ -46,8 +62,8 @@ export function Slider({ min, max, step, value, onChange, format }: Props) {
         }}
         {...panResponder.panHandlers}
       >
-        <View style={[styles.fill, { width: `${ratio * 100}%` }]} />
-        <View style={[styles.thumb, { left: `${ratio * 100}%` }]} />
+        <View pointerEvents="none" style={[styles.fill, { width: `${ratio * 100}%` }]} />
+        <View pointerEvents="none" style={[styles.thumb, { left: `${ratio * 100}%` }]} />
       </View>
       <Text style={styles.valueText}>{format ? format(value) : `${value}`}</Text>
     </View>

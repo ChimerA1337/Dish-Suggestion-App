@@ -49,3 +49,8 @@ it.each(['danger', 'warning', 'accent'] as const)('keeps the light %s expiry bad
   const tint = channels(surface).map((v, i) => v + (fg[i] - v) * (0x22 / 255));
   expect(contrast(fg, tint)).toBeGreaterThanOrEqual(4.5);
 });
+
+it('keeps the light warning tag readable', () => {
+  const { danger, dangerTint } = PALETTES.light;
+  expect(contrast(channels(danger), channels(dangerTint))).toBeGreaterThanOrEqual(4.5);
+});

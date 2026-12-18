@@ -3,7 +3,6 @@ import {
   Alert,
   ScrollView,
   Text,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { makeStyles, useTheme } from '../theme';
@@ -13,7 +12,7 @@ import { ALLERGIES, CUISINES, DIETARY, DISLIKES } from '../models/preferences';
 import { TRANSPORT_MODES } from '../models/transport';
 import { THEME_PREFERENCES } from '../models/types';
 import { formatSek } from '../utils';
-import { useProfileViewModel } from '../viewmodels';
+import { ProfileSaveResult, useProfileViewModel } from '../viewmodels';
 
 export function ProfileScreen() {
   const { t, language } = useI18n();
@@ -33,9 +32,10 @@ export function ProfileScreen() {
 
   const choice = (value: string) => t.choices[value] ?? value;
 
-  const save = async () => {
-    const result = await vm.save();
-    Alert.alert(t[result.title], t[result.message]);
+  /** Only speaks up when a change was not stored. */
+  const report = async (change: Promise<ProfileSaveResult>) => {
+    const result = await change;
+    if (!result.ok) Alert.alert(t[result.title], t[result.message]);
   };
 
   return (
@@ -50,7 +50,8 @@ export function ProfileScreen() {
         max={200}
         step={5}
         value={prefs.budgetPerMealSek}
-        onChange={vm.setBudget}
+        onChange={vm.previewBudget}
+        onRelease={(v) => report(vm.saveBudget(v))}
         format={(v) => formatSek(v, language)}
       />
 
@@ -60,7 +61,8 @@ export function ProfileScreen() {
         max={8}
         step={1}
         value={user.householdSize}
-        onChange={vm.setHouseholdSize}
+        onChange={vm.previewHouseholdSize}
+        onRelease={(v) => report(vm.saveHouseholdSize(v))}
         format={t.people}
       />
 
@@ -68,7 +70,7 @@ export function ProfileScreen() {
       <ChipGroup
         options={TRANSPORT_MODES}
         selected={user.transportModes}
-        onPress={vm.toggleTransport}
+        onPress={(mode) => report(vm.toggleTransport(mode))}
         label={(mode) => t.transportModes[mode]}
       />
 
@@ -78,27 +80,24 @@ export function ProfileScreen() {
         selected={[preference]}
         onPress={setPreference}
         label={(theme) => t.themes[theme]}
+        accessibilityLabel={(theme) => `${t.theme}: ${t.themes[theme]}`}
       />
 
       <Text style={styles.sectionTitle}>{LANGUAGE_HEADING}</Text>
       <LanguagePicker />
 
       <Text style={styles.sectionTitle}>{t.cuisines}</Text>
-      <ChipGroup options={CUISINES} selected={prefs.cuisines} onPress={vm.toggleCuisine} label={choice} />
+      <ChipGroup options={CUISINES} selected={prefs.cuisines} onPress={(v) => report(vm.toggleCuisine(v))} label={choice} />
 
       <Text style={styles.sectionTitle}>{t.dislikes}</Text>
-      <ChipGroup options={DISLIKES} selected={prefs.dislikes} onPress={vm.toggleDislike} label={choice} />
+      <ChipGroup options={DISLIKES} selected={prefs.dislikes} onPress={(v) => report(vm.toggleDislike(v))} label={choice} />
 
       <Text style={styles.sectionTitle}>{t.allergies}</Text>
       <AllergyNote />
-      <ChipGroup options={ALLERGIES} selected={prefs.allergies} onPress={vm.toggleAllergy} label={choice} />
+      <ChipGroup options={ALLERGIES} selected={prefs.allergies} onPress={(v) => report(vm.toggleAllergy(v))} label={choice} />
 
       <Text style={styles.sectionTitle}>{t.diet}</Text>
-      <ChipGroup options={DIETARY} selected={prefs.dietary} onPress={vm.toggleDietary} label={choice} />
-
-      <TouchableOpacity style={styles.saveButton} onPress={save}>
-        <Text style={styles.saveButtonText}>{t.save}</Text>
-      </TouchableOpacity>
+      <ChipGroup options={DIETARY} selected={prefs.dietary} onPress={(v) => report(vm.toggleDietary(v))} label={choice} />
     </ScrollView>
   );
 }
@@ -111,12 +110,4 @@ const useStyles = makeStyles((c) => ({
   location: { fontSize: 13, color: c.textMuted, marginBottom: 8 },
   loadingText: { marginTop: 20, color: c.textMuted },
   sectionTitle: { fontSize: 16, fontWeight: '800', color: c.text, marginTop: 24, marginBottom: 8 },
-  saveButton: {
-    backgroundColor: c.primary,
-    borderRadius: 12,
-    paddingVertical: 14,
-    alignItems: 'center',
-    marginTop: 28,
-  },
-  saveButtonText: { color: c.onPrimary, fontSize: 16, fontWeight: '700' },
 }));

@@ -43,7 +43,7 @@ it.each([
   expect(await screen.findAllByText(heading)).not.toHaveLength(0);
 });
 
-it('lets the user override the phone and go back to it, keeping unsaved edits', async () => {
+it('lets the user override the phone and go back to it, keeping other choices', async () => {
   const { services } = await renderApp();
   await fireEvent.press(await screen.findByText('Profile'));
   await fireEvent.press(await screen.findByText('Indian'));
@@ -58,8 +58,6 @@ it('lets the user override the phone and go back to it, keeping unsaved edits', 
   await fireEvent.press(screen.getAllByText('Systemets')[1]);
   expect(screen.getByText('Favourite cuisines')).toBeTruthy();
 
-  await fireEvent.press(screen.getByText('Save'));
-  await waitFor(() => expect(Alert.alert).toHaveBeenCalledWith('Saved', 'Your settings have been saved.'));
   expect((await services.profile.getProfile()).preferences.cuisines).toContain('Indiskt');
 });
 
@@ -194,7 +192,7 @@ it('shows no Swedish on any tab, pushed screen or alert', async () => {
   expectEnglish();
 
   await fireEvent.press(screen.getByText('Shops'));
-  await screen.findByText(/Sorted by journey time/);
+  await screen.findByText('Sorted by travel time (public transport)');
   expectEnglish();
 
   await fireEvent.press(screen.getByText('Recipes'));
@@ -211,7 +209,6 @@ it('shows no Swedish on any tab, pushed screen or alert', async () => {
   await fireEvent.press(screen.getByText('Profile'));
   await screen.findByText('Theme');
   expectEnglish();
-  await fireEvent.press(screen.getByText('Save'));
 
   await fireEvent.press(screen.getByText('Pantry'));
   await screen.findByText('Sorted by expiry date');

@@ -39,6 +39,58 @@ describe('ingredientMatchesPantry', () => {
     expect(ingredientMatchesPantry('Spaghetti', item('Penne', 2))).toBe(true);
     expect(ingredientMatchesPantry('Vitlök', item('Mjölk 3%', 2))).toBe(false);
   });
+
+  it.each([
+    ['Spaghetti', 'Mjölk 3%'],
+    ['Potatis', 'Ägg'],
+    ['Ost', 'Ägg'],
+    ['Vitlök', 'Lök'],
+    ['Lök', 'Vitlök'],
+    ['Ost', 'Rostbiff'],
+    ['Smör', 'Jordnötssmör'],
+    ['Mjölk', 'Kokosmjölk'],
+    ['Ägg', 'Äggnudlar'],
+    ['Lax', 'Laxerolja'],
+    ['Socker', 'Vaniljsocker'],
+  ])('does not take %s from a pantry with %s', (ingredient, pantry) => {
+    expect(ingredientMatchesPantry(ingredient, item(pantry, 2))).toBe(false);
+  });
+
+  it.each([
+    ['Mjölk', 'Mjölk 3%'],
+    ['Lök', 'Gul lök'],
+    ['Lök', 'Lökar'],
+    ['Citron', 'Citroner'],
+    ['Riven ost', 'Ost'],
+    ['Ost', 'Riven ost 500 g'],
+    ['Färsk dill', 'Dill'],
+    ['Vispgrädde', 'Grädde'],
+    ['Vetemjöl', 'Mjöl'],
+    ['Tacoköttfärs', 'Köttfärs'],
+    ['Krossade tomater', 'Tomater'],
+    ['Torskfilé', 'Torsk'],
+  ])('takes %s from a pantry with %s', (ingredient, pantry) => {
+    expect(ingredientMatchesPantry(ingredient, item(pantry, 2))).toBe(true);
+  });
+
+  // Worked out by hand. In the demo pantry, within five days: Mjölk, Vispgrädde, Köttfärs (and Äpplen).
+  it.each([
+    ['r-kottbullar', 3, ['Ströbröd', 'Smör', 'Lingonsylt']],
+    ['r-falukorv', 1, ['Vetemjöl', 'Smör', 'Ost', 'Senap']],
+    ['r-lax-ugn', 1, ['Laxfilé', 'Färsk dill', 'Citron', 'Smör']],
+    ['r-pasta-aglio', 0, ['Vitlök', 'Chili', 'Persilja']],
+    ['r-pannkakor', 1, ['Pannkaksmix', 'Smör', 'Lingonsylt', 'Socker']],
+    ['r-tacogratang', 2, ['Tacokrydda', 'Krossade tomater', 'Majs', 'Tortillabröd', 'Riven ost', 'Nachochips']],
+    ['r-fiskgratang', 2, ['Torskfilé', 'Purjolök', 'Riven ost', 'Smör', 'Dill']],
+  ])('%s with the demo pantry', (id, expiring, missing) => {
+    const [s] = rankSuggestions([RECIPES.find((r) => r.id === id)!], ctx());
+    expect(s.missingIngredients.map((i) => i.name)).toEqual(missing);
+    expect(s.expiringSoonCount).toBe(expiring);
+  });
+
+  it('has a hand-worked case for every demo recipe', () => {
+    expect(RECIPES).toHaveLength(7);
+  });
 });
 
 describe('rankSuggestions', () => {

@@ -60,7 +60,8 @@ export interface ProfileUpdate extends Preference {
 
 export interface ProfileService {
   getProfile(): Promise<{ user: User; preferences: Preference }>;
-  saveProfile(update: ProfileUpdate): Promise<void>;
+  /** Writes only the fields given. */
+  saveProfile(update: Partial<ProfileUpdate>): Promise<void>;
   isOnboarded(): Promise<boolean>;
   completeOnboarding(input: OnboardingInput): Promise<User>;
 }

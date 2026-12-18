@@ -7,9 +7,11 @@ interface Props<T extends string | number> {
   selected: readonly T[];
   onPress: (option: T) => void;
   label?: (option: T) => string;
+  /** For screen readers, where the visible text alone is ambiguous. */
+  accessibilityLabel?: (option: T) => string;
 }
 
-export function ChipGroup<T extends string | number>({ options, selected, onPress, label = String }: Props<T>) {
+export function ChipGroup<T extends string | number>({ options, selected, onPress, label = String, accessibilityLabel }: Props<T>) {
   const styles = useStyles();
   // A saved choice that is no longer offered must stay visible, so it can be removed.
   const all = [...new Set([...options, ...selected])];
@@ -23,6 +25,7 @@ export function ChipGroup<T extends string | number>({ options, selected, onPres
             style={[styles.chip, on && styles.chipSelected]}
             onPress={() => onPress(option)}
             accessibilityRole="button"
+            accessibilityLabel={accessibilityLabel?.(option)}
             accessibilityState={{ selected: on }}
           >
             <Text style={[styles.text, on && styles.textSelected]}>{label(option)}</Text>

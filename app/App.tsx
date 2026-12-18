@@ -94,7 +94,8 @@ function Root() {
             {() => <OnboardingScreen onDone={markOnboarded} />}
           </Stack.Screen>
         )}
-        <Stack.Screen name="Tabs" component={Tabs} />
+        {/* The header is hidden; the title is what the back button on the next screen says. */}
+        <Stack.Screen name="Tabs" component={Tabs} options={{ title: t.back }} />
         <Stack.Screen
           name="AddPantryItem"
           component={AddPantryItemScreen}

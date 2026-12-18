@@ -48,7 +48,7 @@ export function AddPantryItemScreen({ navigation }: Props) {
 
   const onBarcodeScanned = ({ data }: { data: string }) => {
     setCameraMode(null);
-    vm.applyBarcode(data, t.unknownProduct(data));
+    vm.applyBarcode(data);
   };
 
   const save = async () => {
@@ -108,6 +108,7 @@ export function AddPantryItemScreen({ navigation }: Props) {
         placeholder={t.namePlaceholder}
         placeholderTextColor={colors.textMuted}
       />
+      {vm.unknownBarcode && <Text style={styles.hint}>{t.unknownProduct(vm.unknownBarcode)}</Text>}
 
       <View style={styles.row}>
         <View style={{ flex: 1 }}>
@@ -165,16 +166,18 @@ export function AddPantryItemScreen({ navigation }: Props) {
 
       <Text style={styles.label}>{t.expiryDate}</Text>
       <View style={styles.dateBox}>
-        <TouchableOpacity style={styles.dateButton} onPress={() => shiftDays(-1)}>
-          <Text style={styles.dateButtonText}>{t.minusDay}</Text>
-        </TouchableOpacity>
         <Text style={styles.dateValue}>{formatDate(expiresAt, language)}</Text>
-        <TouchableOpacity style={styles.dateButton} onPress={() => shiftDays(1)}>
-          <Text style={styles.dateButtonText}>{t.plusDay}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.dateButton} onPress={() => shiftDays(7)}>
-          <Text style={styles.dateButtonText}>{t.plusWeek}</Text>
-        </TouchableOpacity>
+        <View style={styles.dateButtons}>
+          <TouchableOpacity style={styles.dateButton} onPress={() => shiftDays(-1)}>
+            <Text style={styles.dateButtonText}>{t.minusDay}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.dateButton} onPress={() => shiftDays(1)}>
+            <Text style={styles.dateButtonText}>{t.plusDay}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.dateButton} onPress={() => shiftDays(7)}>
+            <Text style={styles.dateButtonText}>{t.plusWeek}</Text>
+          </TouchableOpacity>
+        </View>
       </View>
       <Text style={styles.hint}>
         {t.smartDefault(t.categories[category], vm.smartDefaultDays)}
@@ -241,18 +244,16 @@ const useStyles = makeStyles((c) => ({
   chipText: { fontSize: 13, color: c.text, fontWeight: '600' },
   chipTextSelected: { color: c.onPrimary },
   dateBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
     backgroundColor: c.surface,
     borderWidth: 1,
     borderColor: c.borderSubtle,
     borderRadius: 10,
     padding: 10,
-    gap: 6,
+    gap: 8,
   },
-  dateValue: { fontSize: 15, fontWeight: '700', color: c.text, flexShrink: 1, textAlign: 'center' },
-  dateButton: { backgroundColor: c.primaryTint, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 6 },
+  dateValue: { fontSize: 15, fontWeight: '700', color: c.text, textAlign: 'center' },
+  dateButtons: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
+  dateButton: { backgroundColor: c.primaryTint, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8 },
   dateButtonText: { color: c.onPrimaryTint, fontSize: 12, fontWeight: '700' },
   hint: { fontSize: 12, color: c.textMuted, marginTop: 6 },
   saveButton: {

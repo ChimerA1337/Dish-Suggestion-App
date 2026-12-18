@@ -105,10 +105,13 @@ describe('useAddPantryItemViewModel', () => {
   it('fills the name from a scanned barcode', async () => {
     const { wrapper } = setup();
     const { result } = await renderHook(() => useAddPantryItemViewModel(), { wrapper });
-    await act(() => result.current.applyBarcode('7310960323456', 'Unknown'));
+    await act(() => result.current.applyBarcode('7310960323456'));
     expect(result.current.name).toBe('Mjölk 3% 1 l');
-    await act(() => result.current.applyBarcode('123', 'Unknown product (123)'));
-    expect(result.current.name).toBe('Unknown product (123)');
+    expect(result.current.unknownBarcode).toBeNull();
+    // Nothing made up is stored as the name of an unknown product.
+    await act(() => result.current.applyBarcode('123'));
+    expect(result.current.name).toBe('');
+    expect(result.current.unknownBarcode).toBe('123');
   });
 });
 
@@ -149,14 +152,15 @@ describe('recipe view models', () => {
 });
 
 describe('useProfileViewModel', () => {
-  it('edits and saves budget, household size and transport mode', async () => {
+  it('stores budget, household size and transport mode', async () => {
     const { wrapper, services } = setup();
     const { result } = await renderHook(() => useProfileViewModel(), { wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
-    await act(() => result.current.setBudget(120));
-    await act(() => result.current.setHouseholdSize(5));
+    await act(() => result.current.previewBudget(120));
+    expect((await services.profile.getProfile()).preferences.budgetPerMealSek).not.toBe(120);
+    await act(() => result.current.saveBudget(120));
+    await act(() => result.current.saveHouseholdSize(5));
     await act(() => result.current.toggleTransport('cykel'));
-    await act(() => result.current.save());
     const { user, preferences } = await services.profile.getProfile();
     expect(preferences.budgetPerMealSek).toBe(120);
     expect(user).toMatchObject({ householdSize: 5, transportModes: ['cykel', 'kollektivtrafik'] });
@@ -168,8 +172,7 @@ describe('choosing no transport at all', () => {
     const { wrapper, services } = setup();
     const { result } = await renderHook(() => useProfileViewModel(), { wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
-    await act(() => result.current.toggleTransport('kollektivtrafik'));
-    const res = await act(() => result.current.save());
+    const res = await act(() => result.current.toggleTransport('kollektivtrafik'));
     expect(res).toMatchObject({ ok: false, message: 'chooseTransport' });
     expect((await services.profile.getProfile()).user.transportModes).toEqual(['kollektivtrafik']);
   });
@@ -252,14 +255,16 @@ describe('editing preferences in Profil', () => {
     return { ...ctx, result };
   }
 
-  it('saves cuisines, dislikes, allergies and diets', async () => {
+  const preferencesOf = async (services: ReturnType<typeof createTestServices>['services']) =>
+    (await services.profile.getProfile()).preferences;
+
+  it('saves cuisines, dislikes, allergies and diets as they are tapped', async () => {
     const { result, services } = await profileVm();
     await act(() => result.current.toggleCuisine('Indiskt'));
     await act(() => result.current.toggleDislike('Koriander'));
     await act(() => result.current.toggleAllergy('Gluten'));
     await act(() => result.current.toggleDietary('Vegetariskt'));
-    await act(() => result.current.save());
-    expect((await services.profile.getProfile()).preferences).toMatchObject({
+    expect(await preferencesOf(services)).toMatchObject({
       cuisines: ['Svenskt', 'Italienskt', 'Indiskt'],
       dislikes: [],
       allergies: ['Gluten'],
@@ -267,12 +272,40 @@ describe('editing preferences in Profil', () => {
     });
   });
 
-  it('requires at least one cuisine', async () => {
+  it('keeps every one of several quick taps', async () => {
+    const { result, services } = await profileVm();
+    await act(() =>
+      Promise.all([
+        result.current.toggleAllergy('Gluten'),
+        result.current.toggleAllergy('Ägg'),
+        result.current.toggleAllergy('Laktos'),
+        result.current.toggleAllergy('Ägg'),
+      ]),
+    );
+    expect(result.current.prefs!.allergies).toEqual(['Gluten', 'Laktos']);
+    expect((await preferencesOf(services)).allergies).toEqual(['Gluten', 'Laktos']);
+  });
+
+  it('keeps the last cuisine, and still saves an allergy', async () => {
     const { result, services } = await profileVm();
     await act(() => result.current.toggleCuisine('Svenskt'));
-    await act(() => result.current.toggleCuisine('Italienskt'));
-    expect(await act(() => result.current.save())).toMatchObject({ ok: false, message: 'chooseCuisine' });
-    expect((await services.profile.getProfile()).preferences.cuisines).toHaveLength(2);
+    const res = await act(() => result.current.toggleCuisine('Italienskt'));
+    expect(res).toMatchObject({ ok: false, message: 'chooseCuisine' });
+    expect(result.current.prefs!.cuisines).toEqual(['Italienskt']);
+
+    expect(await act(() => result.current.toggleAllergy('Ägg'))).toEqual({ ok: true });
+    expect(await preferencesOf(services)).toMatchObject({ cuisines: ['Italienskt'], allergies: ['Ägg'] });
+  });
+
+  it('shows the old value again when saving fails', async () => {
+    const { result, services } = await profileVm();
+    jest.spyOn(services.profile, 'saveProfile').mockRejectedValueOnce(new Error('offline'));
+    const res = await act(() => result.current.toggleAllergy('Gluten'));
+    expect(res).toEqual({ ok: false, title: 'notSavedTitle', message: 'saveFailed' });
+    expect(result.current.prefs!.allergies).toEqual([]);
+
+    expect(await act(() => result.current.toggleAllergy('Ägg'))).toEqual({ ok: true });
+    expect((await preferencesOf(services)).allergies).toEqual(['Ägg']);
   });
 });
 
