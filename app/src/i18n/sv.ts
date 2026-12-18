@@ -130,12 +130,14 @@ export const sv = {
   choices: {
     Svenskt: 'Svenskt', Italienskt: 'Italienskt', Asiatiskt: 'Asiatiskt', Mexikanskt: 'Mexikanskt',
     Indiskt: 'Indiskt', Mellanöstern: 'Mellanöstern', Koriander: 'Koriander', Chili: 'Chili', Fisk: 'Fisk',
-    Svamp: 'Svamp', Lök: 'Lök', Paprika: 'Paprika', Gluten: 'Gluten', Laktos: 'Laktos', Nötter: 'Nötter',
+    Svamp: 'Svamp', Lök: 'Lök', Paprika: 'Paprika', Gluten: 'Gluten', Laktos: 'Laktos', Mjölk: 'Mjölk', Nötter: 'Nötter',
     Ägg: 'Ägg', Skaldjur: 'Skaldjur', Vegetariskt: 'Vegetariskt', Veganskt: 'Veganskt',
     Glutenfritt: 'Glutenfritt', Laktosfritt: 'Laktosfritt', 'Inget särskilt': 'Inget särskilt',
   } as Record<string, string>,
   difficulty: { lätt: 'lätt', medel: 'medel', svår: 'svår' } as Record<Difficulty, string>,
   allergyNote: 'Vi går på ingrediensernas namn. Läs alltid på förpackningen om du är allergisk.',
+  milkNote:
+    'Laktos: laktosfria mjölkprodukter går bra. Mjölk: inga mjölkprodukter alls, inte heller laktosfria. Välj Mjölk vid mjölkproteinallergi.',
   contains: (allergy: string) => `Innehåller ${allergy.toLowerCase()}`,
   mayContain: (allergy: string) => `Kan innehålla ${allergy.toLowerCase()}`,
   notDiet: (diet: string) => `Inte ${diet.toLowerCase()}`,

@@ -26,6 +26,7 @@ const transportPhrase = (modes: TransportMode[]) => joinOr(modes.map((m) => tran
 const allergens: Record<string, string> = {
   Gluten: 'gluten',
   Laktos: 'lactose',
+  Mjölk: 'milk',
   Nötter: 'nuts (including peanuts)',
   Ägg: 'egg',
   Skaldjur: 'shellfish (including molluscs)',
@@ -148,12 +149,14 @@ export const en: Messages = {
   choices: {
     Svenskt: 'Swedish', Italienskt: 'Italian', Asiatiskt: 'Asian', Mexikanskt: 'Mexican', Indiskt: 'Indian',
     Mellanöstern: 'Middle Eastern', Koriander: 'Coriander', Chili: 'Chilli', Fisk: 'Fish', Svamp: 'Mushrooms',
-    Lök: 'Onion', Paprika: 'Peppers', Gluten: 'Gluten', Laktos: 'Lactose', Nötter: 'Nuts (incl. peanuts)',
+    Lök: 'Onion', Paprika: 'Peppers', Gluten: 'Gluten', Laktos: 'Lactose', Mjölk: 'Milk', Nötter: 'Nuts (incl. peanuts)',
     Ägg: 'Eggs', Skaldjur: 'Shellfish (incl. molluscs)', Vegetariskt: 'Vegetarian', Veganskt: 'Vegan',
     Glutenfritt: 'Gluten-free', Laktosfritt: 'Lactose-free', 'Inget särskilt': 'Nothing in particular',
   },
   difficulty: { lätt: 'easy', medel: 'medium', svår: 'hard' },
   allergyNote: 'We only check ingredient names. If you have an allergy, always read the label on the pack.',
+  milkNote:
+    'Lactose: lactose-free dairy is fine. Milk: no dairy at all, not even lactose-free. Choose Milk if you are allergic to milk protein.',
   contains: (allergy) => `Contains ${allergen(allergy)}`,
   mayContain: (allergy) => `May contain ${allergen(allergy)}`,
   notDiet: (value) => `Not ${diet(value)}`,

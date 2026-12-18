@@ -58,12 +58,11 @@ export function RecipeScreen({ route, navigation }: Props) {
       {rennetCheeses.map((cheese) => (
         <RennetNote key={cheese} cheese={cheese} />
       ))}
-      {violations.map((v) => (
-        <WarningTag
-          key={v.restriction}
-          text={`${violationText(t, v)}: ${v.ingredients.map(text.ingredientName).join(', ')}`}
-        />
-      ))}
+      {violations.map((v) => {
+        // A recipe without ingredients has none to name.
+        const names = v.ingredients.filter(Boolean).map(text.ingredientName).join(', ');
+        return <WarningTag key={v.restriction} text={names ? `${violationText(t, v)}: ${names}` : violationText(t, v)} />;
+      })}
 
       <View style={styles.metaRow}>
         <View style={styles.metaChip}>

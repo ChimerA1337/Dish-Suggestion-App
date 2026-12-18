@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { makeStyles, useTheme } from '../theme';
 import { LANGUAGE_HEADING, useI18n } from '../i18n';
-import { AllergyNote, ChipGroup, LanguagePicker } from '../components';
+import { AllergyNote, MilkNote, ChipGroup, LanguagePicker } from '../components';
 import { ALLERGIES, CUISINES, DIETARY, DISLIKES } from '../models/preferences';
 import { TRANSPORT_MODES } from '../models/transport';
 import { BUDGETS, STEP_COUNT, useOnboardingViewModel } from '../viewmodels';
@@ -44,6 +44,7 @@ export function OnboardingScreen({ onDone }: Props) {
           <>
             <AllergyNote />
             <ChipGroup options={ALLERGIES} selected={vm.allergies} onPress={vm.toggleAllergy} label={choice} />
+            <MilkNote />
           </>
         );
       case 3:

@@ -68,6 +68,8 @@ Valet gäller direkt och nollställs vid omstart, precis som övrig data.
    Recept och receptvyn visar alla recept men märker dem som bryter mot en allergi eller kost
    (receptvyn även vilka ingredienser). Vegetarianer får dessutom upplysningen att t.ex. parmesan
    innehåller löpe, på förslagskortet och i receptvyn; receptet filtreras inte bort.
+   Allergivalen har både **Laktos** (laktosfria mjölkprodukter går bra) och **Mjölk** (inga
+   mjölkprodukter alls), med en förklaring under valen.
 2. **Idag** – förslagskort med pris per portion och totalt i SEK, restid till butik,
    märkning "X varor går ut snart", saknade ingredienser samt knappar för
    "Visa recept" och "Lägg till i inköpslista".

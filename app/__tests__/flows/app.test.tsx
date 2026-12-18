@@ -230,3 +230,40 @@ it('keeps an allergy tapped in Profil and says so when the last cuisine is tappe
   await fireEvent.press(screen.getByText('Svenskt'));
   await waitFor(() => expect(Alert.alert).toHaveBeenCalledWith('Inte sparat', 'Välj minst ett kök'));
 });
+
+it('warns about a recipe without ingredients without an empty list', async () => {
+  const empty: Recipe = { ...RECIPES[0], id: 'r-tom', title: 'Tom rätt', ingredients: [] };
+  await renderApp({
+    onboarded: true,
+    recipes: [empty],
+    preferences: { ...DEMO_PREFERENCES, allergies: ['Gluten'] },
+  });
+  await fireEvent.press(await screen.findByText('Recept'));
+  await fireEvent.press(await screen.findByText('Tom rätt'));
+  expect(await screen.findByText('Ingredienser')).toBeTruthy();
+  expect(screen.getAllByText('Kan innehålla gluten').length).toBeGreaterThan(0);
+  expect(screen.queryByText(/Kan innehålla gluten:/)).toBeNull();
+});
+
+it('offers Mjölk beside Laktos, says how they differ, and excludes lactose-free milk for it', async () => {
+  const porridge: Recipe = {
+    ...RECIPES[0],
+    id: 'r-grot',
+    title: 'Gröt',
+    ingredients: [{ name: 'Laktosfri mjölk', amount: 3, unit: 'dl', estimatedPriceSek: 5 }],
+  };
+  const { services } = await renderApp({
+    onboarded: true,
+    recipes: [porridge],
+    preferences: { ...DEMO_PREFERENCES, allergies: ['Laktos'] },
+  });
+  expect(await screen.findByText('Gröt')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Profil'));
+  expect(await screen.findByText(sv.milkNote)).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Mjölk' }));
+  await waitFor(async () =>
+    expect((await services.profile.getProfile()).preferences.allergies).toContain('Mjölk'),
+  );
+  await fireEvent.press(screen.getByText('Idag'));
+  await waitFor(() => expect(screen.queryByText('Gröt')).toBeNull());
+});

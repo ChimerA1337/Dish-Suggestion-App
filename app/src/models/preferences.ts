@@ -2,7 +2,7 @@
 
 export const CUISINES = ['Svenskt', 'Italienskt', 'Asiatiskt', 'Mexikanskt', 'Indiskt', 'Mellanöstern'];
 export const DISLIKES = ['Koriander', 'Chili', 'Fisk', 'Svamp', 'Lök', 'Paprika'];
-export const ALLERGIES = ['Gluten', 'Laktos', 'Nötter', 'Ägg', 'Skaldjur'];
+export const ALLERGIES = ['Gluten', 'Laktos', 'Mjölk', 'Nötter', 'Ägg', 'Skaldjur'];
 export const NO_DIET = 'Inget särskilt';
 export const DIETARY = ['Vegetariskt', 'Veganskt', 'Glutenfritt', 'Laktosfritt', NO_DIET];
 

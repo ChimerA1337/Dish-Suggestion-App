@@ -7,7 +7,7 @@ import {
 } from 'react-native';
 import { makeStyles, useTheme } from '../theme';
 import { LANGUAGE_HEADING, useI18n } from '../i18n';
-import { AllergyNote, ChipGroup, LanguagePicker, Slider } from '../components';
+import { AllergyNote, MilkNote, ChipGroup, LanguagePicker, Slider } from '../components';
 import { ALLERGIES, CUISINES, DIETARY, DISLIKES } from '../models/preferences';
 import { TRANSPORT_MODES } from '../models/transport';
 import { THEME_PREFERENCES } from '../models/types';
@@ -95,6 +95,7 @@ export function ProfileScreen() {
       <Text style={styles.sectionTitle}>{t.allergies}</Text>
       <AllergyNote />
       <ChipGroup options={ALLERGIES} selected={prefs.allergies} onPress={(v) => report(vm.toggleAllergy(v))} label={choice} />
+      <MilkNote />
 
       <Text style={styles.sectionTitle}>{t.diet}</Text>
       <ChipGroup options={DIETARY} selected={prefs.dietary} onPress={(v) => report(vm.toggleDietary(v))} label={choice} />
