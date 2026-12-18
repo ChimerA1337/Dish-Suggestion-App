@@ -104,7 +104,7 @@ export const RECIPE_TRANSLATIONS_EN: Record<string, RecipeTranslation> = {
       'Tacokrydda': { name: 'taco spice mix', unit: 'sachet' },
       'Krossade tomater': { name: 'chopped tomatoes', unit: 'g' },
       'Majs': { name: 'sweetcorn', unit: 'tin' },
-      'Tortillabröd': { name: 'tortillas', unit: '' },
+      'Tortillabröd': { name: 'flour tortillas', unit: '' },
       'Riven ost': { name: 'grated cheese', unit: 'dl' },
       'Nachochips': { name: 'nachos', unit: 'bag' },
       'Vispgrädde': { name: 'whipping cream', unit: 'dl' },

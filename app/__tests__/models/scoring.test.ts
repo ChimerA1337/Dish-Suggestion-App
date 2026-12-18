@@ -1,6 +1,8 @@
 import { DEMO_PANTRY, DEMO_PREFERENCES, PRODUCTS, RECIPES, STORES } from '../../src/data/mock/mockData';
 import {
+  ingredientKey,
   ingredientMatchesPantry,
+  pantryCovers,
   pickBestStore,
   rankSuggestions,
   ScoringContext,
@@ -11,6 +13,7 @@ import { fastestTravel, toggleTransportMode } from '../../src/models/transport';
 import { sortByExpiry } from '../../src/models/pantry';
 import { en } from '../../src/i18n/en';
 import { sv } from '../../src/i18n/sv';
+import rules from '../../src/models/restrictionRules.json';
 import { PantryItem, Preference } from '../../src/models/types';
 import { daysFromNow } from '../../src/utils';
 
@@ -36,7 +39,7 @@ describe('ingredientMatchesPantry', () => {
   it('matches across diacritics and aliases', () => {
     expect(ingredientMatchesPantry('Köttfärs', item('Köttfärs', 2))).toBe(true);
     expect(ingredientMatchesPantry('Laxfilé', item('Lax', 2))).toBe(true);
-    expect(ingredientMatchesPantry('Spaghetti', item('Penne', 2))).toBe(true);
+    expect(ingredientMatchesPantry('Spaghetti', item('Pasta', 2))).toBe(true);
     expect(ingredientMatchesPantry('Vitlök', item('Mjölk 3%', 2))).toBe(false);
   });
 
@@ -66,8 +69,6 @@ describe('ingredientMatchesPantry', () => {
     ['Färsk dill', 'Dill'],
     ['Vispgrädde', 'Grädde'],
     ['Vetemjöl', 'Mjöl'],
-    ['Tacoköttfärs', 'Köttfärs'],
-    ['Krossade tomater', 'Tomater'],
     ['Torskfilé', 'Torsk'],
   ])('takes %s from a pantry with %s', (ingredient, pantry) => {
     expect(ingredientMatchesPantry(ingredient, item(pantry, 2))).toBe(true);
@@ -76,6 +77,8 @@ describe('ingredientMatchesPantry', () => {
   it.each([
     ['Kycklingfilé', 'chicken breast'],
     ['Kycklingfilé', 'Chicken Breasts'],
+    ['Kycklingfilé', 'chicken breast 500g'],
+    ['Mjölk', 'Milk 3%'],
     ['Ägg', 'Eggs'],
     ['Vitlök', 'garlic'],
     ['Riven ost', 'Cheese'],
@@ -85,11 +88,9 @@ describe('ingredientMatchesPantry', () => {
 
   it.each([
     // Exact English names only.
-    ['Kycklingfilé', 'chicken breast 500g'],
     ['Kycklingfilé', 'my chicken breast'],
     ['Lök', 'garlic'],
     ['Mjölk', 'coconut milk'],
-    ['Mjölk', 'Milk 3%'],
     ['Ägg', 'eggplant'],
   ])('does not take %s from a pantry with the English %s', (ingredient, pantry) => {
     expect(ingredientMatchesPantry(ingredient, item(pantry, 2))).toBe(false);
@@ -107,7 +108,6 @@ describe('ingredientMatchesPantry', () => {
   it.each([
     ['Potatis', 'Potatisar'],
     ['Spaghetti', 'Spagetti'],
-    ['Tortillabröd', 'Tortillas'],
     ['Rödlök', 'Rödlökar'],
     ['Morot', 'Morötter'],
     ['Laxfilé', 'Laxfiléer'],
@@ -200,6 +200,107 @@ describe('ingredientMatchesPantry', () => {
     }
   });
 
+  it.each([
+    ['Olivolja', 'Olja'],
+    ['Pannkaksmix', 'Mjöl'],
+    ['Krossade tomater', 'Tomat'],
+    ['Krossade tomater', 'Tomater'],
+    ['Mjölk', 'Ekologisk laktosfri mjölk'],
+    ['Mjölk', 'Mjölk eko ko'],
+  ])('no longer takes %s from %s', (ingredient, pantry) => {
+    expect(ingredientMatchesPantry(ingredient, item(pantry, 2))).toBe(false);
+  });
+
+  it.each([
+    ['Spaghetti', 'Pasta'],
+    ['Mjölk', 'Ekologisk mjölk'],
+    ['Mjölk', 'Arla Eko mellanmjölk 1 l'],
+    ['Lax', 'Salmon'],
+    ['Laxfilé', 'Salmon'],
+    ['Torsk', 'Cod'],
+    ['Torskfilé', 'Cod'],
+  ])('takes %s from %s', (ingredient, pantry) => {
+    expect(ingredientMatchesPantry(ingredient, item(pantry, 2))).toBe(true);
+  });
+
+  // A word that is not known to be neutral means another food.
+  it.each([
+    ['Köttfärs', 'Vegansk färs'],
+    ['Köttfärs', 'Växtbaserad färs'],
+    ['Köttfärs', 'Vegetarisk färs'],
+    ['Vispgrädde', 'Vegansk grädde'],
+    ['Vispgrädde', 'Växtbaserad grädde'],
+    ['Vispgrädde', 'Mjölkfri grädde'],
+    ['Smör', 'Vegansk smör'],
+    ['Smör', 'Mjölkfritt smör'],
+    ['Ost', 'Vegansk ost'],
+    ['Spaghetti', 'Spaghetti squash'],
+    ['Olivolja', 'Tonfisk i olja'],
+    ['Nachochips', 'Potato chips'],
+    ['Nachochips', 'Oven chips'],
+    ['Nachochips', 'Chips'],
+    ['Tortillabröd', 'Tortilla chips'],
+    ['Färsk dill', 'Dill pickles'],
+    ['Lök', 'Rostad lök'],
+    ['Chili', 'Sweet chili sauce'],
+    ['Pannkaksmix', 'Mjöl'],
+    ['Glutenfri pasta', 'Pasta'],
+    ['Laktosfri mjölk', 'Mjölk'],
+    ['Vegansk grädde', 'Grädde'],
+    ['Tonfisk i olja', 'Olja'],
+    ['Ris noodles', 'Ris'],
+    ['Pasta', 'Glutenfri pasta'],
+    ['Pasta', 'Färsk pasta'],
+    ['Ost', 'Färsk ost'],
+    ['Lingonsylt', 'Sylt'],
+    ['Ättiksprit 12%', 'Ättiksprit 24%'],
+    ['Mjölk', 'Glutenfri mjölk'],
+    // Not on the approved list: seasoned mince and a tortilla that may contain egg.
+    ['Tacoköttfärs', 'Köttfärs'],
+    ['Tortillabröd', 'Tortillas'],
+  ])('does not take %s from a pantry with %s', (ingredient, pantry) => {
+    expect(ingredientMatchesPantry(ingredient, item(pantry, 2))).toBe(false);
+  });
+
+  it.each([
+    ['Mjölk', 'Ekologisk mjölk'],
+    ['Mjölk', 'Färsk mjölk'],
+    ['Mjölk', 'Arla Ko mjölk'],
+    ['Köttfärs', 'ICA Ekologisk köttfärs 12% 500 g'],
+  ])('takes %s from a pantry with %s, neutral words aside', (ingredient, pantry) => {
+    expect(ingredientMatchesPantry(ingredient, item(pantry, 2))).toBe(true);
+  });
+
+  // Every name in the table, as a pantry item, against every ingredient of another entry.
+  it('matches between table entries only the approved pairs', () => {
+    const table = rules.english as [string[], string[]][];
+    const entriesByKey = new Map<string, Set<number>>();
+    table.forEach(([swedish], entry) => {
+      for (const name of swedish) {
+        const key = ingredientKey(name);
+        entriesByKey.set(key, (entriesByKey.get(key) ?? new Set()).add(entry));
+      }
+    });
+    const crossings = new Set<string>();
+    table.forEach(([swedish, english], entry) => {
+      for (const pantry of [...swedish, ...english]) {
+        for (const key of pantryCovers(pantry)) {
+          for (const other of entriesByKey.get(key) ?? []) {
+            if (other !== entry) crossings.add(`${table[entry][0][0]} -> ${table[other][0][0]}`);
+          }
+        }
+      }
+    });
+    expect([...crossings].sort()).toEqual([
+      'Gul lök -> Lök',
+      'Herrgårdsost -> Ost',
+      'Hushållsost -> Ost',
+      'Pasta -> Spaghetti',
+      'Prästost -> Ost',
+      'Rödlök -> Lök',
+    ]);
+  });
+
   // Worked out by hand. In the demo pantry, within five days: Mjölk, Vispgrädde, Köttfärs (and Äpplen).
   it.each([
     ['r-kottbullar', 3, ['Ströbröd', 'Smör', 'Lingonsylt']],
@@ -207,7 +308,7 @@ describe('ingredientMatchesPantry', () => {
     ['r-lax-ugn', 1, ['Laxfilé', 'Färsk dill', 'Citron', 'Smör']],
     ['r-pasta-aglio', 0, ['Vitlök', 'Chili', 'Persilja']],
     ['r-pannkakor', 1, ['Pannkaksmix', 'Smör', 'Lingonsylt', 'Socker']],
-    ['r-tacogratang', 2, ['Tacokrydda', 'Krossade tomater', 'Majs', 'Tortillabröd', 'Riven ost', 'Nachochips']],
+    ['r-tacogratang', 1, ['Tacoköttfärs', 'Tacokrydda', 'Krossade tomater', 'Majs', 'Tortillabröd', 'Riven ost', 'Nachochips']],
     ['r-fiskgratang', 2, ['Torskfilé', 'Purjolök', 'Riven ost', 'Smör', 'Dill']],
   ])('%s with the demo pantry', (id, expiring, missing) => {
     const [s] = rankSuggestions([RECIPES.find((r) => r.id === id)!], ctx());

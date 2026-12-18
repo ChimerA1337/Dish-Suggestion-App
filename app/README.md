@@ -75,11 +75,11 @@ Valet gäller direkt och nollställs vid omstart, precis som övrig data.
    "Visa recept" och "Lägg till i inköpslista".
 3. **Skafferi** – varor sorterade efter utgångsdatum, färgkodade
    (röd < 2 dagar, gul < 5 dagar, grön annars) med FAB för att lägga till vara.
-   En vara med ett engelskt namn ("chicken breast") räknas som den svenska ingrediensen om namnet
-   står exakt så i `matching/ingredients.json` och inte betyder en annan sort ("cooking cream" är
-   inte vispgrädde). Några sorter får ersätta en ingrediens, t.ex. rödlök för lök och
-   mellanmjölk för mjölk (listan finns i `src/models/scoring.ts`). Inget av detta påverkar
-   allergifiltret.
+   En vara täcker en ingrediens bara om hela namnet betyder samma mat (plural, stavning och
+   engelska namn räknas; "Ekologisk", varumärke och förpackningsstorlek spelar ingen roll) eller
+   om paret står på listan över godkända ersättare, t.ex. rödlök för lök (i
+   `src/models/scoring.ts`). Ett okänt ord ger ingen träff: "Mjölk" täcker inte "Laktosfri
+   mjölk". Inget av detta påverkar allergifiltret.
 4. **Lägg till vara** – manuellt formulär med smart förvalt utgångsdatum per kategori,
    samt placeholder-flöden för streckkodsskanning och kvittofoto via expo-camera.
 5. **Butiker** – butiker sorterade efter restid med det snabbaste av dina färdsätt, med taggen "Billigast just nu".

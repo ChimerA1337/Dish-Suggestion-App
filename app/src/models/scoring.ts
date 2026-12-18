@@ -18,51 +18,10 @@ export const normalize = (s: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-/**
- * Other words in a pantry name that count as the ingredient, so that "Laxfilé" finds "Lax".
- * Compounds and plurals must be listed: names only match on whole words.
- */
-const INGREDIENT_ALIASES: Record<string, string[]> = {
-  köttfärs: ['kottfars', 'fars'],
-  potatis: ['potatis'],
-  mjölk: ['mjolk'],
-  vispgrädde: ['gradde', 'vispgradde'],
-  ägg: ['agg'],
-  ströbröd: ['strobrod'],
-  lök: ['lok', 'gul lok', 'lokar'],
-  smör: ['smor'],
-  lingonsylt: ['lingonsylt', 'sylt'],
-  falukorv: ['falukorv'],
-  vetemjöl: ['vetemjol', 'mjol'],
-  ost: ['ost', 'riven ost'],
-  senap: ['senap'],
-  laxfilé: ['lax', 'laxfile'],
-  'färsk dill': ['dill'],
-  citron: ['citron', 'citroner'],
-  torskfilé: ['torsk', 'fiskfile'],
-  purjolök: ['purjolok'],
-  spaghetti: ['spaghetti', 'spagetti', 'pasta', 'penne'],
-  vitlök: ['vitlok'],
-  olivolja: ['olivolja', 'olja'],
-  chili: ['chili'],
-  persilja: ['persilja'],
-  parmesan: ['parmesan'],
-  pannkaksmix: ['pannkaksmix', 'mjol'],
-  socker: ['socker'],
-  tacoköttfärs: ['kottfars', 'tacokottfars'],
-  tacokrydda: ['tacokrydda'],
-  'krossade tomater': ['tomat', 'krossade tomater'],
-  majs: ['majs'],
-  tortillabröd: ['tortilla'],
-  'riven ost': ['ost'],
-  nachochips: ['chips', 'nachochips'],
-};
-
-// Looked up by normalised name, or keys with å, ä and ö would never be found.
-const ALIASES = new Map(Object.entries(INGREDIENT_ALIASES).map(([name, aliases]) => [normalize(name), aliases]));
-
-/** Whole words only: "lok" is in "gul lok" but not in "vitlok". */
-const hasWords = (name: string, words: string) => ` ${name} `.includes(` ${words} `);
+// Finding food at home. A pantry item covers an ingredient only when the whole names mean the
+// same food, or the pair is listed below. An unknown word means no match: a missed match puts
+// one thing too many on the shopping list, a wrong one can make someone ill ("Laktosfri
+// mjölk" must never be covered by "Mjölk"). The allergy rules use none of this.
 
 const TABLE = (ingredientTable.english as [string[], string[]][]).map(
   ([swedish, english]) => [swedish.map(normalize), english.map(normalize)] as const,
@@ -74,7 +33,7 @@ const isPlural = (word: string, singular: string) =>
   (/[ae]$/.test(singular) && ['or', 'ar'].some((end) => word === singular.slice(0, -1) + end));
 
 // The table lists plurals beside other names for an entry. Only the plurals are taken:
-// its other names may be different kinds, which must not stand in for each other.
+// its other names may be different kinds.
 const PLURALS = new Map(
   TABLE.flatMap(([swedish]) =>
     swedish.flatMap((word) => {
@@ -86,6 +45,48 @@ const PLURALS = new Map(
 
 const namesPairs = (record: Record<string, string>) =>
   Object.entries(record).map(([a, b]) => [normalize(a), normalize(b)] as [string, string]);
+
+// Two Swedish names for exactly the same food.
+const SAME = new Map(
+  namesPairs({
+    spagetti: 'spaghetti',
+    'gula lökar': 'gul lök',
+    'röd lök': 'rödlök',
+    purjo: 'purjolök',
+    vårlök: 'salladslök',
+    mjöl: 'vetemjöl',
+    strösocker: 'socker',
+    nachos: 'nachochips',
+    potatischips: 'chips',
+  }),
+);
+
+// Words that never change what the food is. "Glutenfri", "laktosfri", "vegansk" and the like
+// must never be added.
+const NEUTRAL = ['ekologisk', 'eko', 'arla', 'garant', 'ica', 'coop'];
+// "Färsk" only where fresh is what the recipe means anyway: fresh pasta or cheese is not.
+const FRESH_IS_NEUTRAL = [
+  'mjölk', 'dill', 'persilja', 'basilika', 'koriander', 'mynta', 'timjan', 'rosmarin', 'ingefära', 'spenat',
+].map(normalize);
+// Sizes and fat percentages on a pack: "3", "500g", "1 l".
+const SIZE = /^(\d+(l|dl|ml|g|kg|st)?|l|dl|ml|g|kg|st|forp|nat)$/;
+
+/** The name without neutral words, as one of the names used for that food. */
+function foodName(name: string, fromPack: boolean): string {
+  const words = normalize(name).split(' ');
+  const kept = words.filter(
+    (word, i) =>
+      !NEUTRAL.includes(word) &&
+      // "Arla Ko" is the dairy's name for its milk.
+      !(word === 'ko' && words[i - 1] === 'arla') &&
+      !(word === 'farsk' && FRESH_IS_NEUTRAL.includes(words[i + 1])) &&
+      // Recipe ingredients keep their numbers: "Ättiksprit 12%" is not 24%.
+      !(fromPack && SIZE.test(word)),
+  );
+  const bare = kept.join(' ');
+  const singular = PLURALS.get(bare) ?? bare;
+  return SAME.get(singular) ?? singular;
+}
 
 // English names that mean one particular kind within their entry.
 const ENGLISH_KINDS = namesPairs({
@@ -109,6 +110,8 @@ const ENGLISH_KINDS = namesPairs({
   'cod fillet': 'torskfilé',
   'cod fillets': 'torskfilé',
   'fresh dill': 'färsk dill',
+  'flour tortilla': 'tortillabröd',
+  'flour tortillas': 'tortillabröd',
   'wheat flour': 'vetemjöl',
   'plain wheat flour': 'vetemjöl',
   'plain flour': 'vetemjöl',
@@ -126,7 +129,6 @@ const ENGLISH_KINDS = namesPairs({
 const isEnglishPlural = (a: string, b: string) => [a + 's', a + 'es'].includes(b) || [b + 's', b + 'es'].includes(a);
 
 // English pantry name → the Swedish name it means, never a different kind in the same entry.
-// Only for finding food at home: the allergy rules never see this.
 const ENGLISH = new Map([
   ...TABLE.flatMap(([swedish, english]) => {
     // With several kinds in an entry, only its first English name is sure to mean the first.
@@ -138,52 +140,45 @@ const ENGLISH = new Map([
   ...ENGLISH_KINDS,
 ]);
 
-// What may stand in for an ingredient although it is another kind. One way only: a recipe
-// with "Rödlök" is not covered by "Lök". The allergy rules never see this either.
+// The approved stand-ins: ingredient, and what else at home covers it. One way only: a recipe
+// with "Rödlök" is not covered by "Lök".
 const CHEESES = ['prästost', 'herrgårdsost', 'hushållsost', 'lagrad ost', 'hårdost'];
 const STAND_INS = new Map(
   Object.entries({
     köttfärs: ['blandfärs', 'nötfärs'],
     lök: ['gul lök', 'rödlök'],
-    ost: CHEESES,
+    ost: ['riven ost', ...CHEESES],
     'riven ost': ['ost', ...CHEESES],
+    mjölk: ['mellanmjölk', 'lättmjölk', 'standardmjölk', 'minimjölk', 'helmjölk'],
     vispgrädde: ['grädde'],
     smör: ['osaltat smör'],
+    spaghetti: ['pasta'],
+    laxfilé: ['lax'],
+    torskfilé: ['torsk'],
   }).map(([ingredient, others]) => [normalize(ingredient), others.map(normalize)]),
 );
 
-// Milk is matched on the whole name, or "Laktosfri mjölk" would pass for it. A brand and
-// the fat content or size may come with it.
-const MILKS = ['mjölk', 'mellanmjölk', 'lättmjölk', 'standardmjölk', 'minimjölk', 'helmjölk'].map(normalize);
-const BRANDS = ['arla', 'garant', 'ica', 'coop'];
-const isPlainMilk = (name: string) =>
-  MILKS.includes(
-    name
-      .split(' ')
-      .filter((word) => !BRANDS.includes(word) && !/^(\d+(l|dl|ml)?|l|dl|ml)$/.test(word))
-      .join(' '),
-  );
-
-/** Both names normalised. */
-function swedishMatch(ing: string, pan: string): boolean {
-  if (ing === 'mjolk') return isPlainMilk(pan);
-  if (STAND_INS.get(ing)?.some((other) => hasWords(pan, other))) return true;
-  // Either "Mjölk 3%" names the ingredient, or "Ost" is part of "Riven ost".
-  return hasWords(ing, pan) || [ing, ...(ALIASES.get(ing) ?? [])].some((a) => hasWords(pan, a));
+/** The food names (see `ingredientKey`) that a pantry item with this name covers. */
+export function pantryCovers(pantryName: string): Set<string> {
+  const name = foodName(pantryName, true);
+  if (!name) return new Set();
+  const meant = ENGLISH.get(name);
+  const names = meant ? [name, foodName(meant, false)] : [name];
+  const covered = new Set(names);
+  for (const [ingredient, others] of STAND_INS) {
+    if (names.some((n) => others.includes(n))) covered.add(ingredient);
+  }
+  // The English words cover both the fish and its fillet, as the Swedish pairs do.
+  if (name === 'salmon') covered.add('lax').add('laxfile');
+  if (name === 'cod') covered.add('torsk').add('torskfile');
+  return covered;
 }
 
+/** A recipe ingredient's name in the form `pantryCovers` lists. */
+export const ingredientKey = (ingredientName: string) => foodName(ingredientName, false);
+
 export function ingredientMatchesPantry(ingredientName: string, item: PantryItem): boolean {
-  const ing = normalize(ingredientName);
-  const pan = normalize(item.name);
-  if (!pan) return false;
-  if (swedishMatch(ing, pan)) return true;
-  const singular = PLURALS.get(pan);
-  if (singular && swedishMatch(ing, singular)) return true;
-  // An English name must mean the ingredient itself, or something that may stand in for it.
-  const meant = ENGLISH.get(pan);
-  if (!meant) return false;
-  if (ing === 'mjolk') return isPlainMilk(meant);
-  return ing === meant || !!STAND_INS.get(ing)?.includes(meant);
+  return pantryCovers(item.name).has(ingredientKey(ingredientName));
 }
 
 export interface ScoringContext {
