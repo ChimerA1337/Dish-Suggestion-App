@@ -2,25 +2,33 @@
 
 This directory contains runnable probes against every external data source the
 Dish Suggestion App will use. The full analysis, decision matrix and adapter
-interface live in [docs/sweden-data-sources.md](/home/chimera/Dish-Suggestion-App/docs/sweden-data-sources.md).
+interface live in [docs/sweden-data-sources.md](../docs/sweden-data-sources.md).
 
 **Sandbox note:** the research sandbox HAS outbound network access (verified
 2026-12-15). All probes below were executed live against the real endpoints;
 observations are recorded at the bottom of this file.
 
+**The chain probes are switched off.** Hemköp's terms allow only personal use without its permission,
+and its `robots.txt` disallows the search, campaign and store registry addresses that
+`probe_axfood.py` calls. Willys' own terms are still unread (both checked 2026-12-18; details in
+[section 0](../docs/sweden-data-sources.md#0-what-we-may-use-read-2026-12-18)). Coop's and ICA's
+terms are unread too. So the probes refuse to call a chain unless it is named in
+`ALLOW_CHAIN_REQUESTS`. Set that only with permission from the chain.
+
 ## How to run
 
-Requirements: python3 (3.10+) + `requests` (`pip install requests`). No API keys
-are needed — Coop's public keys are read from coop.se's own homepage JS and are
-hardcoded in `probe_common.py`.
+Requirements: python3 (3.10+) + `requests` (`pip install requests`). Only
+`probe_coop.py` needs API keys, in the environment variables `COOP_EXT_KEY` and `COOP_STORE_KEY`.
 
 ```bash
 cd research/probes
-python3 probe_axfood.py     # willys.se + hemkop.se (Axfood shared API)
-python3 probe_ica.py        # handla.ica.se store locator + handlaprivatkund.ica.se e-com API
-python3 probe_coop.py        # external.api.coop.se / proxy.api.coop.se (Coop API Catalog)
 python3 probe_geo.py        # Overpass (stores), Nominatim (geocode), OSRM + Valhalla (routing)
 python3 probe_fooddata.py   # Open Food Facts (EAN) + Livsmedelsverket (nutrition)
+
+# Only with permission from the chain:
+ALLOW_CHAIN_REQUESTS=willys,hemkop python3 probe_axfood.py
+ALLOW_CHAIN_REQUESTS=ica python3 probe_ica.py
+ALLOW_CHAIN_REQUESTS=coop python3 probe_coop.py
 ```
 
 Each script prints one JSON summary to stdout and exits non-zero on failure.
@@ -36,6 +44,8 @@ Each script prints one JSON summary to stdout and exits non-zero on failure.
 ## Observed results (live runs, 2026-12-15, from the research sandbox)
 
 ### Axfood (willys.se / hemkop.se) — all anonymous, HTTP 200
+
+What answered, not what we may use: see the note at the top.
 
 - Store registry `GET /axfood/rest/search/store?q=&lat=59.3293&lng=18.0686&sort=score-desc&externalPickupLocation=false`
   -> **260 Willys stores**; on hemkop.se use `q=hemkop` and drop
@@ -81,8 +91,7 @@ Each script prints one JSON summary to stdout and exits non-zero on failure.
     "unitPrice":{"price":{"amount":"127.29"},"unitName":"PER_1KG"},"available":true, ...}`
     — i.e. **store-specific prices in SEK**.
   - After ~8 tokenless calls per IP, priced endpoints answer **HTTP 202** (AWS WAF
-    challenge). An `aws-waf-token` cookie obtained from a headless browser lifts the
-    limit (verified by the fyndkartan project, 2026-07-31). The old
+    challenge). We do not work around it. The old
     `handla.api.ica.se` app API no longer resolves; svendahlstrand/ica-api docs are
     outdated (2024-04).
 - www.ica.se itself returns **403 to plain HTTP clients** (Akamai). Weekly offers are
@@ -96,9 +105,8 @@ Each script prints one JSON summary to stdout and exits non-zero on failure.
 and require `Ocp-Apim-Subscription-Key`; coop.se's homepage embeds working public keys
 in `window.coopSettings.serviceAccess`:
 
-- `3becf0ce306f41a1ae94077c16798187` — external.api.coop.se (ecommerce/personalization/loyalty...)
-- `990520e65cc44eef89e9e9045b57f4e9` — proxy.api.coop.se/external/store
-- `32895bd5b86e4a5ab6e94fb0bc8ae234` — dke offers
+- `COOP_EXT_KEY` — external.api.coop.se (ecommerce/personalization/loyalty...)
+- `COOP_STORE_KEY` — proxy.api.coop.se/external/store
 
 Verified anonymous, all HTTP 200, store-scoped via `store=` param (default `030500`):
 

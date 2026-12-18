@@ -1,7 +1,7 @@
 """Abstract store-chain adapter.
 
-One adapter per retail chain. Implementations talk to the chain's public
-JSON API (never HTML scraping) and return normalized dicts.
+One adapter per retail chain, returning normalized dicts. Every request must call
+require_permission first: requests are off until a chain has agreed to them.
 """
 
 from __future__ import annotations
@@ -9,9 +9,25 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from typing import Any
 
+from ..config import get_settings
+
 
 class AdapterError(Exception):
     """Graceful adapter failure (network, upstream 5xx, unexpected shape)."""
+
+
+class ChainNotAllowedError(RuntimeError):
+    """We may not send requests to this chain. Not an AdapterError: never handle and go on."""
+
+
+def require_permission(chain: str) -> None:
+    """Call before every request to a chain."""
+    if chain not in get_settings().allow_chain_requests:
+        raise ChainNotAllowedError(
+            f"Requests to {chain} are off. The chain's terms or robots.txt do not clearly allow "
+            "them, see docs/sweden-data-sources.md. With permission from the chain, add "
+            f"{chain} to ALLOW_CHAIN_REQUESTS in backend/.env."
+        )
 
 
 class ChainAdapter(ABC):

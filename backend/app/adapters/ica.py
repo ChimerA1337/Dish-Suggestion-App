@@ -1,9 +1,7 @@
 """ICA adapter — stub.
 
-TODO: implement against ICA's public API/feeds. See
- docs/sweden-data-sources.md (maintained by the researcher agent) for what
- ICA exposes (e.g. ica.se recipe pages, ICA's open product data). Do NOT
- scrape HTML in this task.
+Not implemented, and not to be until ICA has agreed to it. See docs/sweden-data-sources.md.
+Every request must call base.require_permission first.
 """
 
 from __future__ import annotations

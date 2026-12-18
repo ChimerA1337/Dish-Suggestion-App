@@ -1,5 +1,8 @@
-"""Real adapter for the public Axfood JSON API shared by willys.se and
-hemkop.se (only the base URL differs — see AXFOOD_BASE_URL / HEMKOP_BASE_URL).
+"""Adapter for the websites' own JSON API behind willys.se and hemkop.se (only the base
+URL differs — see AXFOOD_BASE_URL / HEMKOP_BASE_URL).
+
+Switched off: Axfood has not agreed to it. Hemköp's robots.txt also disallows every path
+below that starts with "?q=", see docs/sweden-data-sources.md.
 
 Endpoints per the community willys-mcp project (oscarthroedsson/willys-mcp,
 docs/endpoints.md, verified against production):
@@ -37,7 +40,7 @@ from urllib.parse import quote
 import httpx
 
 from ..config import get_settings
-from .base import AdapterError, ChainAdapter
+from .base import AdapterError, ChainAdapter, require_permission
 
 DEFAULT_TIMEOUT_S = 10.0
 
@@ -131,6 +134,7 @@ class AxfoodAdapter(ChainAdapter):
 
     # ------------------------------------------------------------------ #
     async def _get(self, path: str, params: dict[str, Any] | None = None) -> Any:
+        require_permission(self.chain)
         try:
             resp = await self._client.get(path, params=params)
         except httpx.HTTPError as exc:

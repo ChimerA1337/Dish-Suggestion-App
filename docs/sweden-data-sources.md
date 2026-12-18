@@ -1,10 +1,45 @@
 # Sweden data sources — decision matrix & chain adapter design
 
-**Question answered definitively:** do ICA, Hemköp, Coop and Willys have an API to
-find what is in store, in Sweden? — **Yes for all four, none of them an official
-"developer program" API, but all four expose working JSON endpoints that we probed
-live on 2026-12-15** (see [research/README.md](/home/chimera/Dish-Suggestion-App/research/README.md)
-and the runnable probes in [research/probes/](/home/chimera/Dish-Suggestion-App/research/probes/)):
+## 0. What we may use (read 2026-12-18)
+
+**Requests to the grocery chains are switched off** until a chain has given permission or Tim
+decides otherwise. The adapters and the probes refuse to run (`ALLOW_CHAIN_REQUESTS`, empty by
+default). An earlier version of this page said that no terms were published. That was wrong.
+
+| Chain | What its site says |
+| --- | --- |
+| **Hemköp** | [Terms of use](https://www.hemkop.se/artikel/anvandarvillkor), section 15: "All användning av hemkop.se och dess innehåll är endast tillåtet för ditt personliga bruk. Annat användande, såväl för kommersiella som för privata syften, är inte tillåtet utan tillåtelse från Hemköp." So only personal use, unless Hemköp agrees. `robots.txt` disallows every URL with `?q=` or `?sort=` at the start of the query, which covers the product search, campaigns and store registry below. It also disallows `/kassa/`, `/varukorg`, `/mina-sidor/`, `/min-order/`, `/o/`, `/dev-info` and `/beta/`, and asks for 10 seconds between requests. |
+| **Willys** | **Its own terms are still unread**: the page answered 403. A search summary suggests the same rule as Hemköp. `robots.txt` disallows `/sok`, `/kassa/`, `/varukorg`, `/mitt-konto/`, `/mina-kop/`, `/mina-listor/`, `/delad-lista/`, `/minavanligastevaror` and `/o/`, asks for 10 seconds between requests, and allows visits only 04:00–08:45 UTC. `/search` is not listed, but that is not permission. |
+| **Coop, ICA** | Terms and `robots.txt` not read. ICA also has a bot wall, which we do not work around. |
+
+### Sources we may use instead
+
+This is our reading of the licences, not legal advice.
+
+| Source | Good for | Licence | What a paid app must do | Verdict |
+| --- | --- | --- | --- | --- |
+| Users' own receipts, and prices we type in | Prices | None needed for facts a user gives us about their own purchase; GDPR applies | Keep receipt prices private to the user (done), delete them with the account | **Use: the base for prices** |
+| An official feed from Axfood or Coop | Prices, offers, products | By agreement | Follow the agreement | **Asked** (both emailed by 2026-12-18, no reply yet); the import is ready for a file |
+| [OpenStreetMap](https://osmfoundation.org/wiki/Licence_and_Legal_FAQ) | Store locations, address search | ODbL | Show "© OpenStreetMap contributors"; share changes to the data itself | **Use for stores** |
+| [Open Food Facts](https://world.openfoodfacts.org/terms-of-use) | Barcode to product name, brand and size | ODbL; images CC BY-SA | Commercial use is allowed. Credit it, and share our additions and corrections under the same licence | **Use for barcodes** |
+| [Open Prices](https://openfoodfacts.github.io/open-prices/guides/API) | Prices | ODbL | As Open Food Facts | **Not as the base, perhaps later as a supplement.** 6,112 prices in SEK out of 358,499, of which 2,964 since 2026-06-01. About 60% come from one Willys in Landskrona; only 3 of 69 Swedish locations are in Stockholm |
+| Livsmedelsverket | Nutrition | CC BY 4.0 | Credit it | **Use** |
+| SCB | Statistics | CC0 | Nothing | Not checked whether it has useful food prices |
+| Matpriskollen | Prices | Terms not checked; no public API found | — | Ask them first |
+
+[ODbL](https://opendatacommons.org/licenses/odbl/1-0/) lets us charge for the app. If we mix ODbL
+data into a database of our own and use it publicly, that database must be ODbL too (4.4); separate
+databases side by side need not be (4.5). So keep ODbL data in its own tables, never merge it with a
+chain's feed or user prices, and credit the source where it is shown.
+
+---
+
+## Technical notes, for when a chain agrees
+
+Do all four chains have an API for what is in store? None has an open developer program, but
+all four sites use JSON endpoints that answered when probed on 2026-12-15 (see
+[research/README.md](../research/README.md)). **That they answer does not mean we may use them**,
+see section 0.
 
 | Chain | Official dev API? | Working endpoint(s) | Auth | Store-specific prices? | Recipes |
 | --- | --- | --- | --- | --- | --- |
@@ -37,17 +72,17 @@ A Chrome-like `User-Agent` is load-bearing — the edge degrades plain clients.
 | Store campaigns/offers | `GET /search/campaigns/online?q={storeId}&type=PERSONAL_GENERAL&page=0&size=100` | none | same envelope as search; 250–259 offers/store; promotions carry `conditionLabel` ("2 för"), `rewardLabel`, `lowestHistoricalPrice{"value":13.9,"currencyIso":"SEK"}` |
 | Set store for session (per-store shelf prices) | login page `/anvandare/inloggning` (personnummer or 16-digit Plus number + password; BankID not automatable), then CSRF from `GET /axfood/rest/csrf-token`, `X-CSRF-Token` on mutations | session | anonymous = online prices only |
 
-**ToS / rate limits:** no published API ToS (it is the website's own API); be
-polite: cache the store registry (it changes rarely), keep concurrency low,
-send a browser UA. Scraping fallback: not needed for catalog/prices; Apify
-`studio-amba/ica-scraper`-style scraping only if endpoints break.
+**Terms / rate limits:** see section 0; not allowed without permission as far as we know. With
+permission: 10 seconds between requests, within the visiting hours, and cache the store registry
+(it changes rarely).
 Reference implementation: [github.com/oscarthroedsson/willys-mcp](https://github.com/oscarthroedsson/willys-mcp)
 (`docs/endpoints.md` documents dead endpoints too — e.g. any `_next/data/{buildId}`
 route rots when the build hash rotates; avoid them).
 
 ### 1.2 Hemköp — same Axfood API, base swap
 
-Base `https://www.hemkop.se`. Identical paths work; observed quirks:
+Base `https://www.hemkop.se`. Identical paths work, but `robots.txt` disallows those with `?q=`
+(section 0). Observed quirks:
 
 - Store registry needs a non-empty `q` and must NOT send `externalPickupLocation=false`:
   `GET /axfood/rest/search/store?q=hemkop&sort=score-desc&lat=59.3293&lng=18.0686`
@@ -86,8 +121,8 @@ Base `https://www.hemkop.se`. Identical paths work; observed quirks:
   (obtained by letting a headless browser solve the challenge; token is
   domain-wide and UA-bound) removes the cap entirely (verified by the
   [fyndkartan](https://github.com/Armandur/fyndkartan) project, 2026-07-31, see
-  its `ICA-ECOM-API.md`). Strategy: few requests per run + token cookie, or
-  crawl slowly (concurrency 2, ~0.5 s pacing) tokenless.
+  its `ICA-ECOM-API.md`). We do not do that: a bot wall means ICA does not want
+  automated requests. Ask ICA for access.
 - **Offers:** SSR reklamblad `https://www.ica.se/erbjudanden/{slug}-{accountNumber}/`
   exposes `window.__INITIAL_DATA__.weeklyOffers` with `eans[]`, `price_text`,
   `validTo`. www.ica.se returns **403 to plain curl** (Akamai) — needs browser
@@ -107,9 +142,10 @@ Base `https://www.hemkop.se`. Identical paths work; observed quirks:
 `Ocp-Apim-Subscription-Key` header. coop.se's own homepage embeds working public
 keys in `window.coopSettings.serviceAccess` (verified 2026-12-15):
 
-- `3becf0ce306f41a1ae94077c16798187` — external.api.coop.se (hybris/ecommerce, personalization, loyalty, ...)
-- `990520e65cc44eef89e9e9045b57f4e9` — proxy.api.coop.se/external/store
-- `32895bd5b86e4a5ab6e94fb0bc8ae234` — dke offers
+- `COOP_EXT_KEY` — external.api.coop.se (hybris/ecommerce, personalization, loyalty, ...)
+- `COOP_STORE_KEY` — proxy.api.coop.se/external/store
+
+The values belong in config, never in this repo: see `backend/.env.example`.
 
 Reference implementation: [github.com/lindell/coop-skill](https://github.com/lindell/coop-skill).
 
@@ -128,7 +164,7 @@ need OIDC login — not needed for our use case.
 ### 1.5 Lidl (bonus)
 
 No public API found; OSM lists Lidl stores (2 in the Stockholm probe bbox).
-Include in store list from OSM; prices via matpriskollen fallback only.
+Include in store list from OSM; prices from receipts.
 
 ---
 
@@ -142,8 +178,8 @@ Include in store list from OSM; prices via matpriskollen fallback only.
 | Routing / travel time / isochrones | OSRM or Valhalla, self-hosted on Geofabrik Sweden extract (`sweden-latest.osm.pbf`) | public demos work for Sweden: `GET https://router.project-osrm.org/route/v1/driving/{lon,lat};{lon,lat}?overview=false` (2075 m / 268 s in central Stockholm); `POST https://valhalla1.openstreetmap.de/route` (pedestrian 1.78 km / 1301 s; supports isochrones) | coordinate order is **lon,lat** for OSRM |
 | Barcode -> product | Open Food Facts | `GET https://world.openfoodfacts.org/api/v2/product/{ean}.json` (alias `se-en.openfoodfacts.org`) | EAN 7300200293008 -> "Svensk Falukorv Ekologisk", Scan, 600 g, ingredients, nutriments. Text search intermittently account-walled (503); barcode lookup is anonymous |
 | Swedish nutrition / shelf-life defaults | Livsmedelsverket Livsmedelsdatabasen | `https://dataportal.livsmedelsverket.se/livsmedel/api/v1/livsmedel?limit=..&sprak=1` (2606 foods), `.../livsmedel/{nr}/naringsvarden?sprak=1` | Swagger UI at `/livsmedel/swagger/index.html`, no auth. Old emedia.lub.lu.se host is dead |
-| Price-comparison fallback | matpriskollen.se (crowd), prisspar.se | no public API found | manual fallback only; chain APIs above are primary |
-| Recipes | Coop `proxy.api.coop.se/external/recipe...`; ICA SPA `recipes/v1/...`; Hemköp recipe endpoint exists but unusable | see per-chain sections | International fallback only if needed: Spoonacular/Edamam (no SEK prices) |
+| Price-comparison fallback | matpriskollen.se (crowd), prisspar.se | no public API found | terms not checked, see section 0 |
+| Recipes | Our own texts. Not from the chains: copyrighted, and section 0 applies. Endpoints seen: Coop `proxy.api.coop.se/external/recipe...`; ICA SPA `recipes/v1/...`; Hemköp recipe endpoint exists but unusable | see per-chain sections | International fallback only if needed: Spoonacular/Edamam (no SEK prices) |
 
 ---
 
@@ -214,7 +250,9 @@ Notes:
 
 ---
 
-## 4. Concrete curl examples (all verified live 2026-12-15, SEK prices)
+## 4. Concrete curl examples (verified live 2026-12-15, SEK prices)
+
+**Do not run the Willys, Hemköp, ICA or Coop examples without permission**, see section 0.
 
 ```bash
 UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36"
@@ -263,7 +301,7 @@ curl -H "User-Agent: $UA" -H "ecom-request-source: web" -H "Accept: application/
 
 # --- Coop: store-scoped search with the public embedded APIM key ---
 curl -X POST -H "User-Agent: $UA" -H "Accept: application/json" -H "Content-Type: application/json" \
-  -H "Ocp-Apim-Subscription-Key: 3becf0ce306f41a1ae94077c16798187" \
+  -H "Ocp-Apim-Subscription-Key: $COOP_EXT_KEY" \
   -d '{"query":"falukorv","resultsOptions":{"skip":0,"take":3},"relatedResultsOptions":{"skip":0,"take":0},"customData":{"consent":false}}' \
   "https://external.api.coop.se/personalization/search/products?api-version=v2&store=030500&groups=CUSTOMER_PRIVATE,CUSTOMER_MEDMERA&device=desktop&direct=false"
 # -> results.items[0]: {"id":"7300200293008","name":"Falukorv Eko",
@@ -271,12 +309,12 @@ curl -X POST -H "User-Agent: $UA" -H "Accept: application/json" -H "Content-Type
 #    "comparativePriceText":"kr/kg","availableOnline":true, ...}
 
 # --- Coop: postnummer -> e-commerce store ---
-curl -H "Ocp-Apim-Subscription-Key: 3becf0ce306f41a1ae94077c16798187" \
+curl -H "Ocp-Apim-Subscription-Key: $COOP_EXT_KEY" \
   "https://external.api.coop.se/ecommerce/coop/coopstore?postCode=11122&fields=FULL&api-version=v1"
 # -> {"code":"255700","name":"Stora Coop Häggvik","pointsOfService":[{"address":{...}}]}
 
 # --- Coop: store registry (store API key) ---
-curl -H "Ocp-Apim-Subscription-Key: 990520e65cc44eef89e9e9045b57f4e9" \
+curl -H "Ocp-Apim-Subscription-Key: $COOP_STORE_KEY" \
   "https://proxy.api.coop.se/external/store/stores?api-version=v2"
 # -> {"stores":[{"storeId":598,"name":"Coop Krylbo","conceptName":"Coop",...}]}  (782 stores)
 
@@ -306,41 +344,25 @@ curl "https://dataportal.livsmedelsverket.se/livsmedel/api/v1/livsmedel/22/narin
 
 ---
 
-## 5. What we can ship in a prototype this week
+## 5. What we can build without the chains
 
-1. **Chain adapters for all 4 chains** against the verified endpoints above
-   (Axfood one class parameterized by base URL covers Willys + Hemköp; ICA via
-   `accountId`; Coop via APIM keys). Runnable probes already exist in
-   `research/probes/` — promote them into `backend/tests/` as contract tests.
-2. **Store list + geo**: Axfood registry (260 + 206 stores with lat/lon), ICA
-   locator by postnummer, Coop registry (782) + postcode lookup, all unified
-   with OSM Overpass brand-tagged stores; Nominatim for the user's address;
-   PostGIS `ST_DWithin` for "stores within radius".
-3. **Search + prices in SEK**: `search_products` per chain with
-   `price_sek` + `compare_price_sek` (kr/kg) — enough for budget matching.
-4. **Campaigns**: Willys/Hemköp `/search/campaigns/online?q={storeId}`, Coop
-   `products/promotions`, ICA reklamblad `weeklyOffers` (headless browser for
-   the Akamai front) — prototype with Willys/Hemköp/Coop first.
-5. **EAN enrichment**: every chain gives an EAN (Axfood `ean`, Coop `id`==EAN,
-   ICA via OFF) -> OFF product details + Livsmedelsverket nutrition/shelf-life.
-6. **Travel time**: OSRM/Valhalla on the Geofabrik Sweden extract (or the public
-   demos for the prototype) -> per-store travel minutes, feed the
-   cost-vs-travel scoring in `matching/`.
-7. **Known gaps to flag in the UI**: no chain exposes real-time physical shelf
-   stock (only online availability); Axfood anonymous prices are online prices,
-   exact per-store shelf prices need a user login session; ICA needs WAF care
-   (token cookie or slow crawl); matpriskollen has no API (crowd-sourced fallback
-   only).
+1. **Stores:** OpenStreetMap, loaded into PostGIS; Nominatim for the user's address.
+2. **Prices:** the user's receipts and prices typed in by hand, through
+   `backend/app/jobs/import_prices.py`. A chain's feed goes through the same import.
+3. **Barcodes:** Open Food Facts, then Livsmedelsverket for nutrition.
+4. **Travel time:** OSRM or Valhalla on the Geofabrik Sweden extract (or the public demos for the
+   prototype).
+5. **Say in the UI:** the date of every price, "onlinepris" for a chain's online price, and that no
+   chain shows what is on the shelf right now.
 
 ## 6. Risks & ToS notes
 
-- These are the chains' own front-end APIs, not licensed developer APIs: no SLA,
-  endpoints can change/rot (ICA already killed `handla.api.ica.se` and the v5
-  product route; Axfood `_next/data/{buildId}` routes rot on every deploy —
-  avoid build-id URLs). Keep the probe scripts as regression tests and re-run
-  them in CI.
-- Respect robots/usage norms: low concurrency, cache aggressively (store
-  registries change rarely), Nominatim max 1 req/s, Overpass fair-use.
+- These are the chains' own front-end APIs, not licensed developer APIs. Hemköp allows only personal
+  use without permission, and the other chains' terms are unread (section 0). Besides that there is
+  no SLA: endpoints can change or rot (ICA already killed `handla.api.ica.se` and the v5
+  product route; Axfood `_next/data/{buildId}` routes rot on every deploy).
+- Never run the chain probes in CI.
+- Open services have limits too: Nominatim max 1 req/s, Overpass fair use, and cache the results.
 - The Coop APIM keys are public by design (shipped in coop.se's JS to every
   visitor), but treat them as revocable: keep them in config, not hardcoded in
   business logic, and handle 401/403 by re-extracting from coop.se.

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from ..config import get_settings
 from .axfood import AxfoodAdapter
-from .base import AdapterError, ChainAdapter
+from .base import AdapterError, ChainAdapter, ChainNotAllowedError
 from .coop import CoopAdapter
 from .ica import IcaAdapter
 
@@ -35,6 +35,7 @@ __all__ = [
     "AdapterError",
     "AxfoodAdapter",
     "ChainAdapter",
+    "ChainNotAllowedError",
     "CoopAdapter",
     "IcaAdapter",
     "get_adapter",

@@ -7,7 +7,7 @@ Build on the repo you already have: keep the Expo app, the FastAPI backend and t
 - **Registering groceries:** barcode scanning works in Expo Go today. Receipt photos go to the backend, where Claude Haiku 5.5 reads the kvitto into line items and you confirm them. Digital receipts from ICA, Coop and Willys have no public API, so they come later through the phone’s share sheet (PDF or screenshot from the chain app or Kivra).
 - **Expiry alerts:** each item gets a best-before date (scanned, typed or estimated from a shelf-life table), and the phone schedules local notifications. No push server is needed for the MVP.
 - **Suggestions:** the existing six-part score (pantry coverage, expiry urgency, budget, taste, travel, availability) stays. Add a “free” tier (everything in the pantry except staples like salt and oil) and an “almost free” tier (one or two items missing, priced).
-- **Where to buy:** price the missing items at Willys, Hemköp and Coop near the user, add walking or SL travel time, and show the cheapest sensible store. ICA joins in phase 2.
+- **Where to buy:** price the missing items at stores near the user, add walking or SL travel time, and show the cheapest sensible store. Prices come from the user’s own receipts and prices typed in by hand until a chain gives us a feed (see “Where prices come from”).
 - **The real gap is recipes:** only 6 seeded recipes exist. A curated set of about 150 Swedish everyday dishes with canonical ingredients is the MVP’s biggest piece of work.
 
 ## What the repo already has
@@ -19,14 +19,14 @@ The [repo](https://github.com/ChimerA1337/Dish-Suggestion-App) is a solid protot
 | `app/` | Expo SDK 58 app, TypeScript, 8 screens (Idag, Skafferi, Add item, Recipes, Recipe, Stores, Profile, Onboarding), barcode scanning via `expo-camera` | Runs in Expo Go, but reads `mockData.ts`, not the backend |
 | `backend/` | FastAPI, SQLAlchemy 2, Alembic, PostGIS in Docker; routes for pantry, expiring items, preferences, products, stores, shopping lists, suggestions | Works against seed data: about 15 products and 6 recipes |
 | `matching/` | Pure-Python scorer with six weighted sub-scores, Swedish synonym handling, allergy hard filters | Good foundation, well tested |
-| Chain adapters | Axfood (Willys and Hemköp) implemented; ICA and Coop are stubs | Partial |
+| Chain adapters | Axfood (Willys and Hemköp) implemented but switched off, no permission; ICA and Coop are stubs | Not usable yet |
 | `research/` and `docs/` | Live-probed endpoints for all four chains, OSM, Nominatim, OSRM, Open Food Facts, Livsmedelsverket; UX flow and wireframes in Swedish | Very useful, dated 2026-12-15 |
 | CI | GitHub Actions: pytest for both Python parts, `tsc` for the app | Present |
 
 What needs fixing before building on it:
 
-- **Public Coop API keys are committed** in `research/probes/probe_common.py` and the docs. They come from coop.se’s own page, but they belong in config, not in git.
-- **The chain “APIs” are the stores’ private website endpoints**, not licensed APIs. They can break or be blocked at any time, and using them commercially needs a legal check.
+- **Coop’s API keys were committed**, but have moved to config (2026-12-18). They are still in git history; they come from coop.se’s own page.
+- **The chain “APIs” are the stores’ private website endpoints**, not licensed APIs. They can break or be blocked at any time. Hemköp’s terms allow only personal use without permission, and its `robots.txt` disallows the search addresses; Willys’ own terms are still unread (checked 2026-12-18, `docs/sweden-data-sources.md` section 0). Requests are switched off in code.
 - **Three services is heavy for an MVP.** The matching engine can run as a library inside the backend and be split out later.
 - **No auth, no notifications, no receipt parsing, no real recipe data.**
 - Docs link to paths on someone’s machine (`/home/chimera/...`), which break on GitHub.
@@ -42,11 +42,11 @@ flowchart TB
     parser["Receipt parser<br/>photo to Claude, lines back as JSON"]
     pantry["Pantry API<br/>pantry, users, shopping lists"]
     scoring["Scoring engine<br/>matching/ library: free, almost, buy"]
-    nightly["Nightly job<br/>prices, offers, store registries"]
+    nightly["Import jobs<br/>price files, store locations"]
   end
   claude["Claude API<br/>Haiku 5.5 vision, Sonnet 5.5 fallback"]
   db[("Postgres + PostGIS<br/>users, pantry, recipes, taxonomy,<br/>price cache, shelf-life table, stores")]
-  ext["Outside data<br/>Willys, Hemköp, Coop (ICA phase 2),<br/>Open Food Facts, OSM, Trafiklab (SL)"]
+  ext["Outside data<br/>Open Food Facts, OSM, Trafiklab (SL),<br/>chain feeds once agreed"]
   app -->|HTTPS, Supabase Auth| backend
   parser --> claude
   pantry --> db
@@ -55,7 +55,7 @@ flowchart TB
   nightly --> db
 ```
 
-The app never calls a store or Claude directly: the backend holds the keys, caches prices nightly so the chains see few requests, and runs the scoring engine next to the data.
+The app never calls a store or Claude directly: the backend holds the keys, stores the prices, and runs the scoring engine next to the data.
 
 ## Tech stack
 
@@ -72,7 +72,7 @@ Keep what is there and add only what the features need; everything below works w
 | Auth | Supabase Auth (email link, Sign in with Apple and Google) | Pantry follows the user across phones; no passwords to store |
 | Receipt reading | Claude Haiku 5.5 vision with structured output; Sonnet 5.5 as a fallback for hard receipts | Reads abbreviated Swedish lines (“GRÄDDE 3% 5DL”) well; cheap |
 | Scoring | `matching/` as a library imported by the backend | One fewer service to run |
-| Jobs | A nightly worker (APScheduler or a cron container) refreshing chain prices and offers | Keeps requests to the chains low |
+| Jobs | Imports run by hand; a nightly worker (APScheduler or a cron container) once there is a feed to fetch | Nothing to schedule before that |
 | Hosting | Fly.io in Stockholm (`arn`), or Railway / Render in an EU region | Data stays in the EU for GDPR |
 | Builds | EAS Build and EAS Update from phase 3 (TestFlight, Play internal test) | Needed once native modules arrive |
 
@@ -83,14 +83,14 @@ Offer three ways in, ranked by effort for the user: a receipt photo for a whole 
 | Method | How it works | MVP? | Accuracy and limits |
 | --- | --- | --- | --- |
 | Receipt photo (kvitto) | Photo → backend → Claude Haiku 5.5 vision returns JSON lines (name, quantity, unit, price, store, date) → each line matched to a canonical ingredient → user confirms | Yes | Good on printed receipts; cost under 1 öre per receipt. Store abbreviations need the matching step. The image is deleted after parsing |
-| Barcode (EAN) | `expo-camera` scans EAN-13 → Open Food Facts, then Axfood and Coop product lookups by EAN | Yes | Exact product and pack size. Loose produce has no barcode |
+| Barcode (EAN) | `expo-camera` scans EAN-13 → Open Food Facts; unknown products are typed in | Yes | Exact product and pack size. Loose produce has no barcode |
 | Manual | Search box with Swedish autocomplete over canonical ingredients | Yes | Always works |
 | Digital receipts | ICA, Coop and Willys keep receipts in their apps, and ICA sends them to Kivra. None offers a public API. The user shares the PDF or a screenshot into our app through the share sheet, and it goes through the receipt parser | Phase 3 | Needs a dev build for the share target |
 | QR code on the receipt | Swedish receipts carry no line items in a QR code, so there is nothing to scan | No | Not feasible |
 
 The [Swedish digital receipt standard](https://github.com/SwedishPaymentAndECRGroup/digital-receipt-standard) and [Kivra’s receipt service](https://kivra.se/en/private/how-it-works/digital-receipts) show that structured receipts exist, but only for the shop and the receipt service, not for third-party apps. A direct integration would need a partnership with Kivra or a chain; worth asking once the app has users.
 
-The matching step is the hard part: “KYCKLINGFILÉ 900G” must become `kycklingfilé, 900 g`. Use the chains’ product catalogues (already reachable through the adapters) plus the existing synonym map, and remember each user’s corrections.
+The matching step is the hard part: “KYCKLINGFILÉ 900G” must become `kycklingfilé, 900 g`. Use the ingredient names in `backend/app/ingredients.py` and product names from Open Food Facts, and remember each user’s corrections.
 
 ## Expiry alerts
 
@@ -129,25 +129,27 @@ The engine in `matching/` already ranks recipes well; what it needs is a shared 
 
 For a chosen recipe, the app prices the whole missing basket at each nearby store and shows the best two or three, ranked by total cost plus the value of the user’s time.
 
-1. **Stores near the user:** the store registries from Willys (260 stores), Hemköp (206) and Coop (782), plus OpenStreetMap for ICA and Lidl, loaded into PostGIS once a week. Query: stores within 3 km of home or the current position (location only with the user’s consent).
-2. **Basket price per store:** each missing canonical ingredient maps to the cheapest suitable product by jämförpris (kr/kg). Prices come from the nightly cache: Axfood online prices, Coop per-store prices, store offers (Willys and Hemköp campaigns, Coop promotions).
+1. **Stores near the user:** OpenStreetMap for all chains, loaded into PostGIS. Query: stores within 3 km of home or the current position (location only with the user’s consent).
+2. **Basket price per store:** each missing canonical ingredient maps to the cheapest suitable product. Every price keeps its source and date, see below.
 3. **Travel time:** walking and cycling from Valhalla or OSRM; public transport from [Trafiklab](https://www.trafiklab.se/) (SL and ResRobot journey planners, free key). Most Stockholm users will walk or take SL, so driving is optional.
 4. **Ranking:** `basket price + minutes × time value` (default 2 kr per minute, editable). The result card says, for example, “Willys Fridhemsplan, 64 kr, 9 min walk”.
 
-Be honest in the UI: no chain publishes live shelf stock, and Axfood’s anonymous prices are online prices, which can differ from the shelf. Label prices “about” and show when they were fetched. ICA (most stores in Stockholm) joins in phase 2, because its endpoints sit behind a bot wall.
+**Where prices come from.** Not from the chains’ websites without permission. The sources are the user’s own receipts (private to that user), prices typed in by hand, and an official feed if a chain agrees to one; Axfood and Coop have been asked. Open Prices is too thin in Stockholm to build on, but could be a supplement. The comparison is in `docs/sweden-data-sources.md` section 0.
+
+Be honest in the UI: no chain publishes live shelf stock, and a chain’s online price can differ from the shelf, so label it “onlinepris”. Label prices “about” and show their date.
 
 ## MVP scope and phases
 
 The MVP is done when a Stockholm user can photograph a receipt, get alerted before food expires, and see tonight’s “Laga gratis” dinners plus the cheapest nearby store for an “Nästan gratis” one, all in Expo Go.
 
-**In the MVP:** accounts, pantry (receipt photo, barcode, manual), estimated expiry dates, daily local digest, about 150 recipes, the three tiers, cooked-this pantry deduction, missing-basket pricing at Willys, Hemköp and Coop, walking and SL times.
+**In the MVP:** accounts, pantry (receipt photo, barcode, manual), estimated expiry dates, daily local digest, about 150 recipes, the three tiers, cooked-this pantry deduction, missing-basket pricing from receipts and entered prices (chain feeds if agreed), walking and SL times.
 
-**Not in the MVP:** ICA prices, digital receipt import, taste learning, weekly planner, household sharing, server push, store app login for exact shelf prices.
+**Not in the MVP:** prices taken from the chains’ websites, digital receipt import, taste learning, weekly planner, household sharing, server push, store app login for exact shelf prices.
 
 1. **Phase 0, week 1: clean up.** Move Coop keys to config, fold `matching/` into the backend as a library, connect the app to the real API instead of mocks, add Supabase Auth, keep CI green.
 2. **Phase 1, weeks 2 to 3: the pantry.** Receipt parser endpoint with Haiku 5.5, confirm screen, EAN lookup chain, ingredient taxonomy and shelf-life table, local expiry digest.
-3. **Phase 2a, weeks 3 to 5: cooking and shopping.** Recipe set to 150, tiered suggestions on Idag, cooked-this deduction, Coop adapter, nightly price job, basket pricing, Trafiklab travel times. **MVP: test with 10 friends in Stockholm.**
-4. **Phase 2b, weeks 6 to 9: smarter.** ICA adapter, taste learning from feedback, offer-driven suggestions (“kycklingfilé is on offer at Willys, here are 3 dinners”), waste and savings stats.
+3. **Phase 2a, weeks 3 to 5: cooking and shopping.** Recipe set to 150, tiered suggestions on Idag, cooked-this deduction, store locations from OpenStreetMap, basket pricing, Trafiklab travel times. **MVP: test with 10 friends in Stockholm.**
+4. **Phase 2b, weeks 6 to 9: smarter.** Taste learning from feedback, offer-driven suggestions if a chain shares its offers (“kycklingfilé is on offer at Willys, here are 3 dinners”), waste and savings stats.
 5. **Phase 3, weeks 10 to 14: native.** EAS dev build, share-sheet import for Kivra and chain-app receipts, push notifications, household sharing, weekly planner, TestFlight and Play internal testing.
 6. **Phase 4: launch in Stockholm.** Store listings, privacy policy and GDPR export and delete, outreach to Kivra or a chain about a receipts partnership.
 
@@ -201,8 +203,8 @@ Why not Haiku for an agent: it is excellent inside the app (receipt parsing at u
 
 | Risk | Impact | Mitigation |
 | --- | --- | --- |
-| Chains block or change their private endpoints | Prices and stores stop updating | Nightly job with low request rates, cached data, adapter probes in CI, app still works on pantry alone |
-| Terms of service and commercial use of chain data | Legal exposure at launch | Legal check before public launch; approach Coop’s API catalogue and Axfood about official access |
+| No chain agrees to share prices | Few prices at first, so “where to buy” is weak for new users | Receipts and entered prices, demo prices hidden when real ones exist, app still works on pantry alone |
+| Terms of service and commercial use of chain data | Legal exposure | Requests switched off in code; Axfood and Coop emailed about access, no reply yet (2026-12-18); legal check before public launch |
 | Receipt lines mis-matched | Wrong pantry, bad suggestions | Always confirm; learn from corrections; show confidence |
 | Too few recipes | Suggestions feel repetitive | 150 at MVP, then grow by what users search for and fail to find |
 | GDPR: receipts reveal habits and location | Trust and fines | EU hosting, delete receipt images after parsing, export and delete account from day one |

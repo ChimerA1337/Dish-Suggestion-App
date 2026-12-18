@@ -20,9 +20,9 @@ choice; code, comments and commit messages are **English**.
 |---|---|---|
 | `app/` | Expo SDK 58, TypeScript, React Navigation, MVVM (see below) | `npm install && npm start` (root), `npm run typecheck`, `npm test` (Jest) |
 | `backend/` | FastAPI, SQLAlchemy 2, Alembic, PostGIS on Supabase | `cd backend && alembic upgrade head && uvicorn app.main:app --port 8000` (needs `DATABASE_URL` in `backend/.env`, see `backend/README.md`); tests `python -m pytest backend/tests -q` |
-| `backend/app/adapters/` | One adapter per chain (`axfood.py` = Willys + Hemköp, `coop.py`, `ica.py`) behind `base.py` | Contract tests in `research/probes/` |
+| `backend/app/adapters/` | One adapter per chain (`axfood.py` = Willys + Hemköp, `coop.py`, `ica.py`) behind `base.py`. **Switched off**, see rule 4 | `backend/tests/test_chain_guard.py` |
 | `matching/` | Pure scoring functions, no I/O in `scorer.py` | `python -m pytest matching/tests -q` |
-| `research/` | Live probes for every external data source | `python3 research/probes/probe_axfood.py` etc. |
+| `research/` | Live probes for external data sources; those for the chains are switched off | `python3 research/probes/probe_geo.py`, `probe_fooddata.py` |
 | `docs/` | Data sources, UX flow, wireframes, architecture | — |
 
 ## Commands that must pass before you say "done"
@@ -45,9 +45,13 @@ before handing work back.
    Every commit must pass the four commands above first, and must be pushed right away.
    Deploys and anything touching production still need Tim's explicit go-ahead.
 3. **Keep `matching/scorer.py` pure**: plain dicts in, plain dicts out, no network, no database.
-4. **Chain adapters are fragile by nature.** Low request rates, a browser User-Agent where the
-   docs say so, cache aggressively, and never call chain endpoints from the app — only from the
-   backend's nightly job or adapter tests.
+4. **No requests to Willys, Hemköp, Coop or ICA** without permission from the chain or a decision by
+   Tim, not from code, probes or web tools. Hemköp's terms allow only personal use, and its
+   `robots.txt` disallows the search addresses; Willys' own terms are still unread (checked
+   2026-12-18, `docs/sweden-data-sources.md` section 0). Every request must pass
+   `require_permission`, which reads `ALLOW_CHAIN_REQUESTS` (empty by default). With permission:
+   low request rates, only from the backend, never from the app, and never around a bot wall.
+   Don't commit saved responses from a chain.
 5. **Swedish and English UI.** Every user-facing text exists in both languages in `app/src/i18n/`
    (`sv.ts` first; the build fails if `en.ts` lacks a key). No text in views, models or view models;
    view models return data or message keys. English is display only: stored values, recipe

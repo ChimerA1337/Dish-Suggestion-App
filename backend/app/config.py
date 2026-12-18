@@ -3,18 +3,18 @@
 from functools import lru_cache
 from typing import Annotated
 
-from pydantic import BeforeValidator
+from pydantic import BeforeValidator, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict, NoDecode
 
 
 def _split_csv(value):
-    """Accept CORS_ORIGINS as comma-separated string ("*", "http://a,http://b")."""
+    """Accept a list as a comma-separated string ("*", "http://a,http://b")."""
     if isinstance(value, str):
         return [s.strip() for s in value.split(",") if s.strip()]
     return value
 
 
-CorsOrigins = Annotated[list[str], NoDecode, BeforeValidator(_split_csv)]
+CommaSeparated = Annotated[list[str], NoDecode, BeforeValidator(_split_csv)]
 
 
 class Settings(BaseSettings):
@@ -34,6 +34,14 @@ class Settings(BaseSettings):
     matching_url: str = "http://localhost:8100"
     matching_timeout_s: float = 3.0
 
+    # Chains we may send requests to, e.g. "willys,hemkop". Empty: none. Only fill this in with
+    # permission from the chain, see docs/sweden-data-sources.md.
+    allow_chain_requests: CommaSeparated = []
+
+    # Coop's API, for adapters/coop.py. SecretStr keeps them out of logs and error messages.
+    coop_ext_key: SecretStr = SecretStr("")  # external.api.coop.se
+    coop_store_key: SecretStr = SecretStr("")  # proxy.api.coop.se/external/store
+
     # Axfood JSON API shared by willys.se and hemkop.se (only base URL differs)
     axfood_base_url: str = "https://www.willys.se"
     hemkop_base_url: str = "https://www.hemkop.se"
@@ -41,7 +49,7 @@ class Settings(BaseSettings):
     # otherwise get default-store prices.
     axfood_store_id: str | None = None
 
-    cors_origins: CorsOrigins = ["*"]
+    cors_origins: CommaSeparated = ["*"]
     default_max_travel_min: int = 20
 
 

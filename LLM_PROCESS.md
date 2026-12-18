@@ -14,7 +14,7 @@ In Claude Code these are subagents in `.claude/agents/` (model and effort set in
 | Orchestrator | Opus 5.5 | high | Breaking work into tasks, assigning, reviewing, reporting to Tim | Write large features itself |
 | Developer A — app | Sonnet 5.5 | medium | `app/`: screens, navigation, camera, notifications, API client | Touch backend schemas without a task saying so |
 | Developer B — backend & algorithm | Opus 5.5 | high | `backend/`, `matching/`, adapters, receipt parser, database | Change the app UI |
-| Validator | Sonnet 5.5 | medium | Running tests/typecheck/probes, checking acceptance criteria, adding missing tests | Fix features (reports instead) |
+| Validator | Sonnet 5.5 | medium | Running tests and typecheck (chain probes only with written permission from the chain), checking acceptance criteria, adding missing tests | Fix features (reports instead) |
 | Debugger | Opus 5.5 | high | Root-causing failures from logs and code, smallest fix with a regression test | Refactor beyond the bug |
 | Creative | Sonnet 5.5 | medium | Feature ideas, Swedish UX copy, onboarding, growth ideas | Write production code |
 | Creative reviewer | Opus 5.5 | xhigh | Honest, sometimes brutal review of the whole product at each milestone | Run on every task (cost) |

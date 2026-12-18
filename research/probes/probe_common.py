@@ -13,7 +13,9 @@ in research/README.md and docs/sweden-data-sources.md.
 from __future__ import annotations
 
 import json
+import os
 import sys
+from urllib.parse import urlsplit
 
 import requests
 
@@ -26,11 +28,31 @@ UA = (
 
 TIMEOUT = 30
 
-# Public APIM subscription keys embedded in coop.se's own homepage
-# (window.coopSettings.serviceAccess). Verified live 2026-12-15.
-COOP_EXT_KEY = "3becf0ce306f41a1ae94077c16798187"      # external.api.coop.se
-COOP_STORE_KEY = "990520e65cc44eef89e9e9045b57f4e9"    # proxy.api.coop.se/external/store
-COOP_DKE_KEY = "32895bd5b86e4a5ab6e94fb0bc8ae234"      # dke offers
+CHAIN_DOMAINS = {"willys.se": "willys", "hemkop.se": "hemkop", "ica.se": "ica", "coop.se": "coop"}
+
+
+def require_permission(url: str) -> None:
+    """Refuse to call a grocery chain, unless it is named in ALLOW_CHAIN_REQUESTS."""
+    host = urlsplit(url).hostname or ""
+    for domain, chain in CHAIN_DOMAINS.items():
+        if host != domain and not host.endswith("." + domain):
+            continue
+        if chain not in os.environ.get("ALLOW_CHAIN_REQUESTS", "").replace(" ", "").split(","):
+            raise PermissionError(
+                f"Requests to {chain} are off. The chain's terms or robots.txt do not clearly "
+                "allow them, see docs/sweden-data-sources.md. With permission from the chain, "
+                f"set ALLOW_CHAIN_REQUESTS={chain}."
+            )
+
+
+def coop_key(name: str) -> str:
+    """COOP_EXT_KEY (external.api.coop.se) or COOP_STORE_KEY (proxy.api.coop.se/external/store)."""
+    key = os.environ.get(name, "")
+    if not key:
+        raise RuntimeError(f"{name} is not set, see backend/.env.example")
+    return key
+
+
 COOP_CUSTOMER_GROUPS = "CUSTOMER_PRIVATE,CUSTOMER_MEDMERA"
 
 
@@ -46,10 +68,12 @@ def headers(extra: dict | None = None) -> dict:
 
 
 def get(url: str, params: dict | None = None, extra_headers: dict | None = None) -> requests.Response:
+    require_permission(url)
     return requests.get(url, params=params, headers=headers(extra_headers), timeout=TIMEOUT)
 
 
 def post_json(url: str, payload, params: dict | None = None, extra_headers: dict | None = None) -> requests.Response:
+    require_permission(url)
     h = headers(extra_headers)
     h["Content-Type"] = "application/json"
     return requests.post(url, params=params, json=payload, headers=h, timeout=TIMEOUT)

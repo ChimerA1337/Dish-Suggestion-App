@@ -1,8 +1,7 @@
 """Coop adapter — stub.
 
-TODO: implement against Coop's public API (coop.se). See
-docs/sweden-data-sources.md (maintained by the researcher agent) for what
-Coop exposes. Do NOT scrape HTML in this task.
+Not implemented, and not to be until Coop has agreed to it. See docs/sweden-data-sources.md.
+Every request must call base.require_permission first.
 """
 
 from __future__ import annotations
