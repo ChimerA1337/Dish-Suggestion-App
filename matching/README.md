@@ -112,7 +112,9 @@ list where each one turns up.
 Three tags cover special cases:
 
 - `wheat_starch`: gluten-free products, which can still harm someone allergic to wheat
-- `milk_traces`, `egg_traces`: products labelled vegan, which are no allergen guarantee
+- `milk_traces`, `egg_traces`: traces only, so the food is excluded for the allergy but stays vegan.
+  Used for products labelled vegan, which are no allergen guarantee, and as `may_contain` for foods
+  that often carry a trace warning (egg in dried pasta)
 
 Names are compared as a whole. Case, invisible characters, extra spaces and missing å/ä/ö do not
 matter; anything else does. "Glutenfri pasta" is allowed because it has its own entry, and
@@ -121,13 +123,15 @@ matter; anything else does. "Glutenfri pasta" is allowed because it has its own 
 The patterns in `restrictions.py` read the names in the table too and can only add to what an entry
 contains. A test fails when they disagree with an entry, which usually means a forgotten tag.
 
-Limits: it cannot see traces or what a certain product's label says, and soy, sesame and celery
+Limits: it cannot see other traces or what a certain product's label says, and soy, sesame and celery
 have no rule.
 
-Three known risks are left open on purpose, because tagging them would hide too many recipes or
+Some known risks are left open on purpose, because tagging them would hide too many recipes or
 because we found no label that says so:
 
 - cooking oil ("Olja") is not tagged for peanut
+- buckwheat and maize are not tagged for gluten: Livsmedelsverket recommends them as naturally free
+  from it
 - wine is not tagged for gluten, although wheat protein may be used to clear it
 - only "Ost", "Laktosfri ost", Pecorino and Grana Padano are tagged for egg (the preservative
   lysozyme, E1105), not other named cheeses such as Prästost

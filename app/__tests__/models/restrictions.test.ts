@@ -3,7 +3,9 @@ import { DEMO_PREFERENCES, RECIPES } from '../../src/data/mock/mockData';
 import rules from '../../src/models/restrictionRules.json';
 import { violatesRestrictions } from '../../src/models/scoring';
 import { Preference, Recipe } from '../../src/models/types';
-import { isUnrecognised } from '../../src/models/violations';
+import { violationText } from '../../src/i18n/format';
+import { MESSAGES } from '../../src/i18n/messages';
+import { isUnrecognised, restrictionViolations } from '../../src/models/violations';
 
 // The same cases run against both Python scorers.
 
@@ -54,11 +56,19 @@ it.each([
   // Depends on the brand.
   ['Gluten', 'Falukorv', true],
   ['Vegetariskt', 'Falukorv', false],
+  // Only a trace warning.
+  ['Ägg', 'Spaghetti', true],
   ['Veganskt', 'Pannkaksmix', true],
   ['Inget särskilt', 'Kryptonit', false],
   ['Selleri', 'Potatis', true],
 ])('isUnrecognised(%s, %s) is %s', (restriction, ingredient, expected) => {
   expect(isUnrecognised(restriction, ingredient)).toBe(expected);
+});
+
+it('warns that dried pasta may contain egg, but keeps it vegan', () => {
+  const chosen = prefs({ allergies: ['Ägg'], dietary: ['Veganskt'] });
+  const texts = restrictionViolations(recipeWith('Spaghetti'), chosen).map((v) => violationText(MESSAGES.sv, v));
+  expect(texts).toEqual(['Kan innehålla ägg']);
 });
 
 it('gives a diet without a rule no effect', () => {

@@ -186,7 +186,7 @@ it('shows no Swedish on any onboarding step', async () => {
 });
 
 it('shows no Swedish on any tab, pushed screen or alert', async () => {
-  const preferences = { ...DEMO_PREFERENCES, allergies: ['Ägg'], dietary: ['Vegetariskt'] };
+  const preferences = { ...DEMO_PREFERENCES, allergies: ['Laktos'], dietary: ['Vegetariskt'] };
   await renderApp({ onboarded: true, preferences });
   await screen.findAllByText('See recipe');
   expectEnglish();
