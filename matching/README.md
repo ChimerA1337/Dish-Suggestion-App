@@ -124,6 +124,14 @@ contains. A test fails when they disagree with an entry, which usually means a f
 Limits: it cannot see traces or what a certain product's label says, and soy, sesame and celery
 have no rule.
 
+Three known risks are left open on purpose, because tagging them would hide too many recipes or
+because we found no label that says so:
+
+- cooking oil ("Olja") is not tagged for peanut
+- wine is not tagged for gluten, although wheat protein may be used to clear it
+- only "Ost", "Laktosfri ost", Pecorino and Grana Padano are tagged for egg (the preservative
+  lysozyme, E1105), not other named cheeses such as Prästost
+
 To change a rule, add the case to `tests/restriction_cases.json` first. The engine, the backend
 fallback and the app all run that file. Its fields are `kind` (`allergy` or `diet`),
 `restriction`, `ingredient` and `excluded`. Then run `python -m matching.export_restrictions`,
