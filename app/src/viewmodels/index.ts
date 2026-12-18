@@ -9,3 +9,5 @@ export * from './useRecipeViewModel';
 export * from './useStoresViewModel';
 export * from './useThemeViewModel';
 export * from './useLanguageViewModel';
+export * from './useCartViewModel';
+export * from './useShoppingListViewModel';

@@ -77,6 +77,10 @@ Valet gäller direkt och nollställs vid omstart, precis som övrig data.
    samt placeholder-flöden för streckkodsskanning och kvittofoto via expo-camera.
 5. **Butiker** – butiker sorterade efter restid med det snabbaste av dina färdsätt, med taggen "Billigast just nu".
 6. **Recept** – receptlista och detaljvy med ingredienser ("har jag detta hemma?"), instruktioner och näringsvärden.
+   **Inköpslistan** nås med kundvagnen (med antal kvar) överst på Idag och Recept, och från
+   meddelandet när något lagts till. Bocka av (avbockade hamnar sist), skriv till egna varor, ta
+   bort med Ångra, **Rensa avprickade**. Samma ingrediens i samma enhet slås ihop. Inga priser
+   visas: listan har inga riktiga butikspriser ännu.
 7. **Profil** – budget- och hushållsstorlek-sliders, färdsätt, favoritkök, ogillat, allergier och
    kosthållning (samma val som i onboarding). Det finns ingen Spara-knapp: varje val sparas
    direkt, reglagen när man släpper. Sista köket och sista färdsättet går inte att ta bort.

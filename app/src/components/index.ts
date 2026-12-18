@@ -9,3 +9,4 @@ export { ChipGroup } from './ChipGroup';
 export { WarningTag } from './WarningTag';
 export { RennetNote } from './RennetNote';
 export { LanguagePicker } from './LanguagePicker';
+export { CartButton } from './CartButton';

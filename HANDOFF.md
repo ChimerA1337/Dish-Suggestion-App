@@ -55,7 +55,8 @@ Other gaps found while reading the code:
 
 - Three separate scorers (app, engine, backend fallback) can disagree on ranking. Aim for the
   engine only.
-- The app can add to the shopping list, but no screen shows it.
+- The shopping list shows no prices or store (no real prices yet), and ticked items cannot be moved
+  to Skafferi: the smart expiry date needs a pantry category per ingredient, which recipes lack.
 - Nothing calls the chain adapters yet, so real prices never reach the database.
 
 State of Tim's computer:

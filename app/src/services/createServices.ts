@@ -1,7 +1,9 @@
 import { Repositories } from '../data/repositories';
 import { sortByExpiry } from '../models/pantry';
 import { rankSuggestions } from '../models/scoring';
+import { addToList, restoreAt } from '../models/shoppingList';
 import { fastestTravel } from '../models/transport';
+import { RecipeIngredient } from '../models/types';
 import {
   LanguageService,
   PantryService,
@@ -13,9 +15,6 @@ import {
   SuggestionService,
   ThemeService,
 } from './types';
-
-/** Store used for recipe-detail shopping until per-ingredient store matching lands. */
-export const DEFAULT_SHOPPING_STORE_ID = 'store-willys-sodermalm';
 
 export function createSuggestionService(repos: Repositories): SuggestionService {
   return {
@@ -70,30 +69,25 @@ export function createRecipeService(repos: Repositories): RecipeService {
 }
 
 export function createShoppingListService(repos: Repositories): ShoppingListService {
+  const list = repos.shoppingList;
+  // Ingredients are stored as they are, in Swedish; the view translates.
+  const add = (ingredients: RecipeIngredient[], recipeId: string) =>
+    list.update((items, newId) =>
+      addToList(
+        items,
+        ingredients.map(({ name, amount, unit }) => ({ name, amount, unit, recipeId })),
+        newId,
+      ),
+    );
   return {
-    get: () => repos.shoppingList.get(),
-    addMissingFromSuggestion(suggestion) {
-      return repos.shoppingList.addItems(
-        suggestion.missingIngredients.map((ing) => ({
-          // Stored in Swedish whatever the display language.
-          name: `${ing.name} ${ing.amount} ${ing.unit}`,
-          priceSek: 0,
-          storeId: suggestion.store.id,
-          recipeTitle: suggestion.recipe.title,
-        })),
-      );
-    },
-    addRecipeIngredients(recipe, ingredients) {
-      return repos.shoppingList.addItems(
-        ingredients.map((ing) => ({
-          name: `${ing.amount} ${ing.unit} ${ing.name}`,
-          priceSek: ing.estimatedPriceSek,
-          storeId: DEFAULT_SHOPPING_STORE_ID,
-          recipeTitle: recipe.title,
-        })),
-      );
-    },
-    toggleItem: (id) => repos.shoppingList.toggleItem(id),
+    get: () => list.get(),
+    addMissingFromSuggestion: (suggestion) => add(suggestion.missingIngredients, suggestion.recipe.id),
+    addRecipeIngredients: (recipe, ingredients) => add(ingredients, recipe.id),
+    addByName: (name) => list.update((items, newId) => addToList(items, [{ name: name.trim() }], newId)),
+    setChecked: (id, checked) => list.update((items) => items.map((i) => (i.id === id ? { ...i, checked } : i))),
+    remove: (id) => list.update((items) => items.filter((i) => i.id !== id)),
+    restore: (item, index) => list.update((items) => restoreAt(items, item, index)),
+    clearChecked: () => list.update((items) => items.filter((i) => !i.checked)),
   };
 }
 

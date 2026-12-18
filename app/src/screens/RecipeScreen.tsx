@@ -134,8 +134,10 @@ export function RecipeScreen({ route, navigation }: Props) {
         style={styles.addButton}
         onPress={async () => {
           const count = await addMissingToShoppingList();
-          Alert.alert(t.shoppingList, t.addedToList(count));
-          navigation.goBack();
+          Alert.alert(t.shoppingList, t.addedToList(count), [
+            { text: t.ok, style: 'cancel', onPress: () => navigation.goBack() },
+            { text: t.showList, onPress: () => navigation.replace('ShoppingList') },
+          ]);
         }}
       >
         <Ionicons name="cart-outline" size={18} color={colors.onPrimary} />

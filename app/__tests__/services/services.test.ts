@@ -1,4 +1,3 @@
-import { DEFAULT_SHOPPING_STORE_ID } from '../../src/services/createServices';
 import { createTestServices } from '../../src/testing/testServices';
 import { daysUntil } from '../../src/utils';
 
@@ -58,14 +57,14 @@ describe('services over mock repositories', () => {
     const [suggestion] = await services.suggestions.getSuggestions();
     let list = await services.shoppingList.addMissingFromSuggestion(suggestion);
     expect(list.items).toHaveLength(suggestion.missingIngredients.length);
-    expect(list.items.every((i) => i.storeId === suggestion.store.id && !i.checked)).toBe(true);
+    expect(list.items.every((i) => i.recipeIds[0] === suggestion.recipe.id && !i.checked)).toBe(true);
 
     const recipe = (await services.recipes.get('r-pannkakor'))!;
     list = await services.shoppingList.addRecipeIngredients(recipe, recipe.ingredients.slice(0, 1));
     const last = list.items[list.items.length - 1];
-    expect(last).toMatchObject({ storeId: DEFAULT_SHOPPING_STORE_ID, recipeTitle: recipe.title });
+    expect(last).toMatchObject({ name: recipe.ingredients[0].name, recipeIds: [recipe.id], checked: false });
 
-    list = await services.shoppingList.toggleItem(last.id);
+    list = await services.shoppingList.setChecked(last.id, true);
     expect(list.items[list.items.length - 1].checked).toBe(true);
   });
 

@@ -7,6 +7,7 @@ import {
   Recipe,
   RecipeIngredient,
   ShoppingList,
+  ShoppingListItem,
   Store,
   Suggestion,
   ThemePreference,
@@ -44,7 +45,12 @@ export interface ShoppingListService {
   get(): Promise<ShoppingList>;
   addMissingFromSuggestion(suggestion: Suggestion): Promise<ShoppingList>;
   addRecipeIngredients(recipe: Recipe, ingredients: RecipeIngredient[]): Promise<ShoppingList>;
-  toggleItem(id: string): Promise<ShoppingList>;
+  addByName(name: string): Promise<ShoppingList>;
+  setChecked(id: string, checked: boolean): Promise<ShoppingList>;
+  remove(id: string): Promise<ShoppingList>;
+  /** Undoes `remove`: puts the item back at its old position. */
+  restore(item: ShoppingListItem, index: number): Promise<ShoppingList>;
+  clearChecked(): Promise<ShoppingList>;
 }
 
 export interface OnboardingInput {

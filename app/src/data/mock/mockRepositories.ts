@@ -144,17 +144,11 @@ export function createMockRepositories(seed: MockSeed = {}, options: MockOptions
         await delay(250);
         return copyList();
       },
-      async addItems(items) {
-        await delay(300);
-        const created = items.map((i) => ({ ...i, id: nextId('shop'), checked: false }));
-        shoppingList = { ...shoppingList, items: [...shoppingList.items, ...created], updatedAt: new Date().toISOString() };
-        return copyList();
-      },
-      async toggleItem(id) {
+      async update(change) {
         await delay(150);
         shoppingList = {
           ...shoppingList,
-          items: shoppingList.items.map((i) => (i.id === id ? { ...i, checked: !i.checked } : i)),
+          items: change(shoppingList.items, () => nextId('shop')),
           updatedAt: new Date().toISOString(),
         };
         return copyList();

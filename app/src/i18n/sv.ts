@@ -5,6 +5,9 @@ import { PantryCategory, ThemePreference, TransportMode, Difficulty } from '../m
 
 const items = (count: number, one: string, other: string) => `${count} ${count === 1 ? one : other}`;
 
+// Merged shopping amounts can turn a recipe's singular into a plural.
+const swedishPlurals: Record<string, string> = { knippe: 'knippen', påse: 'påsar', burk: 'burkar' };
+
 const joinOr = (parts: string[]) =>
   parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} eller ${parts[parts.length - 1]}`;
 
@@ -24,6 +27,20 @@ export const sv = {
   addItemTitle: 'Lägg till vara',
   recipeTitle: 'Recept',
 
+  shoppingListTitle: 'Inköpslista',
+  listEmpty: 'Inköpslistan är tom — öppna ett receptförslag.',
+  typeItem: 'Lägg till vara …',
+  add: 'Lägg till',
+  clearChecked: 'Rensa avprickade',
+  removeItem: (name: string) => `Ta bort ${name}`,
+  removed: (name: string) => `Tog bort ${name}`,
+  undo: 'Ångra',
+  openList: (count: number) => `Öppna inköpslistan, ${items(count, 'vara', 'varor')} kvar`,
+  showList: 'Visa listan',
+  ok: 'OK',
+  browseRecipes: 'Till recepten',
+  /** A recipe word ("knippe") after an amount. */
+  counted: (word: string, amount: number) => (amount > 1 ? (swedishPlurals[word] ?? word) : word),
   shoppingList: 'Inköpslistan',
   missingAdded: 'Saknade varor har lagts till i inköpslistan.',
   addedToList: (count: number) => `${items(count, 'vara', 'varor')} lades till i inköpslistan.`,

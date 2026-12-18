@@ -15,6 +15,7 @@ import {
   ProfileScreen,
   RecipeListScreen,
   RecipeScreen,
+  ShoppingListScreen,
   StoresScreen,
 } from './src/screens';
 import { Services } from './src/services/types';
@@ -100,6 +101,11 @@ function Root() {
           name="AddPantryItem"
           component={AddPantryItemScreen}
           options={{ presentation: 'modal', headerShown: true, title: t.addItemTitle }}
+        />
+        <Stack.Screen
+          name="ShoppingList"
+          component={ShoppingListScreen}
+          options={{ headerShown: true, title: t.shoppingListTitle }}
         />
         <Stack.Screen
           name="Recipe"

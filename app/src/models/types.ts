@@ -138,10 +138,13 @@ export interface Suggestion {
 
 export interface ShoppingListItem {
   id: string;
+  /** Swedish ingredient name, or what the user typed. */
   name: string;
-  priceSek: number;
-  storeId: string;
-  recipeTitle?: string;
+  /** Missing on typed items. */
+  amount?: number;
+  unit?: string;
+  /** Recipes the item is for. */
+  recipeIds: string[];
   checked: boolean;
 }
 

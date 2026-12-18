@@ -16,7 +16,6 @@ import {
 // touching services, view models or views.
 
 export type NewPantryItem = Omit<PantryItem, 'id' | 'addedAt'>;
-export type NewShoppingListItem = Omit<ShoppingListItem, 'id' | 'checked'>;
 
 export interface PantryRepository {
   list(): Promise<PantryItem[]>;
@@ -52,8 +51,11 @@ export interface UserRepository {
 
 export interface ShoppingListRepository {
   get(): Promise<ShoppingList>;
-  addItems(items: NewShoppingListItem[]): Promise<ShoppingList>;
-  toggleItem(id: string): Promise<ShoppingList>;
+  /**
+   * Applies a change to the items in one step, so that quick taps cannot overwrite each
+   * other. `change` must be pure apart from `newId`.
+   */
+  update(change: (items: ShoppingListItem[], newId: () => string) => ShoppingListItem[]): Promise<ShoppingList>;
 }
 
 export interface Repositories {

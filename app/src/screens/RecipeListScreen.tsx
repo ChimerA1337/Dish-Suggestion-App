@@ -10,10 +10,10 @@ import {
 } from 'react-native';
 import { makeStyles, useTheme } from '../theme';
 import { localizeRecipe, useI18n, violationText } from '../i18n';
-import { WarningTag } from '../components';
+import { CartButton, WarningTag } from '../components';
 import { RootStackParamList } from '../navigation';
 import { formatSek } from '../utils';
-import { useRecipeListViewModel } from '../viewmodels';
+import { useCartViewModel, useRecipeListViewModel } from '../viewmodels';
 
 type Props = {
   navigation: NativeStackNavigationProp<RootStackParamList>;
@@ -25,12 +25,24 @@ export function RecipeListScreen({ navigation }: Props) {
   const { colors } = useTheme();
   const vm = useRecipeListViewModel();
   const { reload } = vm;
+  const cart = useCartViewModel();
+  const reloadCart = cart.reload;
 
-  useEffect(() => navigation.addListener('focus', reload), [navigation, reload]);
+  useEffect(
+    () =>
+      navigation.addListener('focus', () => {
+        reload();
+        reloadCart();
+      }),
+    [navigation, reload, reloadCart],
+  );
 
   return (
     <View style={styles.container}>
-      <Text style={styles.header}>{t.tabs.Recept}</Text>
+      <View style={styles.headerRow}>
+        <Text style={styles.header}>{t.tabs.Recept}</Text>
+        <CartButton count={cart.count} onPress={() => navigation.navigate('ShoppingList')} />
+      </View>
       <Text style={styles.subtitle}>{t.allRecipes}</Text>
       {vm.loading ? (
         <ActivityIndicator size="large" color={colors.accent} style={styles.loader} />
@@ -67,7 +79,8 @@ export function RecipeListScreen({ navigation }: Props) {
 
 const useStyles = makeStyles((c) => ({
   container: { flex: 1, backgroundColor: c.background, paddingHorizontal: 16 },
-  header: { fontSize: 28, fontWeight: '800', color: c.text, marginTop: 16 },
+  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 16 },
+  header: { fontSize: 28, fontWeight: '800', color: c.text },
   subtitle: { fontSize: 14, color: c.textMuted, marginTop: 2, marginBottom: 12 },
   loader: { marginTop: 60 },
   list: { paddingBottom: 24 },

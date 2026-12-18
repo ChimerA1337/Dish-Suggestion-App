@@ -1,4 +1,5 @@
 export { AddPantryItemScreen } from './AddPantryItemScreen';
+export * from './ShoppingListScreen';
 export { IdagScreen } from './IdagScreen';
 export { OnboardingScreen } from './OnboardingScreen';
 export { PantryScreen } from './PantryScreen';

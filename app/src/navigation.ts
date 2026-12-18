@@ -1,6 +1,9 @@
+import type { NavigatorScreenParams } from '@react-navigation/native';
+
 export type RootStackParamList = {
   Onboarding: undefined;
-  Tabs: undefined;
+  Tabs: NavigatorScreenParams<TabParamList> | undefined;
+  ShoppingList: undefined;
   AddPantryItem: undefined;
   Recipe: { recipeId: string };
 };

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 import App from '../../App';
 import { DEMO_PANTRY, DEMO_PREFERENCES, RECIPES, STORES } from '../../src/data/mock/mockData';
@@ -203,8 +203,33 @@ it('shows no Swedish on any tab, pushed screen or alert', async () => {
     await screen.findByText('Ingredients');
     expectEnglish();
     await fireEvent.press(screen.getByText('Add to shopping list'));
+    await waitFor(() => expect(Alert.alert).toHaveBeenCalled());
+    const [, , buttons] = jest.mocked(Alert.alert).mock.lastCall!;
+    expect(buttons!.map((b) => b.text)).toEqual(['OK', 'View list']);
+    await act(async () => buttons![0].onPress!());
+    jest.mocked(Alert.alert).mockClear();
     await screen.findByText('All our recipes');
   }
+
+  await fireEvent.press(screen.getByLabelText(/Open shopping list/));
+  await screen.findByPlaceholderText(en.typeItem);
+  expectEnglish();
+  await fireEvent.press(screen.getAllByRole('checkbox')[0]);
+  await fireEvent.press(screen.getAllByLabelText(/^Remove /)[0]);
+  await screen.findByText('Undo');
+  expectEnglish();
+  await fireEvent.press(screen.getByText('Undo'));
+  await fireEvent.press(screen.getByText('Clear ticked'));
+  expectEnglish();
+  // Empty the list to see the empty state, which leads back to the recipes.
+  // The list is virtualised, so remove until no row is left rather than counting rows.
+  while (screen.queryAllByLabelText(/^Remove /).length > 0) {
+    const label = screen.getAllByLabelText(/^Remove /)[0].props.accessibilityLabel as string;
+    await fireEvent.press(screen.getByLabelText(label));
+    await waitFor(() => expect(screen.queryByLabelText(label)).toBeNull());
+  }
+  expectEnglish();
+  await fireEvent.press(screen.getByText('Browse recipes'));
 
   await fireEvent.press(screen.getByText('Profile'));
   await screen.findByText('Theme');

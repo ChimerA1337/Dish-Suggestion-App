@@ -3,6 +3,12 @@ import type { Messages } from './messages';
 
 const items = (count: number, one: string, other: string) => `${count} ${count === 1 ? one : other}`;
 
+// Merged shopping amounts can turn a recipe's singular into a plural.
+const englishPlurals: Record<string, string> = {
+  bunch: 'bunches', tin: 'tins', bag: 'bags', sachet: 'sachets', pack: 'packs', clove: 'cloves',
+  egg: 'eggs', onion: 'onions', lemon: 'lemons', chilli: 'chillies', leek: 'leeks',
+};
+
 // No Oxford comma: "on foot, by bike or by car".
 const joinOr = (parts: string[]) =>
   parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} or ${parts[parts.length - 1]}`;
@@ -41,6 +47,19 @@ export const en: Messages = {
   addItemTitle: 'Add item',
   recipeTitle: 'Recipe',
 
+  shoppingListTitle: 'Shopping list',
+  listEmpty: 'Your shopping list is empty. Open a recipe suggestion.',
+  typeItem: 'Add an item …',
+  add: 'Add',
+  clearChecked: 'Clear ticked',
+  removeItem: (name) => `Remove ${name}`,
+  removed: (name) => `Removed ${name}`,
+  undo: 'Undo',
+  openList: (count) => `Open shopping list, ${items(count, 'item', 'items')} left`,
+  showList: 'View list',
+  ok: 'OK',
+  browseRecipes: 'Browse recipes',
+  counted: (word, amount) => (amount > 1 ? (englishPlurals[word] ?? word) : word),
   shoppingList: 'Shopping list',
   missingAdded: "We've added what you're missing to your shopping list.",
   addedToList: (count) => `${items(count, 'item', 'items')} added to your shopping list.`,
