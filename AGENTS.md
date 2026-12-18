@@ -19,7 +19,7 @@ commit messages are **English**.
 | Path | What | Run / test |
 |---|---|---|
 | `app/` | Expo SDK 58, TypeScript, React Navigation, MVVM (see below) | `npm install && npm start` (root), `npm run typecheck`, `npm test` (Jest) |
-| `backend/` | FastAPI, SQLAlchemy 2, Alembic, PostGIS | `cd backend && docker compose up -d && alembic upgrade head && uvicorn app.main:app --port 8000`; tests `python -m pytest backend/tests -q` |
+| `backend/` | FastAPI, SQLAlchemy 2, Alembic, PostGIS on Supabase | `cd backend && alembic upgrade head && uvicorn app.main:app --port 8000` (needs `DATABASE_URL` in `backend/.env`, see `backend/README.md`); tests `python -m pytest backend/tests -q` |
 | `backend/app/adapters/` | One adapter per chain (`axfood.py` = Willys + Hemköp, `coop.py`, `ica.py`) behind `base.py` | Contract tests in `research/probes/` |
 | `matching/` | Pure scoring functions, no I/O in `scorer.py` | `python -m pytest matching/tests -q` |
 | `research/` | Live probes for every external data source | `python3 research/probes/probe_axfood.py` etc. |

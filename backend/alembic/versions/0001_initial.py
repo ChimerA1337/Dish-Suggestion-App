@@ -29,7 +29,21 @@ transport_enum = sa.Enum(
 
 
 def upgrade() -> None:
-    op.execute("CREATE EXTENSION IF NOT EXISTS postgis")
+    # Supabase keeps extensions out of public, which its Data API exposes. Its "extensions"
+    # schema is on the search_path, so the types and functions resolve without a prefix.
+    op.execute(
+        """
+        DO $$
+        BEGIN
+            IF to_regnamespace('extensions') IS NOT NULL THEN
+                CREATE EXTENSION IF NOT EXISTS postgis WITH SCHEMA extensions;
+            ELSE
+                CREATE EXTENSION IF NOT EXISTS postgis;
+            END IF;
+        END
+        $$
+        """
+    )
 
     op.create_table(
         "households",

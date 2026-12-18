@@ -21,9 +21,9 @@ A Sweden-only cooking app that suggests dishes based on what you actually have a
 
 ```bash
 cd backend
-docker compose up -d          # PostgreSQL/PostGIS
+cp .env.example .env          # fill in the database URL, see backend/README.md
 alembic upgrade head          # run migrations
-python seed/seed_sweden.py    # seed Swedish store/food data
+python -m seed.seed_sweden    # seed Swedish store/food data
 uvicorn app.main:app --port 8000
 ```
 

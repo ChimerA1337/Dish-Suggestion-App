@@ -26,6 +26,10 @@ from app.db import Base, SessionLocal, engine  # noqa: E402
 from app.main import create_app  # noqa: E402
 from seed.seed_sweden import seed_all  # noqa: E402
 
+# backend/.env points at a real database; never let a test reach it.
+if engine.url.get_backend_name() != "sqlite":
+    raise RuntimeError("Tests must run on SQLite, not on the database in DATABASE_URL")
+
 Base.metadata.create_all(bind=engine)
 
 

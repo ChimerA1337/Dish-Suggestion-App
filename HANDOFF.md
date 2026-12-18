@@ -53,7 +53,8 @@ State of Tim's computer:
 - Work in `~/.t3/projects/dishsuggestionapp`, the T3 Code project "DishSuggestionApp". It is the
   only checkout on this computer; the old copy on the Desktop was migrated here and removed.
 - Python dependencies are in `.venv`, made with `uv`: run `.venv/bin/python -m pytest ...`.
-- Docker is not installed, so the Postgres/PostGIS setup below cannot run yet.
+- `backend/.env` (gitignored) points at Tim's Supabase development database. It has all migrations
+  and the seed data, so the backend runs without Docker, which is not installed.
 - The Android bundle builds and the dev server answered on the LAN; not yet confirmed on the phone.
 - pstack is installed for the user. Each of the six agents has its own T3 Code thread.
 - `git stash` holds a small `app/tsconfig.json` tweak from before the sync; Expo generates that
@@ -90,7 +91,9 @@ State of Tim's computer:
 5. First load takes about 30 seconds. Everything is demo data until the app is wired to the
    backend; changes reset on reload.
 
-Backend locally: `cd backend && docker compose up -d && alembic upgrade head && python seed/seed_sweden.py && uvicorn app.main:app --port 8000`.
+Backend locally, with the Supabase URL in `backend/.env`:
+`cd backend && ../.venv/bin/python -m alembic upgrade head && ../.venv/bin/python -m seed.seed_sweden && ../.venv/bin/python -m uvicorn app.main:app --port 8000`.
+A new computer, or Docker instead of Supabase: see `backend/README.md`.
 For the phone to reach it, use the computer's LAN IP, not `localhost`.
 
 ## The agent team

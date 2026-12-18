@@ -11,20 +11,38 @@ cd backend
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-cp .env.example .env          # edit if needed
-docker compose up -d          # PostgreSQL+PostGIS on :5432, Adminer on :8080
-alembic upgrade head           # initial migration (creates postgis extension + tables)
-python -m seed.seed_sweden     # demo stores/products/recipes/user
+cp .env.example .env          # set DATABASE_URL, see Database below
+alembic upgrade head           # postgis extension, tables, row level security
+python -m seed.seed_sweden     # demo stores/products/recipes/user; safe to repeat
 uvicorn app.main:app --reload --port 8000
 ```
 
 API docs (Swagger) at http://localhost:8000/docs, health at `/api/health`.
 
-Tests run without Docker on SQLite (geography falls back to haversine):
+Tests run on SQLite (geography falls back to haversine). They ignore `.env` and refuse to start
+on any other database:
 
 ```bash
 python -m pytest
 ```
+
+## Database
+
+The normal database is Supabase (hosted Postgres with PostGIS). In its dashboard, open **Connect**,
+copy the **Session pooler** string (port 5432) and adapt it as `.env.example` shows. Not the
+transaction pooler (port 6543): it breaks psycopg's prepared statements.
+
+Docker also works: run `docker compose up -d` (PostGIS on :5432, Adminer on :8080) and use the
+Docker URL in `.env.example`.
+
+- **Row level security.** Supabase's Data API can read and write any table in `public` that lacks
+  it, so every table has it enabled, without policies. The backend connects as the table owner and
+  is not affected. A migration that creates a table must also run
+  `ALTER TABLE ... ENABLE ROW LEVEL SECURITY`; otherwise `alembic upgrade` rolls back and
+  `tests/test_database_setup.py` fails.
+- **PostGIS** lives in Supabase's `extensions` schema, elsewhere in the default one.
+- **Connections.** One process uses at most 7 (`pool_options` in `app/db.py`), because the pooler
+  allows about 15 on a small plan.
 
 ## Endpoints
 
@@ -116,8 +134,8 @@ backend/
     services/geo.py    ST_DWithin on PostGIS, haversine fallback elsewhere
     routers/           health, stores, products, pantry, preferences, suggestions, shopping_list
     adapters/          base ChainAdapter, axfood (real), ica/coop (stubs), registry
-  alembic/             migration env + versions/0001_initial.py
+  alembic/             migration env + versions/
   seed/seed_sweden.py  Swedish demo data (python -m seed.seed_sweden)
   tests/               pytest + TestClient on SQLite
-  docker-compose.yml   postgis/postgis:16-3.4 + adminer
+  docker-compose.yml   optional local database: postgis/postgis:16-3.4 + adminer
 ```
