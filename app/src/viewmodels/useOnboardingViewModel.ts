@@ -1,26 +1,16 @@
 import { useCallback, useState } from 'react';
 import { useServices } from '../di/ServicesContext';
-import { NO_CUISINE_MESSAGE, toggleChoice, toggleDiet } from '../models/preferences';
+import type { TextKey } from '../i18n/messages';
+import { toggleChoice, toggleDiet } from '../models/preferences';
 import { toggleTransportMode } from '../models/transport';
 import { Preference, TransportMode } from '../models/types';
 
 export const BUDGETS = [30, 50, 75, 100, 150];
 
-export const ONBOARDING_QUESTIONS = [
-  'Vilka kök gillar du? (välj flera)',
-  'Vad ogillar du? (valfritt)',
-  'Har du några allergier?',
-  'Har du någon kosthållning?',
-  'Vad får en middag kosta per person?',
-  'Hur många är ni i hushållet?',
-  'Hur tar du dig till butiken? (välj flera)',
-] as const;
+/** One question per step; the texts are `t.questions`. */
+export const STEP_COUNT = 7;
 
-export const NO_TRANSPORT_MESSAGE = 'Välj minst ett färdsätt';
-
-export const STEP_COUNT = ONBOARDING_QUESTIONS.length;
-
-export type FinishResult = { ok: true } | { ok: false; message: string };
+export type FinishResult = { ok: true } | { ok: false; message: TextKey };
 
 export function useOnboardingViewModel(onDone: () => void) {
   const { profile } = useServices();
@@ -43,8 +33,8 @@ export function useOnboardingViewModel(onDone: () => void) {
   const setHouseholdSize = useCallback((n: number) => setHouseholdSizeState(Math.min(8, Math.max(1, n))), []);
 
   const finish = useCallback(async (): Promise<FinishResult> => {
-    if (cuisines.length === 0) return { ok: false, message: NO_CUISINE_MESSAGE };
-    if (transportModes.length === 0) return { ok: false, message: NO_TRANSPORT_MESSAGE };
+    if (cuisines.length === 0) return { ok: false, message: 'chooseCuisine' };
+    if (transportModes.length === 0) return { ok: false, message: 'chooseTransport' };
     setSaving(true);
     const preferences: Preference = { cuisines, dislikes, allergies, dietary, budgetPerMealSek: budget };
     await profile.completeOnboarding({ preferences, householdSize, transportModes });
@@ -55,7 +45,6 @@ export function useOnboardingViewModel(onDone: () => void) {
 
   return {
     step,
-    question: ONBOARDING_QUESTIONS[step],
     isLastStep,
     canNext,
     next,

@@ -3,6 +3,7 @@ import { sortByExpiry } from '../models/pantry';
 import { rankSuggestions } from '../models/scoring';
 import { fastestTravel } from '../models/transport';
 import {
+  LanguageService,
   PantryService,
   ProfileService,
   RecipeService,
@@ -73,8 +74,9 @@ export function createShoppingListService(repos: Repositories): ShoppingListServ
     get: () => repos.shoppingList.get(),
     addMissingFromSuggestion(suggestion) {
       return repos.shoppingList.addItems(
-        suggestion.missingIngredients.map((name) => ({
-          name,
+        suggestion.missingIngredients.map((ing) => ({
+          // Stored in Swedish whatever the display language.
+          name: `${ing.name} ${ing.amount} ${ing.unit}`,
           priceSek: 0,
           storeId: suggestion.store.id,
           recipeTitle: suggestion.recipe.title,
@@ -126,6 +128,13 @@ export function createThemeService(repos: Repositories): ThemeService {
   };
 }
 
+export function createLanguageService(repos: Repositories): LanguageService {
+  return {
+    getPreference: () => repos.user.getLanguagePreference(),
+    setPreference: (preference) => repos.user.setLanguagePreference(preference),
+  };
+}
+
 /** Composition root for services: wires every use case to the given repositories. */
 export function createServices(repos: Repositories): Services {
   return {
@@ -136,5 +145,6 @@ export function createServices(repos: Repositories): Services {
     shoppingList: createShoppingListService(repos),
     profile: createProfileService(repos),
     theme: createThemeService(repos),
+    language: createLanguageService(repos),
   };
 }

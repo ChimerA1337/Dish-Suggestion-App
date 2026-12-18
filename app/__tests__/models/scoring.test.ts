@@ -7,8 +7,10 @@ import {
   violatesRestrictions,
 } from '../../src/models/scoring';
 import { recipeCostPerServingSek, recipeTotalCostSek } from '../../src/models/recipe';
-import { fastestTravel, toggleTransportMode, transportPhrase } from '../../src/models/transport';
+import { fastestTravel, toggleTransportMode } from '../../src/models/transport';
 import { sortByExpiry } from '../../src/models/pantry';
+import { en } from '../../src/i18n/en';
+import { sv } from '../../src/i18n/sv';
 import { PantryItem, Preference } from '../../src/models/types';
 import { daysFromNow } from '../../src/utils';
 
@@ -108,8 +110,9 @@ describe('transport', () => {
   });
 
   it('reads naturally in Swedish', () => {
-    expect(transportPhrase(['gang'])).toBe('till fots');
-    expect(transportPhrase(['gang', 'cykel', 'bil'])).toBe('till fots, med cykel eller med bil');
+    expect(sv.travel(5, ['gang'])).toBe('5 min till fots');
+    expect(sv.travel(5, ['gang', 'cykel', 'bil'])).toBe('5 min till fots, med cykel eller med bil');
+    expect(en.travel(5, ['gang', 'cykel', 'bil'])).toBe('5 min on foot, by bike or by car');
   });
 
   it('gives suggestions the travel time and mode of the fastest choice', () => {

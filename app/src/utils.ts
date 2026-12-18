@@ -1,22 +1,28 @@
-const sekFormatter = new Intl.NumberFormat('sv-SE', {
-  style: 'currency',
-  currency: 'SEK',
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
+import type { Language } from './models/types';
 
-/** Formaterar ett belopp som "45,00 kr". */
-export function formatSek(amount: number): string {
-  return sekFormatter.format(amount);
+/** "45,90 kr" in Swedish, "45.90 kr" in English. */
+export function formatSek(amount: number, language: Language = 'sv'): string {
+  const digits = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+  return language === 'sv'
+    ? new Intl.NumberFormat('sv-SE', { style: 'currency', currency: 'SEK', ...digits }).format(amount)
+    : `${new Intl.NumberFormat('en-GB', digits).format(amount)}\u00a0kr`;
 }
 
-/** Formaterar ett datum som svensk datumsträng, t.ex. "15 december 2025". */
-export function formatDateSv(iso: string): string {
-  return new Intl.DateTimeFormat('sv-SE', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  }).format(new Date(iso));
+const dateLocale = (language: Language) => (language === 'sv' ? 'sv-SE' : 'en-GB');
+
+/** "15 december 2025" / "15 December 2025". */
+export function formatDate(iso: string, language: Language = 'sv'): string {
+  return new Intl.DateTimeFormat(dateLocale(language), { day: 'numeric', month: 'long', year: 'numeric' }).format(
+    new Date(iso),
+  );
+}
+
+/** "Torsdag 17 december" / "Thursday 17 December". */
+export function formatDay(date: Date, language: Language = 'sv'): string {
+  const text = new Intl.DateTimeFormat(dateLocale(language), { weekday: 'long', day: 'numeric', month: 'long' })
+    .format(date)
+    .replace(',', '');
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 /** Helt antal dagar från idag till angivet ISO-datum (kan vara negativt). */
@@ -36,31 +42,9 @@ export function daysFromNow(days: number, now: Date = new Date()): string {
   return `${yyyy}-${mm}-${dd}`;
 }
 
-/** "1 dag kvar", "2 dagar kvar", "Går ut i dag", "Utgången". */
-export function expiryText(daysLeft: number): string {
-  if (daysLeft < 0) return 'Utgången';
-  if (daysLeft === 0) return 'Går ut i dag';
-  if (daysLeft === 1) return '1 dag kvar';
-  return `${daysLeft} dagar kvar`;
-}
-
 /** Palettnyckel för utgångsdatum: röd <2 dagar, gul <5 dagar, grön annars. */
 export function expiryColor(daysLeft: number): 'danger' | 'warning' | 'accent' {
   if (daysLeft < 2) return 'danger';
   if (daysLeft < 5) return 'warning';
   return 'accent';
-}
-
-/** "Innehåller gluten", "Inte vegetariskt"; hedged when we only suspect it. */
-export function violationText({
-  kind,
-  restriction,
-  uncertain,
-}: {
-  kind: 'allergy' | 'diet';
-  restriction: string;
-  uncertain: boolean;
-}): string {
-  const verb = kind === 'allergy' ? (uncertain ? 'Kan innehålla' : 'Innehåller') : uncertain ? 'Kanske inte' : 'Inte';
-  return `${verb} ${restriction.toLowerCase()}`;
 }

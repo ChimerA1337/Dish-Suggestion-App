@@ -1,21 +1,14 @@
 export type TransportMode = 'gang' | 'cykel' | 'kollektivtrafik' | 'bil';
 
-export const TRANSPORT_LABELS: Record<TransportMode, string> = {
-  gang: 'Till fots',
-  cykel: 'Cykel',
-  kollektivtrafik: 'Kollektivtrafik',
-  bil: 'Bil',
-};
-
 export type ThemePreference = 'light' | 'dark' | 'system';
 
 export const THEME_PREFERENCES: ThemePreference[] = ['light', 'dark', 'system'];
 
-export const THEME_LABELS: Record<ThemePreference, string> = {
-  light: 'Ljust',
-  dark: 'Mörkt',
-  system: 'Systemets',
-};
+export type Language = 'sv' | 'en';
+
+export type LanguagePreference = Language | 'system';
+
+export const LANGUAGE_PREFERENCES: LanguagePreference[] = ['system', 'sv', 'en'];
 
 export type Chain = 'ICA' | 'Hemköp' | 'Coop' | 'Willys' | 'Lidl';
 
@@ -28,17 +21,6 @@ export type PantryCategory =
   | 'skafferi'
   | 'bröd'
   | 'övrigt';
-
-export const PANTRY_CATEGORY_LABELS: Record<PantryCategory, string> = {
-  mejeri: 'Mejeri',
-  kött: 'Kött & fågel',
-  fisk: 'Fisk & skaldjur',
-  grönsaker: 'Grönsaker',
-  frukt: 'Frukt & bär',
-  skafferi: 'Skafferi',
-  bröd: 'Bröd',
-  övrigt: 'Övrigt',
-};
 
 export interface User {
   id: string;
@@ -65,6 +47,8 @@ export interface Preference {
 export interface PantryItem {
   id: string;
   name: string;
+  /** English for demo items. Typed-in items have none and are shown as typed. */
+  nameEn?: string;
   quantity: number;
   unit: string;
   category: PantryCategory;
@@ -104,7 +88,17 @@ export interface RecipeIngredient {
 
 export type Difficulty = 'lätt' | 'medel' | 'svår';
 
+export interface RecipeTranslation {
+  title: string;
+  description: string;
+  instructions: string[];
+  /** By the Swedish ingredient name. */
+  ingredients: Record<string, { name: string; unit: string }>;
+}
+
 export interface Recipe {
+  /** Display text in other languages. The fields below stay Swedish. */
+  translations?: Partial<Record<Exclude<Language, 'sv'>, RecipeTranslation>>;
   id: string;
   title: string;
   description: string;
@@ -137,7 +131,7 @@ export interface Suggestion {
   travelMode: TransportMode;
   /** Antal skafferivaror som går ut snart och som receptet använder. */
   expiringSoonCount: number;
-  missingIngredients: string[];
+  missingIngredients: RecipeIngredient[];
   /** Cheeses made with rennet, filled in for vegetarians. */
   rennetCheeses: string[];
 }

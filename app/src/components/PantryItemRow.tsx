@@ -2,7 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Text, View } from 'react-native';
 import { makeStyles, useTheme } from '../theme';
-import { PantryItem, PANTRY_CATEGORY_LABELS } from '../models/types';
+import { formatNumber, useI18n } from '../i18n';
+import { PantryItem } from '../models/types';
 import { daysUntil, expiryColor } from '../utils';
 import { ExpiryBadge } from './ExpiryBadge';
 
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export function PantryItemRow({ item }: Props) {
+  const { t, language } = useI18n();
   const styles = useStyles();
   const { colors } = useTheme();
   const color = colors[expiryColor(daysUntil(item.expiresAt))];
@@ -20,9 +22,9 @@ export function PantryItemRow({ item }: Props) {
         <Ionicons name="fast-food-outline" size={20} color={color} />
       </View>
       <View style={styles.info}>
-        <Text style={styles.name}>{item.name}</Text>
+        <Text style={styles.name}>{language === 'sv' ? item.name : (item.nameEn ?? item.name)}</Text>
         <Text style={styles.meta}>
-          {item.quantity} {item.unit} · {PANTRY_CATEGORY_LABELS[item.category]}
+          {formatNumber(item.quantity, language)} {t.units[item.unit] ?? item.unit} · {t.categories[item.category]}
         </Text>
       </View>
       <ExpiryBadge expiresAt={item.expiresAt} />

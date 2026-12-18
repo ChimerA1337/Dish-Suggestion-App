@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useServices } from '../di/ServicesContext';
-import { NO_CUISINE_MESSAGE, toggleChoice, toggleDiet } from '../models/preferences';
+import type { TextKey } from '../i18n/messages';
+import { toggleChoice, toggleDiet } from '../models/preferences';
 import { toggleTransportMode } from '../models/transport';
 import { Preference, TransportMode, User } from '../models/types';
-import { NO_TRANSPORT_MESSAGE } from './useOnboardingViewModel';
 
 export interface ProfileSaveResult {
   ok: boolean;
-  title: string;
-  message: string;
+  title: TextKey;
+  message: TextKey;
 }
 
 export function useProfileViewModel() {
@@ -39,17 +39,17 @@ export function useProfileViewModel() {
   );
 
   const save = useCallback(async (): Promise<ProfileSaveResult> => {
-    if (!user || !prefs) return { ok: false, title: 'Inte sparat', message: 'Profilen laddas fortfarande.' };
-    if (prefs.cuisines.length === 0) return { ok: false, title: 'Inte sparat', message: NO_CUISINE_MESSAGE };
+    if (!user || !prefs) return { ok: false, title: 'notSavedTitle', message: 'stillLoading' };
+    if (prefs.cuisines.length === 0) return { ok: false, title: 'notSavedTitle', message: 'chooseCuisine' };
     if (user.transportModes.length === 0) {
-      return { ok: false, title: 'Inte sparat', message: NO_TRANSPORT_MESSAGE };
+      return { ok: false, title: 'notSavedTitle', message: 'chooseTransport' };
     }
     await profile.saveProfile({
       ...prefs,
       householdSize: user.householdSize,
       transportModes: user.transportModes,
     });
-    return { ok: true, title: 'Sparat', message: 'Dina inställningar har sparats.' };
+    return { ok: true, title: 'savedTitle', message: 'saved' };
   }, [profile, user, prefs]);
 
   return {

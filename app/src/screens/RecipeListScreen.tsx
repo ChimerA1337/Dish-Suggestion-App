@@ -9,9 +9,10 @@ import {
   View,
 } from 'react-native';
 import { makeStyles, useTheme } from '../theme';
+import { localizeRecipe, useI18n, violationText } from '../i18n';
 import { WarningTag } from '../components';
 import { RootStackParamList } from '../navigation';
-import { formatSek, violationText } from '../utils';
+import { formatSek } from '../utils';
 import { useRecipeListViewModel } from '../viewmodels';
 
 type Props = {
@@ -19,6 +20,7 @@ type Props = {
 };
 
 export function RecipeListScreen({ navigation }: Props) {
+  const { t, language } = useI18n();
   const styles = useStyles();
   const { colors } = useTheme();
   const vm = useRecipeListViewModel();
@@ -28,8 +30,8 @@ export function RecipeListScreen({ navigation }: Props) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.header}>Recept</Text>
-      <Text style={styles.subtitle}>Alla recept i katalogen</Text>
+      <Text style={styles.header}>{t.tabs.Recept}</Text>
+      <Text style={styles.subtitle}>{t.allRecipes}</Text>
       {vm.loading ? (
         <ActivityIndicator size="large" color={colors.accent} style={styles.loader} />
       ) : (
@@ -45,12 +47,12 @@ export function RecipeListScreen({ navigation }: Props) {
                 <Ionicons name="restaurant" size={22} color="#ffffffcc" />
               </View>
               <View style={styles.info}>
-                <Text style={styles.title}>{recipe.title}</Text>
+                <Text style={styles.title}>{localizeRecipe(recipe, language).title}</Text>
                 <Text style={styles.meta}>
-                  {recipe.timeMinutes} min · {recipe.difficulty} · {formatSek(costPerServingSek)}/port
+                  {t.recipeMeta(recipe.timeMinutes, t.difficulty[recipe.difficulty], formatSek(costPerServingSek, language))}
                 </Text>
                 {violations.map((v) => (
-                  <WarningTag key={v.restriction} text={violationText(v)} />
+                  <WarningTag key={v.restriction} text={violationText(t, v)} />
                 ))}
               </View>
               <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
@@ -87,5 +89,5 @@ const useStyles = makeStyles((c) => ({
   },
   info: { flex: 1 },
   title: { fontSize: 16, fontWeight: '600', color: c.text },
-  meta: { fontSize: 13, color: c.textMuted, marginTop: 2, textTransform: 'capitalize' },
+  meta: { fontSize: 13, color: c.textMuted, marginTop: 2 },
 }));

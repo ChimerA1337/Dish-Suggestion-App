@@ -12,10 +12,10 @@ import {
   View,
 } from 'react-native';
 import { makeStyles, useTheme } from '../theme';
+import { useI18n } from '../i18n';
 import { PANTRY_CATEGORIES, PANTRY_UNITS } from '../models/pantry';
-import { PANTRY_CATEGORY_LABELS } from '../models/types';
 import { RootStackParamList } from '../navigation';
-import { formatDateSv } from '../utils';
+import { formatDate } from '../utils';
 import { useAddPantryItemViewModel } from '../viewmodels';
 
 type Props = {
@@ -26,6 +26,7 @@ const CATEGORIES = PANTRY_CATEGORIES;
 const UNITS = PANTRY_UNITS;
 
 export function AddPantryItemScreen({ navigation }: Props) {
+  const { t, language } = useI18n();
   const styles = useStyles();
   const { colors } = useTheme();
   const vm = useAddPantryItemViewModel();
@@ -38,7 +39,7 @@ export function AddPantryItemScreen({ navigation }: Props) {
     if (!permission?.granted) {
       const result = await requestPermission();
       if (!result.granted) {
-        Alert.alert('Kamera', 'Kamerabehörighet krävs för att skanna.');
+        Alert.alert(t.camera, t.cameraDenied);
         return;
       }
     }
@@ -47,13 +48,13 @@ export function AddPantryItemScreen({ navigation }: Props) {
 
   const onBarcodeScanned = ({ data }: { data: string }) => {
     setCameraMode(null);
-    vm.applyBarcode(data);
+    vm.applyBarcode(data, t.unknownProduct(data));
   };
 
   const save = async () => {
     const result = await vm.save();
     if (!result.ok) {
-      Alert.alert(result.title, result.message);
+      Alert.alert(t[result.title], t[result.message]);
       return;
     }
     navigation.goBack();
@@ -73,11 +74,11 @@ export function AddPantryItemScreen({ navigation }: Props) {
         <View style={styles.cameraOverlay}>
           <Text style={styles.cameraHint}>
             {cameraMode === 'barcode'
-              ? 'Rikta kameran mot streckkoden på förpackningen'
-              : 'Fota ditt kvitto (demo — sparas inte än)'}
+              ? t.aimBarcode
+              : t.photographReceipt}
           </Text>
           <TouchableOpacity style={styles.closeCameraButton} onPress={() => setCameraMode(null)}>
-            <Text style={styles.closeCameraText}>Stäng</Text>
+            <Text style={styles.closeCameraText}>{t.close}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -86,31 +87,31 @@ export function AddPantryItemScreen({ navigation }: Props) {
 
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-      <Text style={styles.header}>Lägg till vara</Text>
+      <Text style={styles.header}>{t.addItemTitle}</Text>
 
       <View style={styles.cameraButtonsRow}>
         <TouchableOpacity style={styles.cameraButton} onPress={() => openCamera('barcode')}>
           <Ionicons name="barcode-outline" size={20} color={colors.accent} />
-          <Text style={styles.cameraButtonText}>Skanna streckkod</Text>
+          <Text style={styles.cameraButtonText}>{t.scanBarcode}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.cameraButton} onPress={() => openCamera('receipt')}>
           <Ionicons name="receipt-outline" size={20} color={colors.accent} />
-          <Text style={styles.cameraButtonText}>Fota kvitto</Text>
+          <Text style={styles.cameraButtonText}>{t.snapReceipt}</Text>
         </TouchableOpacity>
       </View>
 
-      <Text style={styles.label}>Namn</Text>
+      <Text style={styles.label}>{t.name}</Text>
       <TextInput
         style={styles.input}
         value={name}
         onChangeText={setName}
-        placeholder="t.ex. Mjölk 3%"
+        placeholder={t.namePlaceholder}
         placeholderTextColor={colors.textMuted}
       />
 
       <View style={styles.row}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.label}>Mängd</Text>
+          <Text style={styles.label}>{t.amount}</Text>
           <TextInput
             style={styles.input}
             value={quantity}
@@ -121,7 +122,7 @@ export function AddPantryItemScreen({ navigation }: Props) {
           />
         </View>
         <View style={{ flex: 1, marginLeft: 12 }}>
-          <Text style={styles.label}>Enhet</Text>
+          <Text style={styles.label}>{t.unit}</Text>
           <View style={styles.pickerRow}>
             {UNITS.slice(0, 4).map((u) => (
               <TouchableOpacity
@@ -129,7 +130,7 @@ export function AddPantryItemScreen({ navigation }: Props) {
                 style={[styles.miniChip, unit === u && styles.miniChipSelected]}
                 onPress={() => setUnit(u)}
               >
-                <Text style={[styles.miniChipText, unit === u && styles.miniChipTextSelected]}>{u}</Text>
+                <Text style={[styles.miniChipText, unit === u && styles.miniChipTextSelected]}>{t.units[u] ?? u}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -140,14 +141,14 @@ export function AddPantryItemScreen({ navigation }: Props) {
                 style={[styles.miniChip, unit === u && styles.miniChipSelected]}
                 onPress={() => setUnit(u)}
               >
-                <Text style={[styles.miniChipText, unit === u && styles.miniChipTextSelected]}>{u}</Text>
+                <Text style={[styles.miniChipText, unit === u && styles.miniChipTextSelected]}>{t.units[u] ?? u}</Text>
               </TouchableOpacity>
             ))}
           </View>
         </View>
       </View>
 
-      <Text style={styles.label}>Kategori</Text>
+      <Text style={styles.label}>{t.category}</Text>
       <View style={styles.chipWrap}>
         {CATEGORIES.map((c) => (
           <TouchableOpacity
@@ -156,31 +157,31 @@ export function AddPantryItemScreen({ navigation }: Props) {
             onPress={() => changeCategory(c)}
           >
             <Text style={[styles.chipText, category === c && styles.chipTextSelected]}>
-              {PANTRY_CATEGORY_LABELS[c]}
+              {t.categories[c]}
             </Text>
           </TouchableOpacity>
         ))}
       </View>
 
-      <Text style={styles.label}>Utgångsdatum</Text>
+      <Text style={styles.label}>{t.expiryDate}</Text>
       <View style={styles.dateBox}>
         <TouchableOpacity style={styles.dateButton} onPress={() => shiftDays(-1)}>
-          <Text style={styles.dateButtonText}>−1 dag</Text>
+          <Text style={styles.dateButtonText}>{t.minusDay}</Text>
         </TouchableOpacity>
-        <Text style={styles.dateValue}>{formatDateSv(expiresAt)}</Text>
+        <Text style={styles.dateValue}>{formatDate(expiresAt, language)}</Text>
         <TouchableOpacity style={styles.dateButton} onPress={() => shiftDays(1)}>
-          <Text style={styles.dateButtonText}>+1 dag</Text>
+          <Text style={styles.dateButtonText}>{t.plusDay}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.dateButton} onPress={() => shiftDays(7)}>
-          <Text style={styles.dateButtonText}>+7 dagar</Text>
+          <Text style={styles.dateButtonText}>{t.plusWeek}</Text>
         </TouchableOpacity>
       </View>
       <Text style={styles.hint}>
-        Smart förval för {PANTRY_CATEGORY_LABELS[category].toLowerCase()}: {vm.smartDefaultDays} dagar
+        {t.smartDefault(t.categories[category], vm.smartDefaultDays)}
       </Text>
 
       <TouchableOpacity style={styles.saveButton} onPress={save} disabled={vm.saving}>
-        <Text style={styles.saveButtonText}>{vm.saving ? 'Sparar…' : 'Spara vara'}</Text>
+        <Text style={styles.saveButtonText}>{vm.saving ? t.saving : t.saveItem}</Text>
       </TouchableOpacity>
     </ScrollView>
   );

@@ -1,5 +1,5 @@
 import { daysUntil } from '../utils';
-import { PantryCategory, PantryItem, PANTRY_CATEGORY_LABELS } from './types';
+import { PantryCategory, PantryItem } from './types';
 
 /** Smart förval för hållbarhet per kategori (dagar). */
 export const SMART_DEFAULT_DAYS: Record<PantryCategory, number> = {
@@ -13,7 +13,7 @@ export const SMART_DEFAULT_DAYS: Record<PantryCategory, number> = {
   övrigt: 30,
 };
 
-export const PANTRY_CATEGORIES = Object.keys(PANTRY_CATEGORY_LABELS) as PantryCategory[];
+export const PANTRY_CATEGORIES = Object.keys(SMART_DEFAULT_DAYS) as PantryCategory[];
 
 export const PANTRY_UNITS = ['st', 'g', 'kg', 'ml', 'l', 'dl', 'msk', 'tsk', 'påse', 'burk', 'förp'];
 

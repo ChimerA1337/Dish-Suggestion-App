@@ -18,6 +18,7 @@ import {
   StoresScreen,
 } from './src/screens';
 import { Services } from './src/services/types';
+import { LanguageProvider, useI18n } from './src/i18n';
 import { makeStyles, ThemeProvider, useTheme } from './src/theme';
 import { useAppViewModel } from './src/viewmodels';
 
@@ -33,10 +34,12 @@ const TAB_ICONS: Record<keyof TabParamList, keyof typeof Ionicons.glyphMap> = {
 };
 
 function Tabs() {
+  const { t } = useI18n();
   const { colors } = useTheme();
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
+        title: t.tabs[route.name],
         tabBarIcon: ({ color, size }) => (
           <Ionicons name={TAB_ICONS[route.name]} size={size} color={color} />
         ),
@@ -55,6 +58,7 @@ function Tabs() {
 }
 
 function Root() {
+  const { t } = useI18n();
   const { ready, onboarded, markOnboarded } = useAppViewModel();
   const { colors, scheme } = useTheme();
   const styles = useStyles();
@@ -94,12 +98,12 @@ function Root() {
         <Stack.Screen
           name="AddPantryItem"
           component={AddPantryItemScreen}
-          options={{ presentation: 'modal', headerShown: true, title: 'Lägg till vara' }}
+          options={{ presentation: 'modal', headerShown: true, title: t.addItemTitle }}
         />
         <Stack.Screen
           name="Recipe"
           component={RecipeScreen}
-          options={{ headerShown: true, title: 'Recept' }}
+          options={{ headerShown: true, title: t.recipeTitle }}
         />
       </Stack.Navigator>
     </NavigationContainer>
@@ -110,9 +114,11 @@ function Root() {
 export default function App({ services }: { services?: Services }) {
   return (
     <ServicesProvider services={services}>
-      <ThemeProvider>
-        <Root />
-      </ThemeProvider>
+      <LanguageProvider>
+        <ThemeProvider>
+          <Root />
+        </ThemeProvider>
+      </LanguageProvider>
     </ServicesProvider>
   );
 }

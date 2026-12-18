@@ -8,3 +8,4 @@ export { AllergyNote } from './AllergyNote';
 export { ChipGroup } from './ChipGroup';
 export { WarningTag } from './WarningTag';
 export { RennetNote } from './RennetNote';
+export { LanguagePicker } from './LanguagePicker';

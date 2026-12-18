@@ -44,6 +44,7 @@ app/
     ├── services/               # tjänstegränssnitt (use cases) + implementation
     ├── di/                     # ServicesProvider + useServices()
     ├── viewmodels/             # en hook per skärm: tillstånd + åtgärder
+    ├── i18n/                   # meddelandetabeller (sv, en), LanguageProvider, useI18n()
     ├── theme/                  # ljus/mörk palett, ThemeProvider, useTheme(), makeStyles()
     ├── components/             # SuggestionCard, PantryItemRow, ExpiryBadge, PriceTag, StoreRow, Slider
     ├── screens/                # vyer: Onboarding, Idag, Skafferi, Lägg till vara, Butiker, Recept, Profil
@@ -55,6 +56,10 @@ Arkitekturen är MVVM: vy → view model → tjänstegränssnitt → repository-
 Se `AGENTS.md` för reglerna per lager.
 
 ## Flöde
+
+Språket följer telefonen (svenska telefoner får svenska, alla andra engelska) och kan väljas i
+första onboarding-steget och under **Språk / Language** i Profil (Systemets / Svenska / English).
+Valet gäller direkt och nollställs vid omstart, precis som övrig data.
 
 1. **Onboarding** – flerstegsquiz: favoritkök, ogillat, allergier, kosthållning,
    budget per mål i SEK, hushållsstorlek och färdsätt (flera går att välja).
@@ -92,6 +97,7 @@ Inga tjänster, view models eller skärmar behöver ändras.
 
 ## Krav
 
-- Alla priser i SEK, formaterade `45,00 kr` (sv-SE).
-- All UI-text på svenska.
+- Alla priser i SEK: `45,00 kr` på svenska, `45.00 kr` på engelska.
+- All UI-text finns på svenska och engelska i `src/i18n/` (bygget faller om en nyckel saknas).
+  Engelskan är bara visning: lagrade val, ingredienser och skafferinamn förblir svenska.
 - Endast Expo-Go-kompatibla beroenden (expo-camera är enda "kameran"-modulen; slidern är byggd på PanResponder).

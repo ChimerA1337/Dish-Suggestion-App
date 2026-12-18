@@ -31,6 +31,10 @@ agent tool) without the Claude project this started in. Read this first, then `A
 
 ## Start here (updated 2026-12-18, from the T3 Code session)
 
+**The app is in Swedish and English** (`app/src/i18n/`, follows the phone, can be chosen). English
+is display only. Not yet translated: the camera permission dialog from the OS, and data a future
+backend sends (recipes without `translations` show in Swedish).
+
 **The allergy and diet filter is fixed everywhere** (engine, backend fallback and app). All three
 run `matching/tests/restriction_cases.json`.
 
@@ -160,4 +164,4 @@ so update with `claude plugin update pstack@cursor-plugins`.
 
 - Commit straight to `main`, pushed right away, but only after all must-pass commands are green.
 - Deploys and anything touching production need Tim's explicit go-ahead.
-- No secrets in git. Expo Go compatibility until phase 3. Swedish UI, English code.
+- No secrets in git. Expo Go compatibility until phase 3. Swedish and English UI, English code.

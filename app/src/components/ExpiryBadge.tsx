@@ -1,13 +1,15 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { makeStyles, useTheme } from '../theme';
-import { daysUntil, expiryColor, expiryText } from '../utils';
+import { expiryText, useI18n } from '../i18n';
+import { daysUntil, expiryColor } from '../utils';
 
 interface Props {
   expiresAt: string;
 }
 
 export function ExpiryBadge({ expiresAt }: Props) {
+  const { t } = useI18n();
   const styles = useStyles();
   const { colors } = useTheme();
   const daysLeft = daysUntil(expiresAt);
@@ -15,7 +17,7 @@ export function ExpiryBadge({ expiresAt }: Props) {
   return (
     <View style={[styles.badge, { backgroundColor: `${color}22`, borderColor: color }]}>
       <View style={[styles.dot, { backgroundColor: color }]} />
-      <Text style={[styles.text, { color }]}>{expiryText(daysLeft)}</Text>
+      <Text style={[styles.text, { color }]}>{expiryText(t, daysLeft)}</Text>
     </View>
   );
 }

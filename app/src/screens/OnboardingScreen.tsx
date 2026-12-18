@@ -8,10 +8,10 @@ import {
   View,
 } from 'react-native';
 import { makeStyles, useTheme } from '../theme';
-import { AllergyNote, ChipGroup } from '../components';
+import { LANGUAGE_HEADING, useI18n } from '../i18n';
+import { AllergyNote, ChipGroup, LanguagePicker } from '../components';
 import { ALLERGIES, CUISINES, DIETARY, DISLIKES } from '../models/preferences';
 import { TRANSPORT_MODES } from '../models/transport';
-import { TRANSPORT_LABELS } from '../models/types';
 import { BUDGETS, STEP_COUNT, useOnboardingViewModel } from '../viewmodels';
 
 interface Props {
@@ -19,33 +19,42 @@ interface Props {
 }
 
 export function OnboardingScreen({ onDone }: Props) {
+  const { t } = useI18n();
   const styles = useStyles();
   const { colors } = useTheme();
   const vm = useOnboardingViewModel(onDone);
   const { step } = vm;
 
+  const choice = (value: string) => t.choices[value] ?? value;
+
   const renderStep = () => {
     switch (step) {
       case 0:
-        return <ChipGroup options={CUISINES} selected={vm.cuisines} onPress={vm.toggleCuisine} />;
+        return (
+          <>
+            <ChipGroup options={CUISINES} selected={vm.cuisines} onPress={vm.toggleCuisine} label={choice} />
+            <Text style={styles.languageHeading}>{LANGUAGE_HEADING}</Text>
+            <LanguagePicker />
+          </>
+        );
       case 1:
-        return <ChipGroup options={DISLIKES} selected={vm.dislikes} onPress={vm.toggleDislike} />;
+        return <ChipGroup options={DISLIKES} selected={vm.dislikes} onPress={vm.toggleDislike} label={choice} />;
       case 2:
         return (
           <>
             <AllergyNote />
-            <ChipGroup options={ALLERGIES} selected={vm.allergies} onPress={vm.toggleAllergy} />
+            <ChipGroup options={ALLERGIES} selected={vm.allergies} onPress={vm.toggleAllergy} label={choice} />
           </>
         );
       case 3:
-        return <ChipGroup options={DIETARY} selected={vm.dietary} onPress={vm.toggleDietary} />;
+        return <ChipGroup options={DIETARY} selected={vm.dietary} onPress={vm.toggleDietary} label={choice} />;
       case 4:
         return (
           <ChipGroup
             options={BUDGETS}
             selected={[vm.budget]}
             onPress={vm.setBudget}
-            label={(b) => `${b} kr / mål`}
+            label={t.budgetOption}
           />
         );
       case 5:
@@ -54,17 +63,17 @@ export function OnboardingScreen({ onDone }: Props) {
             <TouchableOpacity
               style={styles.stepperButton}
               onPress={() => vm.setHouseholdSize(vm.householdSize - 1)}
-              accessibilityLabel="Färre personer"
+              accessibilityLabel={t.fewerPeople}
             >
               <Ionicons name="remove" size={22} color={colors.accent} />
             </TouchableOpacity>
             <Text style={styles.stepperValue}>
-              {vm.householdSize} {vm.householdSize === 1 ? 'person' : 'personer'}
+              {t.people(vm.householdSize)}
             </Text>
             <TouchableOpacity
               style={styles.stepperButton}
               onPress={() => vm.setHouseholdSize(vm.householdSize + 1)}
-              accessibilityLabel="Fler personer"
+              accessibilityLabel={t.morePeople}
             >
               <Ionicons name="add" size={22} color={colors.accent} />
             </TouchableOpacity>
@@ -76,7 +85,7 @@ export function OnboardingScreen({ onDone }: Props) {
             options={TRANSPORT_MODES}
             selected={vm.transportModes}
             onPress={vm.toggleTransport}
-            label={(t) => TRANSPORT_LABELS[t]}
+            label={(mode) => t.transportModes[mode]}
           />
         );
       default:
@@ -87,20 +96,20 @@ export function OnboardingScreen({ onDone }: Props) {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.progress}>
-        Steg {step + 1} av {STEP_COUNT}
+        {t.step(step + 1, STEP_COUNT)}
       </Text>
       <View style={styles.progressBar}>
         <View style={[styles.progressFill, { width: `${((step + 1) / STEP_COUNT) * 100}%` }]} />
       </View>
-      <Text style={styles.title}>Välkommen till Dish Suggestion App</Text>
-      <Text style={styles.subtitle}>Svara på några frågor så hittar vi rätt middag åt dig.</Text>
-      <Text style={styles.question}>{vm.question}</Text>
+      <Text style={styles.title}>{t.welcome}</Text>
+      <Text style={styles.subtitle}>{t.welcomeText}</Text>
+      <Text style={styles.question}>{t.questions[step]}</Text>
       <View style={styles.answers}>{renderStep()}</View>
 
       <View style={styles.navRow}>
         {step > 0 ? (
           <TouchableOpacity style={styles.backButton} onPress={vm.back}>
-            <Text style={styles.backText}>Tillbaka</Text>
+            <Text style={styles.backText}>{t.back}</Text>
           </TouchableOpacity>
         ) : (
           <View />
@@ -111,7 +120,7 @@ export function OnboardingScreen({ onDone }: Props) {
             disabled={!vm.canNext}
             onPress={vm.next}
           >
-            <Text style={styles.nextText}>Nästa</Text>
+            <Text style={styles.nextText}>{t.next}</Text>
           </TouchableOpacity>
         ) : (
           <TouchableOpacity
@@ -119,10 +128,10 @@ export function OnboardingScreen({ onDone }: Props) {
             disabled={vm.saving}
             onPress={async () => {
               const result = await vm.finish();
-              if (!result.ok) Alert.alert(result.message);
+              if (!result.ok) Alert.alert(t[result.message]);
             }}
           >
-            <Text style={styles.nextText}>{vm.saving ? 'Sparar…' : 'Klart!'}</Text>
+            <Text style={styles.nextText}>{vm.saving ? t.saving : t.done}</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -139,6 +148,7 @@ const useStyles = makeStyles((c) => ({
   subtitle: { fontSize: 14, color: c.textSecondary, marginTop: 6, marginBottom: 20 },
   question: { fontSize: 18, fontWeight: '700', color: c.text, marginBottom: 14 },
   answers: { marginBottom: 24 },
+  languageHeading: { fontSize: 15, fontWeight: '700', color: c.textSecondary, marginTop: 24, marginBottom: 10 },
   stepperRow: { flexDirection: 'row', alignItems: 'center', gap: 24 },
   stepperButton: {
     width: 48,

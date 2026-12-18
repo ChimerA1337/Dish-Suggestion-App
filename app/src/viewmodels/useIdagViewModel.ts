@@ -3,7 +3,7 @@ import { useServices } from '../di/ServicesContext';
 import { NO_DIET } from '../models/preferences';
 import { Suggestion } from '../models/types';
 
-export function useIdagViewModel(now: Date = new Date()) {
+export function useIdagViewModel(today: Date = new Date()) {
   const { suggestions: suggestionService, shoppingList, profile } = useServices();
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [restrictions, setRestrictions] = useState<string[]>([]);
@@ -39,11 +39,5 @@ export function useIdagViewModel(now: Date = new Date()) {
     [shoppingList],
   );
 
-  const todayLabel = new Intl.DateTimeFormat('sv-SE', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  }).format(now);
-
-  return { suggestions, restrictions, loading, refreshing, refresh, reload: load, addMissingToShoppingList, todayLabel };
+  return { suggestions, restrictions, loading, refreshing, refresh, reload: load, addMissingToShoppingList, today };
 }

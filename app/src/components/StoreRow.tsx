@@ -2,7 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Text, View } from 'react-native';
 import { makeStyles, useTheme } from '../theme';
-import { fastestTravel, transportPhrase } from '../models/transport';
+import { useI18n } from '../i18n';
+import { fastestTravel } from '../models/transport';
 import { Store, TransportMode } from '../models/types';
 
 interface Props {
@@ -19,6 +20,7 @@ const CHAIN_COLORS: Record<string, string> = {
 };
 
 export function StoreRow({ store, transportModes }: Props) {
+  const { t } = useI18n();
   const styles = useStyles();
   const { colors } = useTheme();
   const { mode, minutes } = fastestTravel(store, transportModes);
@@ -32,7 +34,7 @@ export function StoreRow({ store, transportModes }: Props) {
           <Text style={styles.name}>{store.name}</Text>
           {store.cheapestNow && (
             <View style={styles.cheapTag}>
-              <Text style={styles.cheapText}>Billigast just nu</Text>
+              <Text style={styles.cheapText}>{t.cheapestNow}</Text>
             </View>
           )}
         </View>
@@ -40,7 +42,7 @@ export function StoreRow({ store, transportModes }: Props) {
         <View style={styles.travelRow}>
           <Ionicons name="time-outline" size={14} color={colors.textSecondary} />
           <Text style={styles.travelText}>
-            {minutes} min {transportPhrase([mode])}
+            {t.travel(minutes, [mode])}
           </Text>
         </View>
       </View>

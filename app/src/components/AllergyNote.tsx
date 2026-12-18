@@ -1,13 +1,12 @@
 import React from 'react';
 import { Text } from 'react-native';
 import { makeStyles } from '../theme';
-
-export const ALLERGY_NOTE =
-  'Vi går på ingrediensernas namn. Läs alltid på förpackningen om du är allergisk.';
+import { useI18n } from '../i18n';
 
 export function AllergyNote() {
+  const { t } = useI18n();
   const styles = useStyles();
-  return <Text style={styles.note}>{ALLERGY_NOTE}</Text>;
+  return <Text style={styles.note}>{t.allergyNote}</Text>;
 }
 
 const useStyles = makeStyles((c) => ({

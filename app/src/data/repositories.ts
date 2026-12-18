@@ -1,5 +1,6 @@
 import {
   PantryItem,
+  LanguagePreference,
   Preference,
   Product,
   Recipe,
@@ -45,6 +46,8 @@ export interface UserRepository {
   setOnboarded(done: boolean): Promise<void>;
   getThemePreference(): Promise<ThemePreference>;
   setThemePreference(preference: ThemePreference): Promise<void>;
+  getLanguagePreference(): Promise<LanguagePreference>;
+  setLanguagePreference(preference: LanguagePreference): Promise<void>;
 }
 
 export interface ShoppingListRepository {

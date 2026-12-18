@@ -1,4 +1,5 @@
 import {
+  LanguagePreference,
   PantryItem,
   Preference,
   Product,
@@ -27,6 +28,7 @@ export interface MockSeed {
   preferences?: Preference;
   onboarded?: boolean;
   themePreference?: ThemePreference;
+  languagePreference?: LanguagePreference;
 }
 
 export interface MockOptions {
@@ -51,6 +53,7 @@ export function createMockRepositories(seed: MockSeed = {}, options: MockOptions
   let preferences: Preference = { ...(seed.preferences ?? DEMO_PREFERENCES) };
   let onboarded = seed.onboarded ?? false;
   let themePreference: ThemePreference = seed.themePreference ?? 'system';
+  let languagePreference: LanguagePreference = seed.languagePreference ?? 'system';
   let shoppingList: ShoppingList = { id: 'list-demo', items: [], updatedAt: new Date().toISOString() };
 
   let idCounter = 1000;
@@ -127,6 +130,13 @@ export function createMockRepositories(seed: MockSeed = {}, options: MockOptions
       },
       async setThemePreference(preference) {
         themePreference = preference;
+      },
+      async getLanguagePreference() {
+        await delay(100);
+        return languagePreference;
+      },
+      async setLanguagePreference(preference) {
+        languagePreference = preference;
       },
     },
     shoppingList: {

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Alert, ColorSchemeName, StyleSheet } from 'react-native';
 import App from '../../App';
-import { ALLERGY_NOTE } from '../../src/components/AllergyNote';
+import { sv } from '../../src/i18n/sv';
 import { DEMO_PREFERENCES, RECIPES } from '../../src/data/mock/mockData';
 import { Recipe } from '../../src/models/types';
 import { createTestServices } from '../../src/testing/testServices';
@@ -101,7 +101,7 @@ it('re-sorts stores after adding a second transport mode in the profile', async 
 });
 
 const titleColor = () => StyleSheet.flatten(screen.getByText('Tema').props.style).color;
-const selected = (label: string) => screen.getByRole('button', { name: label, selected: true });
+const selected = (label: string) => screen.getAllByRole('button', { name: label, selected: true })[0];
 
 it('switches the colours from the Tema chips without losing unsaved edits', async () => {
   const { services } = await renderApp({ onboarded: true });
@@ -135,7 +135,7 @@ it('follows the device when the theme is Systemets', async () => {
   await fireEvent.press(screen.getByText('Ljust'));
   expect(titleColor()).toBe(PALETTES.light.text);
 
-  await fireEvent.press(screen.getByText('Systemets'));
+  await fireEvent.press(screen.getAllByText('Systemets')[0]);
   expect(titleColor()).toBe(PALETTES.dark.text);
 });
 
@@ -157,7 +157,7 @@ it('never suggests a recipe with vetemjöl after onboarding with a gluten allerg
   await screen.findByText('Steg 1 av 7');
   await fireEvent.press(screen.getByText('Nästa'));
   await fireEvent.press(screen.getByText('Nästa'));
-  expect(screen.getByText(ALLERGY_NOTE)).toBeTruthy();
+  expect(screen.getByText(sv.allergyNote)).toBeTruthy();
   await fireEvent.press(screen.getByText('Gluten'));
   for (let i = 0; i < 4; i++) await fireEvent.press(screen.getByText('Nästa'));
   await fireEvent.press(screen.getByText('Klart!'));
@@ -167,7 +167,7 @@ it('never suggests a recipe with vetemjöl after onboarding with a gluten allerg
 
   await fireEvent.press(screen.getByText('Visa recept'));
   expect(await screen.findByText('Ingredienser')).toBeTruthy();
-  expect(await screen.findByText(ALLERGY_NOTE)).toBeTruthy();
+  expect(await screen.findByText(sv.allergyNote)).toBeTruthy();
 });
 
 it('says why Idag is empty when no recipe passes the filter', async () => {

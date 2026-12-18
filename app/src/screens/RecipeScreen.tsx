@@ -11,10 +11,10 @@ import {
   View,
 } from 'react-native';
 import { makeStyles, useTheme } from '../theme';
+import { capitalize, localizeRecipe, useI18n, violationText } from '../i18n';
 import { AllergyNote, PriceTag, RennetNote, WarningTag } from '../components';
 import { RootStackParamList } from '../navigation';
 import { isUnrecognised } from '../models/violations';
-import { violationText } from '../utils';
 import { useRecipeViewModel } from '../viewmodels';
 
 type Props = {
@@ -23,6 +23,7 @@ type Props = {
 };
 
 export function RecipeScreen({ route, navigation }: Props) {
+  const { t, language } = useI18n();
   const styles = useStyles();
   const { colors } = useTheme();
   const {
@@ -44,39 +45,44 @@ export function RecipeScreen({ route, navigation }: Props) {
     );
   }
 
+  const text = localizeRecipe(recipe, language);
+
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={[styles.imagePlaceholder, { backgroundColor: recipe.imageColor }]}>
         <Ionicons name="restaurant" size={56} color="#ffffffcc" />
       </View>
 
-      <Text style={styles.title}>{recipe.title}</Text>
-      <Text style={styles.description}>{recipe.description}</Text>
+      <Text style={styles.title}>{text.title}</Text>
+      <Text style={styles.description}>{text.description}</Text>
       {rennetCheeses.map((cheese) => (
         <RennetNote key={cheese} cheese={cheese} />
       ))}
       {violations.map((v) => (
-        <WarningTag key={v.restriction} text={`${violationText(v)}: ${v.ingredients.join(', ')}`} />
+        <WarningTag
+          key={v.restriction}
+          text={`${violationText(t, v)}: ${v.ingredients.map(text.ingredientName).join(', ')}`}
+        />
       ))}
 
       <View style={styles.metaRow}>
         <View style={styles.metaChip}>
           <Ionicons name="time-outline" size={15} color={colors.textSecondary} />
-          <Text style={styles.metaText}>{recipe.timeMinutes} min</Text>
+          <Text style={styles.metaText}>{t.minutes(recipe.timeMinutes)}</Text>
         </View>
         <View style={styles.metaChip}>
           <Ionicons name="people-outline" size={15} color={colors.textSecondary} />
-          <Text style={styles.metaText}>{recipe.servings} port</Text>
+          <Text style={styles.metaText}>{t.portions(recipe.servings)}</Text>
         </View>
         <View style={styles.metaChip}>
           <Ionicons name="speedometer-outline" size={15} color={colors.textSecondary} />
-          <Text style={styles.metaText}>{recipe.difficulty}</Text>
+          <Text style={styles.metaText}>{capitalize(t.difficulty[recipe.difficulty])}</Text>
         </View>
       </View>
 
-      <PriceTag amountSek={costPerServingSek} label="/portion (uppskattat)" emphasize />
+      <PriceTag amountSek={costPerServingSek} label={t.perPortionEstimate} emphasize />
 
-      <Text style={styles.sectionTitle}>Ingredienser</Text>
+      <Text style={styles.sectionTitle}>{t.ingredients}</Text>
       {hasAllergies && <AllergyNote />}
       {recipe.ingredients.map((ing, idx) => (
         <TouchableOpacity
@@ -89,23 +95,25 @@ export function RecipeScreen({ route, navigation }: Props) {
           </View>
           <View style={styles.ingredientInfo}>
             <Text style={[styles.ingredientText, haveHome[idx] && styles.ingredientTextHave]}>
-              {ing.amount} {ing.unit} {ing.name}
+              {[text.ingredient(ing).amount, text.ingredient(ing).unit, text.ingredient(ing).name]
+                .filter(Boolean)
+                .join(' ')}
             </Text>
             {violations
               .filter((v) => v.ingredients.includes(ing.name))
               .map((v) => (
                 <WarningTag
                   key={v.restriction}
-                  text={violationText({ ...v, uncertain: isUnrecognised(v.restriction, ing.name) })}
+                  text={violationText(t, { ...v, uncertain: isUnrecognised(v.restriction, ing.name) })}
                 />
               ))}
           </View>
-          <Text style={styles.haveLabel}>{haveHome[idx] ? 'Har hemma' : ''}</Text>
+          <Text style={styles.haveLabel}>{haveHome[idx] ? t.haveAtHome : ''}</Text>
         </TouchableOpacity>
       ))}
 
-      <Text style={styles.sectionTitle}>Gör så här</Text>
-      {recipe.instructions.map((step, idx) => (
+      <Text style={styles.sectionTitle}>{t.method}</Text>
+      {text.instructions.map((step, idx) => (
         <View key={idx} style={styles.stepRow}>
           <View style={styles.stepNumber}>
             <Text style={styles.stepNumberText}>{idx + 1}</Text>
@@ -114,24 +122,24 @@ export function RecipeScreen({ route, navigation }: Props) {
         </View>
       ))}
 
-      <Text style={styles.sectionTitle}>Näringsvärde per portion</Text>
+      <Text style={styles.sectionTitle}>{t.nutrition}</Text>
       <View style={styles.nutritionRow}>
-        <Text style={styles.nutritionText}>{recipe.nutrition.kcalPerServing} kcal</Text>
-        <Text style={styles.nutritionText}>Protein {recipe.nutrition.proteinG} g</Text>
-        <Text style={styles.nutritionText}>Kolhydrater {recipe.nutrition.carbsG} g</Text>
-        <Text style={styles.nutritionText}>Fett {recipe.nutrition.fatG} g</Text>
+        <Text style={styles.nutritionText}>{t.kcal(recipe.nutrition.kcalPerServing)}</Text>
+        <Text style={styles.nutritionText}>{t.protein(recipe.nutrition.proteinG)}</Text>
+        <Text style={styles.nutritionText}>{t.carbs(recipe.nutrition.carbsG)}</Text>
+        <Text style={styles.nutritionText}>{t.fat(recipe.nutrition.fatG)}</Text>
       </View>
 
       <TouchableOpacity
         style={styles.addButton}
         onPress={async () => {
           const count = await addMissingToShoppingList();
-          Alert.alert('Inköpslistan', `${count} varor lades till i inköpslistan.`);
+          Alert.alert(t.shoppingList, t.addedToList(count));
           navigation.goBack();
         }}
       >
         <Ionicons name="cart-outline" size={18} color={colors.onPrimary} />
-        <Text style={styles.addButtonText}>Lägg till i inköpslista</Text>
+        <Text style={styles.addButtonText}>{t.addToList}</Text>
       </TouchableOpacity>
     </ScrollView>
   );
@@ -160,7 +168,7 @@ const useStyles = makeStyles((c) => ({
     paddingHorizontal: 10,
     paddingVertical: 5,
   },
-  metaText: { fontSize: 13, color: c.textSecondary, fontWeight: '600', textTransform: 'capitalize' },
+  metaText: { fontSize: 13, color: c.textSecondary, fontWeight: '600' },
   sectionTitle: { fontSize: 18, fontWeight: '800', color: c.text, marginTop: 24, marginBottom: 10 },
   ingredientRow: {
     flexDirection: 'row',

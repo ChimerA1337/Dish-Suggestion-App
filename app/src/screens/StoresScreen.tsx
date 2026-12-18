@@ -8,8 +8,8 @@ import {
   View,
 } from 'react-native';
 import { makeStyles, useTheme } from '../theme';
+import { useI18n } from '../i18n';
 import { StoreRow } from '../components';
-import { transportPhrase } from '../models/transport';
 import { RootStackParamList } from '../navigation';
 import { useStoresViewModel } from '../viewmodels';
 
@@ -18,6 +18,7 @@ type Props = {
 };
 
 export function StoresScreen({ navigation }: Props) {
+  const { t } = useI18n();
   const styles = useStyles();
   const { colors } = useTheme();
   const vm = useStoresViewModel();
@@ -28,9 +29,9 @@ export function StoresScreen({ navigation }: Props) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.header}>Butiker</Text>
+      <Text style={styles.header}>{t.tabs.Butiker}</Text>
       <Text style={styles.subtitle}>
-        {vm.loading ? '' : `Sorterat efter restid ${transportPhrase(vm.transportModes)}`}
+        {vm.loading ? '' : t.sortedByTravel(vm.transportModes)}
       </Text>
       {vm.loading ? (
         <ActivityIndicator size="large" color={colors.accent} style={styles.loader} />

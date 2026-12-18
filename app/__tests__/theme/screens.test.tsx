@@ -238,7 +238,7 @@ it('overrides the native appearance for Ljust and Mörkt and releases it for Sys
   expect(override).toHaveBeenLastCalledWith('dark');
   expect(color()).toBe(PALETTES.dark.text);
 
-  await fireEvent.press(screen.getByText('Systemets'));
+  await fireEvent.press(screen.getAllByText('Systemets')[0]);
   expect(override).toHaveBeenLastCalledWith('auto');
   await act(() => {
     mockScheme = phone;

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { makeStyles } from '../theme';
+import { useI18n } from '../i18n';
 import { formatSek } from '../utils';
 
 interface Props {
@@ -10,10 +11,11 @@ interface Props {
 }
 
 export function PriceTag({ amountSek, label, emphasize = false }: Props) {
+  const { language } = useI18n();
   const styles = useStyles();
   return (
     <View style={styles.container}>
-      <Text style={[styles.amount, emphasize && styles.emphasize]}>{formatSek(amountSek)}</Text>
+      <Text style={[styles.amount, emphasize && styles.emphasize]}>{formatSek(amountSek, language)}</Text>
       {label ? <Text style={styles.label}>{label}</Text> : null}
     </View>
   );

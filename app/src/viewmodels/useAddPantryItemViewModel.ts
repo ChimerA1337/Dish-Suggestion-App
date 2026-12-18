@@ -1,10 +1,11 @@
 import { useCallback, useState } from 'react';
 import { useServices } from '../di/ServicesContext';
+import type { TextKey } from '../i18n/messages';
 import { SMART_DEFAULT_DAYS } from '../models/pantry';
 import { PantryCategory } from '../models/types';
 import { daysFromNow } from '../utils';
 
-export type SaveResult = { ok: true } | { ok: false; title: string; message: string };
+export type SaveResult = { ok: true } | { ok: false; title: TextKey; message: TextKey };
 
 export function useAddPantryItemViewModel() {
   const { pantry } = useServices();
@@ -31,20 +32,20 @@ export function useAddPantryItemViewModel() {
 
   /** Fyller i namnet från en skannad streckkod. */
   const applyBarcode = useCallback(
-    async (barcode: string) => {
+    async (barcode: string, unknownName: string) => {
       const product = await pantry.findProductByBarcode(barcode);
-      setName(product ? product.name : `Okänd produkt (${barcode})`);
+      setName(product ? product.name : unknownName);
     },
     [pantry],
   );
 
   const save = useCallback(async (): Promise<SaveResult> => {
     if (!name.trim()) {
-      return { ok: false, title: 'Namn saknas', message: 'Ange ett namn på varan.' };
+      return { ok: false, title: 'nameMissingTitle', message: 'nameMissing' };
     }
     const qty = parseFloat(quantity.replace(',', '.'));
     if (isNaN(qty) || qty <= 0) {
-      return { ok: false, title: 'Ogiltig mängd', message: 'Ange en mängd större än 0.' };
+      return { ok: false, title: 'badAmountTitle', message: 'badAmount' };
     }
     setSaving(true);
     await pantry.add({ name: name.trim(), quantity: qty, unit, category, expiresAt });

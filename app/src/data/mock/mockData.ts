@@ -8,6 +8,7 @@ import {
   User,
 } from '../../models/types';
 import { daysFromNow } from '../../utils';
+import { RECIPE_TRANSLATIONS_EN } from './recipeTranslations';
 
 // ---------------------------------------------------------------------------
 // Butiker i Stockholm
@@ -105,7 +106,7 @@ export const PRODUCTS: Product[] = [
 // Recept (svenska klassiker)
 // ---------------------------------------------------------------------------
 
-export const RECIPES: Recipe[] = [
+const SWEDISH_RECIPES: Recipe[] = [
   {
     id: 'r-kottbullar',
     title: 'Köttbullar med potatismos',
@@ -132,7 +133,7 @@ export const RECIPES: Recipe[] = [
       'Forma små köttbullar och stek dem i smör tills de fått fin färg.',
       'Koka potatisen mjuk. Häll av vattnet och mosa med mjölk, grädde och smör. Smaka av med salt.',
       'Lägg köttbullarna i en ugnsform, häll över lite grädde och efterstek 10 minuter i 200 °C.',
-      'Servera med potatismos, sås och lingonsylt.',
+      'Servera med potatismos och lingonsylt.',
     ],
     nutrition: { kcalPerServing: 620, proteinG: 28, carbsG: 48, fatG: 32 },
   },
@@ -158,7 +159,7 @@ export const RECIPES: Recipe[] = [
     instructions: [
       'Skär falukorven i skivor och lägg i en ugnsform.',
       'Stuva potatisen: koka potatisen i tärningar, häll av och rör ihop med mjölk, smör och vetemjöl.',
-      'Toppa korven med riven ost och grädde, gratinera i 225 °C i ca 15 minuter.',
+      'Toppa korven med riven ost och gratinera i 225 °C i ca 15 minuter.',
       'Servera med stuvad potatis och senap.',
     ],
     nutrition: { kcalPerServing: 580, proteinG: 24, carbsG: 42, fatG: 34 },
@@ -298,21 +299,26 @@ export const RECIPES: Recipe[] = [
   },
 ];
 
+export const RECIPES: Recipe[] = SWEDISH_RECIPES.map((recipe) => ({
+  ...recipe,
+  translations: { en: RECIPE_TRANSLATIONS_EN[recipe.id] },
+}));
+
 // ---------------------------------------------------------------------------
 // Demo-skafferi (ett datum sätts till i morgon relativt "nu")
 // ---------------------------------------------------------------------------
 
 export const DEMO_PANTRY: PantryItem[] = [
-  { id: 'pan-1', name: 'Mjölk 3%', quantity: 1, unit: 'l', category: 'mejeri', expiresAt: daysFromNow(1), addedAt: daysFromNow(-3) },
-  { id: 'pan-2', name: 'Ägg', quantity: 6, unit: 'st', category: 'mejeri', expiresAt: daysFromNow(6), addedAt: daysFromNow(-5) },
-  { id: 'pan-3', name: 'Potatis', quantity: 1.5, unit: 'kg', category: 'grönsaker', expiresAt: daysFromNow(10), addedAt: daysFromNow(-2) },
-  { id: 'pan-4', name: 'Lök', quantity: 3, unit: 'st', category: 'grönsaker', expiresAt: daysFromNow(8), addedAt: daysFromNow(-2) },
-  { id: 'pan-5', name: 'Vispgrädde', quantity: 2, unit: 'dl', category: 'mejeri', expiresAt: daysFromNow(3), addedAt: daysFromNow(-1) },
-  { id: 'pan-6', name: 'Köttfärs', quantity: 400, unit: 'g', category: 'kött', expiresAt: daysFromNow(2), addedAt: daysFromNow(-1) },
-  { id: 'pan-7', name: 'Olivolja', quantity: 300, unit: 'ml', category: 'skafferi', expiresAt: daysFromNow(180), addedAt: daysFromNow(-30) },
-  { id: 'pan-8', name: 'Spaghetti', quantity: 500, unit: 'g', category: 'skafferi', expiresAt: daysFromNow(365), addedAt: daysFromNow(-10) },
-  { id: 'pan-9', name: 'Äpplen', quantity: 4, unit: 'st', category: 'frukt', expiresAt: daysFromNow(4), addedAt: daysFromNow(-1) },
-  { id: 'pan-10', name: 'Falukorv', quantity: 300, unit: 'g', category: 'kött', expiresAt: daysFromNow(12), addedAt: daysFromNow(-4) },
+  { id: 'pan-1', name: 'Mjölk 3%', nameEn: 'Milk 3%', quantity: 1, unit: 'l', category: 'mejeri', expiresAt: daysFromNow(1), addedAt: daysFromNow(-3) },
+  { id: 'pan-2', name: 'Ägg', nameEn: 'Eggs', quantity: 6, unit: 'st', category: 'mejeri', expiresAt: daysFromNow(6), addedAt: daysFromNow(-5) },
+  { id: 'pan-3', name: 'Potatis', nameEn: 'Potatoes', quantity: 1.5, unit: 'kg', category: 'grönsaker', expiresAt: daysFromNow(10), addedAt: daysFromNow(-2) },
+  { id: 'pan-4', name: 'Lök', nameEn: 'Onions', quantity: 3, unit: 'st', category: 'grönsaker', expiresAt: daysFromNow(8), addedAt: daysFromNow(-2) },
+  { id: 'pan-5', name: 'Vispgrädde', nameEn: 'Whipping cream', quantity: 2, unit: 'dl', category: 'mejeri', expiresAt: daysFromNow(3), addedAt: daysFromNow(-1) },
+  { id: 'pan-6', name: 'Köttfärs', nameEn: 'Mince', quantity: 400, unit: 'g', category: 'kött', expiresAt: daysFromNow(2), addedAt: daysFromNow(-1) },
+  { id: 'pan-7', name: 'Olivolja', nameEn: 'Olive oil', quantity: 300, unit: 'ml', category: 'skafferi', expiresAt: daysFromNow(180), addedAt: daysFromNow(-30) },
+  { id: 'pan-8', name: 'Spaghetti', nameEn: 'Spaghetti', quantity: 500, unit: 'g', category: 'skafferi', expiresAt: daysFromNow(365), addedAt: daysFromNow(-10) },
+  { id: 'pan-9', name: 'Äpplen', nameEn: 'Apples', quantity: 4, unit: 'st', category: 'frukt', expiresAt: daysFromNow(4), addedAt: daysFromNow(-1) },
+  { id: 'pan-10', name: 'Falukorv', nameEn: 'Falukorv', quantity: 300, unit: 'g', category: 'kött', expiresAt: daysFromNow(12), addedAt: daysFromNow(-4) },
 ];
 
 export const DEMO_USER: User = {

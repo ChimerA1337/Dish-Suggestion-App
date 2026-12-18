@@ -6,8 +6,6 @@ export const ALLERGIES = ['Gluten', 'Laktos', 'Nötter', 'Ägg', 'Skaldjur'];
 export const NO_DIET = 'Inget särskilt';
 export const DIETARY = ['Vegetariskt', 'Veganskt', 'Glutenfritt', 'Laktosfritt', NO_DIET];
 
-export const NO_CUISINE_MESSAGE = 'Välj minst ett kök';
-
 export const toggleChoice = (list: string[], value: string) =>
   list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
 

@@ -8,3 +8,4 @@ export * from './useRecipeListViewModel';
 export * from './useRecipeViewModel';
 export * from './useStoresViewModel';
 export * from './useThemeViewModel';
+export * from './useLanguageViewModel';

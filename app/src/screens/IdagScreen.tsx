@@ -9,8 +9,10 @@ import {
   View,
 } from 'react-native';
 import { makeStyles, useTheme } from '../theme';
+import { useI18n } from '../i18n';
 import { SuggestionCard } from '../components';
 import { RootStackParamList } from '../navigation';
+import { formatDay } from '../utils';
 import { useIdagViewModel } from '../viewmodels';
 
 type Props = {
@@ -18,6 +20,7 @@ type Props = {
 };
 
 export function IdagScreen({ navigation }: Props) {
+  const { t, language } = useI18n();
   const styles = useStyles();
   const { colors } = useTheme();
   const vm = useIdagViewModel();
@@ -28,8 +31,8 @@ export function IdagScreen({ navigation }: Props) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.header}>Idag</Text>
-      <Text style={styles.date}>{vm.todayLabel}</Text>
+      <Text style={styles.header}>{t.tabs.Idag}</Text>
+      <Text style={styles.date}>{formatDay(vm.today, language)}</Text>
       {vm.loading ? (
         <ActivityIndicator size="large" color={colors.accent} style={styles.loader} />
       ) : (
@@ -42,7 +45,7 @@ export function IdagScreen({ navigation }: Props) {
               onShowRecipe={() => navigation.navigate('Recipe', { recipeId: item.recipe.id })}
               onAddToShoppingList={async () => {
                 await vm.addMissingToShoppingList(item);
-                Alert.alert('Inköpslistan', 'Saknade varor har lagts till i inköpslistan.');
+                Alert.alert(t.shoppingList, t.missingAdded);
               }}
             />
           )}
@@ -53,11 +56,11 @@ export function IdagScreen({ navigation }: Props) {
           ListEmptyComponent={
             vm.restrictions.length > 0 ? (
               <View>
-                <Text style={styles.emptyTitle}>Inga recept passar dina allergier och din kost</Text>
-                <Text style={styles.empty}>Vi har inget recept som passar: {vm.restrictions.join(', ')}. Du kan ändra det i Profil.</Text>
+                <Text style={styles.emptyTitle}>{t.noFitTitle}</Text>
+                <Text style={styles.empty}>{t.noFit(vm.restrictions.map((r) => t.choices[r] ?? r).join(', '))}</Text>
               </View>
             ) : (
-              <Text style={styles.empty}>Inga förslag just nu. Kontrollera dina preferenser i Profil.</Text>
+              <Text style={styles.empty}>{t.noSuggestions}</Text>
             )
           }
         />
@@ -72,7 +75,6 @@ const useStyles = makeStyles((c) => ({
   date: {
     fontSize: 14,
     color: c.textMuted,
-    textTransform: 'capitalize',
     marginTop: 2,
     marginBottom: 12,
   },

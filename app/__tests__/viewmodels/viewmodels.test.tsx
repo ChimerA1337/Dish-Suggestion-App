@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { fastestTravel } from '../../src/models/transport';
 import { SMART_DEFAULT_DAYS } from '../../src/models/pantry';
 import { createTestServices, servicesWrapper } from '../../src/testing/testServices';
-import { daysFromNow } from '../../src/utils';
+import { daysFromNow, formatDay } from '../../src/utils';
 import {
   STEP_COUNT,
   useAddPantryItemViewModel,
@@ -40,7 +40,8 @@ describe('useIdagViewModel', () => {
     const { result } = await renderHook(() => useIdagViewModel(new Date(2026, 11, 17)), { wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.suggestions.length).toBeGreaterThan(0);
-    expect(result.current.todayLabel).toBe('torsdag 17 december');
+    expect(formatDay(result.current.today, 'sv')).toBe('Torsdag 17 december');
+    expect(formatDay(result.current.today, 'en')).toBe('Thursday 17 December');
 
     const first = result.current.suggestions[0];
     await act(() => result.current.addMissingToShoppingList(first));
@@ -73,12 +74,12 @@ describe('useAddPantryItemViewModel', () => {
     const { wrapper } = setup();
     const { result } = await renderHook(() => useAddPantryItemViewModel(), { wrapper });
     let res = await act(() => result.current.save());
-    expect(res).toEqual({ ok: false, title: 'Namn saknas', message: 'Ange ett namn på varan.' });
+    expect(res).toEqual({ ok: false, title: 'nameMissingTitle', message: 'nameMissing' });
 
     await act(() => result.current.setName('Mjölk'));
     await act(() => result.current.setQuantity('0'));
     res = await act(() => result.current.save());
-    expect(res).toMatchObject({ ok: false, title: 'Ogiltig mängd' });
+    expect(res).toMatchObject({ ok: false, title: 'badAmountTitle' });
   });
 
   it('sets a smart expiry per category and saves with a Swedish decimal comma', async () => {
@@ -104,10 +105,10 @@ describe('useAddPantryItemViewModel', () => {
   it('fills the name from a scanned barcode', async () => {
     const { wrapper } = setup();
     const { result } = await renderHook(() => useAddPantryItemViewModel(), { wrapper });
-    await act(() => result.current.applyBarcode('7310960323456'));
+    await act(() => result.current.applyBarcode('7310960323456', 'Unknown'));
     expect(result.current.name).toBe('Mjölk 3% 1 l');
-    await act(() => result.current.applyBarcode('123'));
-    expect(result.current.name).toBe('Okänd produkt (123)');
+    await act(() => result.current.applyBarcode('123', 'Unknown product (123)'));
+    expect(result.current.name).toBe('Unknown product (123)');
   });
 });
 
@@ -169,7 +170,7 @@ describe('choosing no transport at all', () => {
     await waitFor(() => expect(result.current.loading).toBe(false));
     await act(() => result.current.toggleTransport('kollektivtrafik'));
     const res = await act(() => result.current.save());
-    expect(res).toMatchObject({ ok: false, message: 'Välj minst ett färdsätt' });
+    expect(res).toMatchObject({ ok: false, message: 'chooseTransport' });
     expect((await services.profile.getProfile()).user.transportModes).toEqual(['kollektivtrafik']);
   });
 
@@ -178,7 +179,7 @@ describe('choosing no transport at all', () => {
     const onDone = jest.fn();
     const { result } = await renderHook(() => useOnboardingViewModel(onDone), { wrapper });
     await act(() => result.current.toggleTransport('kollektivtrafik'));
-    expect(await act(() => result.current.finish())).toEqual({ ok: false, message: 'Välj minst ett färdsätt' });
+    expect(await act(() => result.current.finish())).toEqual({ ok: false, message: 'chooseTransport' });
     expect(onDone).not.toHaveBeenCalled();
   });
 });
@@ -220,7 +221,7 @@ describe('useOnboardingViewModel', () => {
     const { result } = await renderHook(() => useOnboardingViewModel(onDone), { wrapper });
     await act(() => result.current.toggleCuisine('Svenskt'));
     const res = await act(() => result.current.finish());
-    expect(res).toEqual({ ok: false, message: 'Välj minst ett kök' });
+    expect(res).toEqual({ ok: false, message: 'chooseCuisine' });
     expect(onDone).not.toHaveBeenCalled();
   });
 });
@@ -270,7 +271,7 @@ describe('editing preferences in Profil', () => {
     const { result, services } = await profileVm();
     await act(() => result.current.toggleCuisine('Svenskt'));
     await act(() => result.current.toggleCuisine('Italienskt'));
-    expect(await act(() => result.current.save())).toMatchObject({ ok: false, message: 'Välj minst ett kök' });
+    expect(await act(() => result.current.save())).toMatchObject({ ok: false, message: 'chooseCuisine' });
     expect((await services.profile.getProfile()).preferences.cuisines).toHaveLength(2);
   });
 });

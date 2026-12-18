@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { makeStyles, useTheme } from '../theme';
-import { transportPhrase } from '../models/transport';
+import { localizeRecipe, useI18n } from '../i18n';
 import { Suggestion } from '../models/types';
 import { formatSek } from '../utils';
 import { PriceTag } from './PriceTag';
@@ -15,35 +15,36 @@ interface Props {
 }
 
 export function SuggestionCard({ suggestion, onShowRecipe, onAddToShoppingList }: Props) {
+  const { t, language } = useI18n();
   const styles = useStyles();
   const { colors } = useTheme();
   const { recipe, expiringSoonCount, missingIngredients } = suggestion;
+  const text = localizeRecipe(recipe, language);
   return (
     <View style={styles.card}>
       <View style={[styles.imagePlaceholder, { backgroundColor: recipe.imageColor }]}>
         <Ionicons name="restaurant" size={40} color="#ffffffcc" />
         <View style={styles.timeChip}>
           <Ionicons name="time-outline" size={13} color="#fff" />
-          <Text style={styles.timeText}>{recipe.timeMinutes} min</Text>
+          <Text style={styles.timeText}>{t.minutes(recipe.timeMinutes)}</Text>
         </View>
       </View>
 
       <View style={styles.body}>
-        <Text style={styles.title}>{recipe.title}</Text>
+        <Text style={styles.title}>{text.title}</Text>
         <Text style={styles.description} numberOfLines={2}>
-          {recipe.description}
+          {text.description}
         </Text>
 
         <View style={styles.metaRow}>
-          <PriceTag amountSek={suggestion.costPerServingSek} label="/portion" emphasize />
-          <Text style={styles.totalText}>Totalt {formatSek(suggestion.totalCostSek)}</Text>
+          <PriceTag amountSek={suggestion.costPerServingSek} label={t.perPortion} emphasize />
+          <Text style={styles.totalText}>{t.total(formatSek(suggestion.totalCostSek, language))}</Text>
         </View>
 
         <View style={styles.metaRow}>
           <Ionicons name="navigate-outline" size={15} color={colors.textSecondary} />
           <Text style={styles.metaText}>
-            {suggestion.store.name} · {suggestion.travelMinutes} min{' '}
-            {transportPhrase([suggestion.travelMode])}
+            {suggestion.store.name} · {t.travel(suggestion.travelMinutes, [suggestion.travelMode])}
           </Text>
         </View>
 
@@ -51,20 +52,23 @@ export function SuggestionCard({ suggestion, onShowRecipe, onAddToShoppingList }
           <View style={styles.expiringBadge}>
             <Ionicons name="alert-circle-outline" size={14} color={colors.danger} />
             <Text style={styles.expiringText}>
-              {expiringSoonCount} {expiringSoonCount === 1 ? 'vara går' : 'varor går'} ut snart
+              {t.expiringSoon(expiringSoonCount)}
             </Text>
           </View>
         )}
 
         {missingIngredients.length > 0 && (
           <View style={styles.missingContainer}>
-            <Text style={styles.missingLabel}>Saknas hemma:</Text>
+            <Text style={styles.missingLabel}>{t.missingAtHome}</Text>
             <View style={styles.chipRow}>
-              {missingIngredients.slice(0, 4).map((m) => (
-                <View key={m} style={styles.chip}>
-                  <Text style={styles.chipText}>{m}</Text>
-                </View>
-              ))}
+              {missingIngredients.slice(0, 4).map((ingredient) => {
+                const { name, amount, unit } = text.ingredient(ingredient);
+                return (
+                  <View key={ingredient.name} style={styles.chip}>
+                    <Text style={styles.chipText}>{t.missingItem(name, amount, unit)}</Text>
+                  </View>
+                );
+              })}
               {missingIngredients.length > 4 && (
                 <View style={styles.chip}>
                   <Text style={styles.chipText}>+{missingIngredients.length - 4}</Text>
@@ -80,11 +84,11 @@ export function SuggestionCard({ suggestion, onShowRecipe, onAddToShoppingList }
 
         <View style={styles.buttonRow}>
           <TouchableOpacity style={[styles.button, styles.primaryButton]} onPress={onShowRecipe}>
-            <Text style={styles.primaryButtonText}>Visa recept</Text>
+            <Text style={styles.primaryButtonText}>{t.seeRecipe}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[styles.button, styles.secondaryButton]} onPress={onAddToShoppingList}>
             <Ionicons name="cart-outline" size={16} color={colors.onPrimaryTint} />
-            <Text style={styles.secondaryButtonText}>Inköpslista</Text>
+            <Text style={styles.secondaryButtonText}>{t.addToListShort}</Text>
           </TouchableOpacity>
         </View>
       </View>

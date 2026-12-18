@@ -11,8 +11,8 @@ Claude Code: the team lives in `.claude/agents/`; pstack is enabled in `.claude/
 A Stockholm-first mobile app that tells people what they can cook with what they already have
 ("Laga gratis"), alerts them before food expires, and shows the cheapest nearby store for anything
 missing. Expo (React Native) app, FastAPI + PostGIS backend, a pure-Python scoring engine, and
-adapters for Swedish grocery chains. The product language is **Swedish**; code, comments and
-commit messages are **English**.
+adapters for Swedish grocery chains. The product language is **Swedish**, with English as a
+choice; code, comments and commit messages are **English**.
 
 ## Repo map
 
@@ -48,7 +48,11 @@ before handing work back.
 4. **Chain adapters are fragile by nature.** Low request rates, a browser User-Agent where the
    docs say so, cache aggressively, and never call chain endpoints from the app — only from the
    backend's nightly job or adapter tests.
-5. **Swedish text in the UI.** Prices as `45,90 kr`, dates as `17 dec`. Use `app/src/utils.ts` helpers.
+5. **Swedish and English UI.** Every user-facing text exists in both languages in `app/src/i18n/`
+   (`sv.ts` first; the build fails if `en.ts` lacks a key). No text in views, models or view models;
+   view models return data or message keys. English is display only: stored values, recipe
+   ingredients, pantry names and everything the allergy rules read stay Swedish. Prices `45,90 kr`
+   (Swedish) / `45.90 kr` (English), dates `17 dec` / `17 Dec`; use `app/src/utils.ts` helpers.
 6. **Expo Go first.** Do not add a library that needs a native build (anything not in Expo Go)
    without asking; phase 3 moves to an EAS dev build.
 7. **Privacy:** receipt images are deleted after parsing; location is only sent with consent;

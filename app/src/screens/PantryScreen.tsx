@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { makeStyles, useTheme } from '../theme';
+import { useI18n } from '../i18n';
 import { PantryItemRow } from '../components';
 import { RootStackParamList } from '../navigation';
 import { usePantryViewModel } from '../viewmodels';
@@ -19,6 +20,7 @@ type Props = {
 };
 
 export function PantryScreen({ navigation }: Props) {
+  const { t } = useI18n();
   const styles = useStyles();
   const { colors } = useTheme();
   const vm = usePantryViewModel();
@@ -29,8 +31,8 @@ export function PantryScreen({ navigation }: Props) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.header}>Skafferi</Text>
-      <Text style={styles.subtitle}>Sorterat efter utgångsdatum</Text>
+      <Text style={styles.header}>{t.tabs.Skafferi}</Text>
+      <Text style={styles.subtitle}>{t.pantrySorted}</Text>
       {vm.loading ? (
         <ActivityIndicator size="large" color={colors.accent} style={styles.loader} />
       ) : (
@@ -42,13 +44,13 @@ export function PantryScreen({ navigation }: Props) {
           refreshControl={
             <RefreshControl refreshing={vm.refreshing} onRefresh={vm.refresh} tintColor={colors.accent} colors={[colors.accent]} progressBackgroundColor={colors.surface} />
           }
-          ListEmptyComponent={<Text style={styles.empty}>Skafferiet är tomt. Lägg till din första vara!</Text>}
+          ListEmptyComponent={<Text style={styles.empty}>{t.pantryEmpty}</Text>}
         />
       )}
       <TouchableOpacity
         style={styles.fab}
         onPress={() => navigation.navigate('AddPantryItem')}
-        accessibilityLabel="Lägg till vara"
+        accessibilityLabel={t.addItemTitle}
       >
         <Ionicons name="add" size={28} color={colors.onPrimary} />
       </TouchableOpacity>

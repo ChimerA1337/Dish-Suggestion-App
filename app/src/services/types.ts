@@ -1,5 +1,6 @@
 import { NewPantryItem } from '../data/repositories';
 import {
+  LanguagePreference,
   PantryItem,
   Preference,
   Product,
@@ -69,6 +70,11 @@ export interface ThemeService {
   setPreference(preference: ThemePreference): Promise<void>;
 }
 
+export interface LanguageService {
+  getPreference(): Promise<LanguagePreference>;
+  setPreference(preference: LanguagePreference): Promise<void>;
+}
+
 export interface Services {
   suggestions: SuggestionService;
   pantry: PantryService;
@@ -77,4 +83,5 @@ export interface Services {
   shoppingList: ShoppingListService;
   profile: ProfileService;
   theme: ThemeService;
+  language: LanguageService;
 }

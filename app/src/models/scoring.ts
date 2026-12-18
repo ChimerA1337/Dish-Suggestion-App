@@ -101,8 +101,7 @@ export function scoreRecipe(recipe: Recipe, ctx: ScoringContext): Omit<Suggestio
   );
   const expiringSoon = usedPantry.filter((item) => daysUntil(item.expiresAt) <= 5);
   const missingIngredients = recipe.ingredients
-    .filter((ing) => !usedPantry.some((item) => ingredientMatchesPantry(ing.name, item)))
-    .map((ing) => `${ing.name} ${ing.amount} ${ing.unit}`);
+    .filter((ing) => !usedPantry.some((item) => ingredientMatchesPantry(ing.name, item)));
 
   const bestStore = pickBestStore(ctx.stores, ctx.products, transportModes);
   const { mode: travelMode, minutes: travelMinutes } = fastestTravel(bestStore, transportModes);

@@ -1,7 +1,8 @@
 import { DEMO_PREFERENCES, RECIPES } from '../../src/data/mock/mockData';
 import { toggleDiet } from '../../src/models/preferences';
 import { restrictionViolations } from '../../src/models/violations';
-import { violationText } from '../../src/utils';
+import { violationText } from '../../src/i18n/format';
+import { sv } from '../../src/i18n/sv';
 
 const falukorv = RECIPES.find((r) => r.id === 'r-falukorv')!;
 
@@ -22,6 +23,6 @@ it('keeps "Inget särskilt" and the diets apart', () => {
 
 it('words a suspicion differently from a match', () => {
   const allergy = { kind: 'allergy' as const, restriction: 'Gluten' };
-  expect(violationText({ ...allergy, uncertain: false })).toBe('Innehåller gluten');
-  expect(violationText({ ...allergy, uncertain: true })).toBe('Kan innehålla gluten');
+  expect(violationText(sv, { ...allergy, uncertain: false })).toBe('Innehåller gluten');
+  expect(violationText(sv, { ...allergy, uncertain: true })).toBe('Kan innehålla gluten');
 });
