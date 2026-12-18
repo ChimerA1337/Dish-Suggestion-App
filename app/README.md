@@ -94,6 +94,33 @@ Valet gäller direkt och nollställs vid omstart, precis som övrig data.
    Under **Tema** väljs Ljust, Mörkt eller Systemets (förval, följer telefonen).
    Allt nollställs vid omstart så länge appen använder minnesdata.
 
+## Slå på inloggning
+
+Utan inställningar syns ingen inloggning alls. Med dem startar appen på en välkomstsida
+(e-post och 6-siffrig kod, eller **Prova utan konto**) och Profil får **Konto**. Skafferi,
+inköpslista och inställningar sparas ännu inte på kontot.
+
+Stegen (för Tim). Inget av detta är provat mot Supabase.
+
+1. **Nycklar för inloggningsbevis.** Supabase → Project Settings → JWT signing keys: välj
+   *Migrate JWT secret* och sedan *Rotate keys*, så att bevisen signeras med ES256. Servern
+   godtar inget annat.
+2. **Egen e-postserver.** Supabases inbyggda skickar bara till projektets egna medlemmar, högst 2
+   brev i timmen, och nya gratisprojekt kan inte ändra mallarna med den. Skaffa SMTP hos en
+   e-posttjänst (de kräver oftast en egen domän) och fyll i värd, port, användare, lösenord och
+   avsändaradress under Authentication → Emails → SMTP settings. Gränsen blir då 30 brev i timmen
+   och kan höjas under Rate Limits.
+3. **Kod i stället för länk.** Authentication → Email Templates: lägg in `{{ .Token }}` och ta
+   bort länken i både *Confirm sign up* och *Magic link or OTP*.
+4. **Kodens giltighetstid.** Authentication → Sign In / Providers → Email: sänk
+   *Email OTP expiration* från 3600 till t.ex. 600 sekunder.
+5. **Inställningar.** Kopiera `app/.env.example` till `app/.env` och fyll i projektets URL, den
+   *publishable* nyckeln (aldrig secret/service_role) och serverns adress (datorns adress i
+   nätet, inte `localhost`). Sätt `SUPABASE_URL` i `backend/.env`, starta servern med
+   `--host 0.0.0.0` och appen med `npx expo start -c`.
+
+Källor: Supabases guider *auth-smtp*, *auth-email-passwordless*, *rate-limits* och *signing-keys*.
+
 ## Peka appen mot den riktiga backend-servern senare
 
 All data går via repository-gränssnitten i `src/data/repositories.ts`. Skriv en
