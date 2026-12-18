@@ -1,5 +1,5 @@
 import React from 'react';
-import { Share, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, Share, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useI18n } from '../i18n';
 import { makeStyles, useTheme } from '../theme';
 import { useAccountViewModel, useAuthState } from '../viewmodels';
@@ -26,6 +26,12 @@ export function AccountSection({ onLogIn }: { onLogIn: () => void }) {
     if (data) await Share.share({ message: data, title: t.downloadData });
   };
 
+  const askSignOut = () =>
+    Alert.alert(t.logOut, t.logOutRemoves, [
+      { text: t.cancel, style: 'cancel' },
+      { text: t.logOut, style: 'destructive', onPress: () => void vm.signOut() },
+    ]);
+
   return (
     <View>
       <Text style={styles.title}>{t.account}</Text>
@@ -36,7 +42,7 @@ export function AccountSection({ onLogIn }: { onLogIn: () => void }) {
           <Text style={styles.text}>{t.signedInAs(email!)}</Text>
           <Text style={styles.text}>{t.notSyncedYet}</Text>
           {link(t.downloadData, download)}
-          {link(t.logOut, vm.signOut)}
+          {link(t.logOut, askSignOut)}
           {vm.deleteStep === 'closed' && link(t.deleteAccount, vm.askDelete, true)}
           {vm.deleteStep !== 'closed' && (
             <View style={styles.box}>

@@ -2,6 +2,9 @@ import { AccountApi, Authorized, AuthApi, TokenStore } from '../data/repositorie
 import { AuthError, Session } from '../models/auth';
 import { AuthService, AuthState } from './types';
 
+/** How long a verified code is remembered when creating the account failed. */
+const PENDING_MS = 5 * 60_000;
+
 export function createAuthService(auth: AuthApi, account: AccountApi, store: TokenStore): AuthService {
   let state: AuthState = { status: 'loading' };
   let accessToken: string | null = null;
@@ -9,14 +12,28 @@ export function createAuthService(auth: AuthApi, account: AccountApi, store: Tok
   // Rises when the user signs in or out, so that a slow answer cannot bring an old login back.
   let generation = 0;
   let refreshing: Promise<string> | null = null;
-  // Verified, but the account is not created yet; a used code cannot be verified again.
-  let pending: Session | null = null;
+  // Verified, but the account is not created yet; a used code cannot be verified again. Only
+  // the same address with the same code may use it, and only for a short while. The code is
+  // kept in memory alone, is never logged, and goes when the session does.
+  let pending: { email: string; code: string; session: Session; timer: ReturnType<typeof setTimeout> } | null = null;
+  // Rises when a login attempt is given up, so that a slow answer cannot finish it.
+  let attempt = 0;
   const listeners = new Set<() => void>();
 
   const set = (next: AuthState) => {
     state = next;
     listeners.forEach((listener) => listener());
   };
+
+  function dropPending() {
+    clearTimeout(pending?.timer);
+    pending = null;
+  }
+
+  function abandonSignIn() {
+    attempt++;
+    dropPending();
+  }
 
   async function keep(session: Session) {
     accessToken = session.accessToken;
@@ -26,7 +43,8 @@ export function createAuthService(auth: AuthApi, account: AccountApi, store: Tok
 
   async function forget(notice?: 'sessionEnded' | 'accountGone') {
     generation++;
-    accessToken = refreshToken = pending = null;
+    abandonSignIn();
+    accessToken = refreshToken = null;
     refreshing = null;
     await store.clear();
     set({ status: 'signedOut', notice });
@@ -103,20 +121,41 @@ export function createAuthService(auth: AuthApi, account: AccountApi, store: Tok
       return () => void listeners.delete(listener);
     },
     async restore() {
+      // Only at start. Later calls must not replace why the user was signed out.
+      if (state.status !== 'loading') return;
       const login = await store.get();
       refreshToken = login?.refreshToken ?? null;
       set(login ? { status: 'signedIn', email: login.email } : { status: 'signedOut' });
       // Finds out early about a revoked login; offline changes nothing.
       if (login) refresh().catch(() => {});
     },
-    requestCode: (email) => auth.requestCode(email.trim()),
+    async requestCode(email) {
+      abandonSignIn();
+      await auth.requestCode(email.trim());
+    },
+    abandonSignIn,
     async signIn(email, code) {
-      const address = email.trim();
-      const session =
-        pending?.email.toLowerCase() === address.toLowerCase() ? pending : await auth.verifyCode(address, code.trim());
-      pending = session;
-      await account.create(session.accessToken);
-      pending = null;
+      const address = email.trim().toLowerCase();
+      const typed = code.trim();
+      if (pending && pending.email !== address) dropPending();
+      const started = attempt;
+      const stillWanted = () => {
+        if (started !== attempt) throw new AuthError('sessionEnded');
+      };
+      const held = pending?.code === typed ? pending.session : null;
+      const session = held ?? (await auth.verifyCode(email.trim(), typed));
+      stillWanted();
+      try {
+        await account.create(session.accessToken);
+      } catch (error) {
+        if (!held && started === attempt) {
+          dropPending();
+          pending = { email: address, code: typed, session, timer: setTimeout(dropPending, PENDING_MS) };
+        }
+        throw error;
+      }
+      stillWanted();
+      dropPending();
       generation++;
       refreshing = null;
       await keep(session);

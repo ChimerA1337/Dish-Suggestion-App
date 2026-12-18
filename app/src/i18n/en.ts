@@ -130,6 +130,7 @@ export const en: Messages = {
   account: 'Account',
   logIn: 'Log in',
   logOut: 'Log out',
+  logOutRemoves: 'The pantry, shopping list and your choices on this phone will be removed. They are not saved to the account.',
   loginIntro: 'Type your email address and we will send you a code. No password needed.',
   emailPlaceholder: 'you@example.com',
   sendCode: 'Send code',
@@ -143,7 +144,7 @@ export const en: Messages = {
   downloadData: 'Download my data',
   deleteAccount: 'Delete account',
   deleteExplanation:
-    'This is erased from our server and cannot be brought back: your account (email address and name), your settings, pantry, shopping list, and your receipts and prices. What the app shows on this phone is not affected. Your email address stays with our login service, Supabase.',
+    'This is erased from our server and cannot be brought back: your account (email address and name), your settings, pantry, shopping list, and your receipts and prices. What the app holds on this phone is removed too. Your email address stays with our login service, Supabase.',
   sendDeleteCode: 'Send a code to delete',
   confirmDelete: 'Delete the account for good',
   cancel: 'Cancel',

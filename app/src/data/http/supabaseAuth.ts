@@ -1,11 +1,40 @@
 import { AuthError, AuthErrorCode, Session } from '../../models/auth';
 import { AuthApi } from '../repositories';
 import { AuthConfig } from './authConfig';
-import { Fetch, jsonBody, request } from './request';
+import { Answer, Fetch, jsonBody, request } from './request';
+
+// The auth server's words for "this refresh token will never work again".
+const DEAD_TOKEN = [
+  'refresh_token_not_found',
+  'refresh_token_already_used',
+  'session_not_found',
+  'session_expired',
+  'user_not_found',
+  'user_banned',
+];
+
+// Only an answer about what was sent may count as a rejection: a server error must never
+// sign anyone out.
+const aboutWhatWasSent = (answer: Answer) => [400, 401, 403, 422].includes(answer.status);
+
+// Signing out needs more: a proxy or a changed publishable key also answers 401 or 403.
+function refreshTokenIsDead(answer: Answer): boolean {
+  const body = jsonBody(answer);
+  return (
+    aboutWhatWasSent(answer) &&
+    (DEAD_TOKEN.includes(body?.error_code ?? body?.code) || body?.error === 'invalid_grant')
+  );
+}
 
 /** Supabase Auth over its REST API, with email codes. */
 export function createSupabaseAuth(config: AuthConfig, fetcher: Fetch = fetch): AuthApi {
-  async function post(path: string, body: object, rejected: AuthErrorCode, token?: string): Promise<any> {
+  async function post(
+    path: string,
+    body: object,
+    rejected: AuthErrorCode,
+    token?: string,
+    isRejection = aboutWhatWasSent,
+  ): Promise<any> {
     const response = await request(fetcher, `${config.supabaseUrl}/auth/v1/${path}`, {
       method: 'POST',
       headers: {
@@ -16,9 +45,7 @@ export function createSupabaseAuth(config: AuthConfig, fetcher: Fetch = fetch): 
       body: JSON.stringify(body),
     });
     if (response.status === 429) throw new AuthError('rateLimited');
-    // Only an answer about what was sent may count as a rejection: a server error must
-    // never sign anyone out.
-    if ([400, 401, 403, 422].includes(response.status)) throw new AuthError(rejected);
+    if (isRejection(response)) throw new AuthError(rejected);
     if (!response.ok) throw new AuthError('server');
     return jsonBody(response);
   }
@@ -36,7 +63,10 @@ export function createSupabaseAuth(config: AuthConfig, fetcher: Fetch = fetch): 
       return session(await post('verify', { type: 'email', email, token: code }, 'wrongCode'));
     },
     async refresh(refreshToken) {
-      return session(await post('token?grant_type=refresh_token', { refresh_token: refreshToken }, 'sessionEnded'));
+      const body = { refresh_token: refreshToken };
+      return session(
+        await post('token?grant_type=refresh_token', body, 'sessionEnded', undefined, refreshTokenIsDead),
+      );
     },
     async logout(accessToken) {
       await post('logout?scope=local', {}, 'sessionEnded', accessToken);

@@ -1,12 +1,13 @@
 import { parseAuthConfig } from '../../src/data/http/authConfig';
-import { CODE, fakeAuth } from './fakeServer';
+import { AuthService } from '../../src/services/types';
+import { CODE, fakeAuth, fakeServer } from './fakeServer';
 
 const EMAIL = 'anna@example.se';
 const REFRESH = 'POST /auth/v1/token?grant_type=refresh_token';
 const CREATE = 'POST /api/account';
 
-async function signedIn() {
-  const ctx = fakeAuth();
+async function signedIn(server = fakeServer()) {
+  const ctx = fakeAuth(server);
   await ctx.auth.restore();
   await ctx.auth.requestCode(EMAIL);
   await ctx.auth.signIn(EMAIL, CODE);
@@ -155,6 +156,151 @@ describe('the account', () => {
     const error = await auth.exportData().catch((e) => e);
     expect(`${error.message} ${error.stack} ${JSON.stringify(error)}`).not.toMatch(/access-\d|refresh-\d/);
     expect(logs.flatMap((l) => l.mock.calls)).toEqual([]);
+    jest.restoreAllMocks();
+  });
+});
+
+describe('a code that was right while creating the account failed', () => {
+  const VERIFY = 'POST /auth/v1/verify';
+
+  async function failedCreate() {
+    const ctx = fakeAuth();
+    await ctx.auth.restore();
+    ctx.server.failing[CREATE] = 503;
+    expect(await code(ctx.auth.signIn(EMAIL, CODE))).toBe('server');
+    ctx.server.failing = {};
+    return ctx;
+  }
+
+  it('does not let any other code in', async () => {
+    const { auth, store } = await failedCreate();
+    expect(await code(auth.signIn(EMAIL, '000000'))).toBe('wrongCode');
+    expect(auth.state().status).toBe('signedOut');
+    expect(store.current()).toBeNull();
+  });
+
+  it.each([
+    ['a new code is asked for', (auth: AuthService) => auth.requestCode(EMAIL)],
+    ['another address is tried', (auth: AuthService) => code(auth.signIn('bo@example.se', '000000'))],
+    ['the login is abandoned', async (auth: AuthService) => auth.abandonSignIn()],
+  ])('is verified again after %s', async (_, leave) => {
+    const { auth, server } = await failedCreate();
+    await leave(auth);
+    const before = server.count(VERIFY);
+    await auth.signIn(EMAIL, CODE);
+    expect(server.count(VERIFY)).toBe(before + 1);
+  });
+
+  it('is forgotten after a few minutes', async () => {
+    jest.useFakeTimers();
+    try {
+      const { auth, server } = fakeAuth();
+      await auth.restore();
+      server.failing[CREATE] = 503;
+      const first = code(auth.signIn(EMAIL, CODE));
+      await jest.advanceTimersByTimeAsync(50);
+      expect(await first).toBe('server');
+      server.failing = {};
+      await jest.advanceTimersByTimeAsync(5 * 60_000);
+      const second = auth.signIn(EMAIL, CODE);
+      await jest.advanceTimersByTimeAsync(50);
+      await second;
+      expect(server.count(VERIFY)).toBe(2);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('does not sign in when the login is abandoned while on its way', async () => {
+    const { auth, store } = fakeAuth();
+    await auth.restore();
+    const result = code(auth.signIn(EMAIL, CODE));
+    auth.abandonSignIn();
+    expect(await result).toBe('sessionEnded');
+    expect(auth.state().status).toBe('signedOut');
+    expect(store.current()).toBeNull();
+  });
+});
+
+describe('what signs the user out', () => {
+  it.each([
+    [403, '<html>Blocked by the proxy</html>'],
+    [401, '{"message":"Invalid API key"}'],
+    [400, '{"code":400,"error_code":"validation_failed"}'],
+  ])('is not a %s about something else: %s', async (status, body) => {
+    const { auth, server, store } = await signedIn(refreshAnswers(status, body));
+    server.expireAccessTokens();
+    expect(await code(auth.exportData())).toBe('server');
+    expect(auth.state().status).toBe('signedIn');
+    expect(store.current()).not.toBeNull();
+  });
+
+  it.each([
+    [400, '{"code":400,"error_code":"refresh_token_already_used"}'],
+    [403, '{"error_code":"session_not_found"}'],
+    [400, '{"error":"invalid_grant","error_description":"Invalid Refresh Token"}'],
+  ])('is a %s that names the refresh token: %s', async (status, body) => {
+    const { auth, server } = await signedIn(refreshAnswers(status, body));
+    server.expireAccessTokens();
+    expect(await code(auth.exportData())).toBe('sessionEnded');
+    expect(auth.state().status).toBe('signedOut');
+  });
+
+  it('keeps saying why after the app is drawn again', async () => {
+    const { auth, server } = await signedIn();
+    server.deleteAccountElsewhere(EMAIL);
+    await code(auth.exportData());
+    await auth.restore();
+    expect(auth.state()).toEqual({ status: 'signedOut', notice: 'accountGone' });
+  });
+});
+
+/** A server whose refresh is turned away with this reply. */
+function refreshAnswers(status: number, body: string) {
+  const server = fakeServer();
+  const real = server.fetch;
+  server.fetch = (async (input: string, init: RequestInit) =>
+    input.includes('grant_type=refresh_token')
+      ? { ok: false, status, text: async () => body }
+      : real(input, init)) as unknown as typeof fetch;
+  return server;
+}
+
+describe('addresses and keys', () => {
+  const url = 'https://x.supabase.co';
+  const key = 'sb_publishable_x';
+
+  it.each([
+    'http://localhost:8000',
+    'http://127.0.0.1:8000',
+    'http://10.0.0.5',
+    'http://172.20.1.1:8000',
+    'http://192.168.1.2:8000',
+    'https://api.example.se',
+  ])('allows %s', (api) => {
+    expect(parseAuthConfig(url, key, api)).not.toBeNull();
+  });
+
+  it.each([
+    'http://api.example.se',
+    'http://8.8.8.8',
+    'http://172.32.0.1',
+    'http://192.168.1.2.example.se',
+    'http://10.0.0.1@example.se',
+    'ftp://192.168.1.2',
+    'api.example.se',
+  ])('refuses %s, as API and as Supabase address', (address) => {
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(parseAuthConfig(url, key, address)).toBeNull();
+    expect(parseAuthConfig(address, key, url)).toBeNull();
+    jest.restoreAllMocks();
+  });
+
+  it('warns about a secret key by the name of the setting, without its value', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(parseAuthConfig(url, 'sb_secret_abc123', url)).toBeNull();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY'));
+    expect(JSON.stringify(warn.mock.calls)).not.toContain('abc123');
     jest.restoreAllMocks();
   });
 });

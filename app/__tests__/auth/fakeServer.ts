@@ -23,6 +23,8 @@ export function fakeServer() {
     calls: [] as string[],
     accounts,
     offline: false,
+    /** Routes that answer only when this resolves. */
+    holding: {} as Record<string, Promise<void>>,
     /** Status to answer with instead, by route. */
     failing: {} as Record<string, number>,
     expireAccessTokens: () => access.clear(),
@@ -33,6 +35,7 @@ export function fakeServer() {
       const route = `${init.method} ${input.replace(/^https?:\/\/[^/]+/, '')}`;
       server.calls.push(route);
       await new Promise((resolve) => setTimeout(resolve, 1));
+      await server.holding[route];
       if (server.offline) throw new TypeError('Network request failed');
       const reply = (status: number, body: unknown = {}) => ({
         ok: status < 300,
@@ -54,7 +57,7 @@ export function fakeServer() {
       if (route === 'POST /auth/v1/token?grant_type=refresh_token') {
         const email = refresh.get(body.refresh_token);
         refresh.delete(body.refresh_token); // one use only
-        return email ? session(email) : reply(400);
+        return email ? session(email) : reply(400, { code: 400, error_code: 'refresh_token_not_found' });
       }
       if (route === 'POST /auth/v1/logout?scope=local') return reply(204);
 

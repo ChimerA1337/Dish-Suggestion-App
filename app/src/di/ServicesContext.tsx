@@ -1,9 +1,9 @@
-import React, { createContext, ReactNode, useContext, useMemo } from 'react';
+import React, { createContext, ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 import { createAccountApi } from '../data/http/accountApi';
 import { envAuthConfig } from '../data/http/authConfig';
 import { secureTokenStore } from '../data/http/secureTokenStore';
 import { createSupabaseAuth } from '../data/http/supabaseAuth';
-import { createMockRepositories } from '../data/mock/mockRepositories';
+import { createMockRepositories, EMPTY_SEED } from '../data/mock/mockRepositories';
 import { createAuthService } from '../services/createAuthService';
 import { createServices } from '../services/createServices';
 import { Services } from '../services/types';
@@ -15,12 +15,36 @@ export function createDefaultServices(): Services {
   const config = envAuthConfig();
   const auth =
     config && createAuthService(createSupabaseAuth(config), createAccountApi(config), secureTokenStore);
-  return createServices(createMockRepositories(), auth);
+  return createServices(
+    createMockRepositories(),
+    auth && { auth, emptyRepositories: () => createMockRepositories(EMPTY_SEED) },
+  );
 }
 
 export function ServicesProvider({ services, children }: { services?: Services; children: ReactNode }) {
-  const value = useMemo(() => services ?? createDefaultServices(), [services]);
-  return <ServicesContext.Provider value={value}>{children}</ServicesContext.Provider>;
+  const first = useMemo(() => services ?? createDefaultServices(), [services]);
+  const [user, setUser] = useState({ services: first, number: 0 });
+
+  // Someone else may use the phone next: every sign-out, asked for or not, starts over.
+  useEffect(() => {
+    const { auth } = first;
+    if (!auth) return;
+    let before = auth.state().status;
+    return auth.subscribe(() => {
+      const now = auth.state().status;
+      if (before === 'signedIn' && now === 'signedOut') {
+        setUser((u) => ({ services: u.services.forNextUser?.() ?? u.services, number: u.number + 1 }));
+      }
+      before = now;
+    });
+  }, [first]);
+
+  // The key throws away everything the screens held about the last user.
+  return (
+    <ServicesContext.Provider key={user.number} value={user.services}>
+      {children}
+    </ServicesContext.Provider>
+  );
 }
 
 /** The only way view models reach data. Throws if no ServicesProvider is mounted. */

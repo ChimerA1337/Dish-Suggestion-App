@@ -101,6 +101,8 @@ export interface AuthService {
   requestCode(email: string): Promise<void>;
   /** Verifies the code and creates the account if it does not exist. */
   signIn(email: string, code: string): Promise<void>;
+  /** The login screen was left or the address changed: forget any half finished login. */
+  abandonSignIn(): void;
   signOut(): Promise<void>;
   exportData(): Promise<string>;
   /** For the HTTP repositories. */
@@ -112,6 +114,11 @@ export interface AuthService {
 export interface Services {
   /** Null when login is not configured: then the app shows no login at all. */
   auth: AuthService | null;
+  /**
+   * Services with no user data, for after a sign-out: nothing held or still on its way from
+   * the last user can reach them. Theme and language, which belong to the phone, stay.
+   */
+  forNextUser?: () => Services;
   suggestions: SuggestionService;
   pantry: PantryService;
   stores: StoreService;

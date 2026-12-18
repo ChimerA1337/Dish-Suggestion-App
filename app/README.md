@@ -119,6 +119,14 @@ Stegen (för Tim). Inget av detta är provat mot Supabase.
    nätet, inte `localhost`). Sätt `SUPABASE_URL` i `backend/.env`, starta servern med
    `--host 0.0.0.0` och appen med `npx expo start -c`.
 
+**Allt som heter `EXPO_PUBLIC_…` byggs in i appen** och kan läsas av alla som har den. Lägg
+aldrig en hemlig nyckel där. Har det hänt, byt nyckeln i Supabase: det räcker inte att ta bort
+raden. Adresserna måste börja med `https://`; `http://` godtas bara för `localhost` och privata
+nätverksadresser. Annars stängs inloggningen av och utvecklingsloggen säger vilken inställning.
+
+När någon loggar ut, blir utloggad eller tar bort kontot rensas skafferiet, inköpslistan och
+valen på telefonen, och nästa person får svara på allergifrågorna själv. Tema och språk finns kvar.
+
 Källor: Supabases guider *auth-smtp*, *auth-email-passwordless*, *rate-limits* och *signing-keys*.
 
 ## Peka appen mot den riktiga backend-servern senare

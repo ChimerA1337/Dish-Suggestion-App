@@ -111,6 +111,7 @@ export const sv = {
   account: 'Konto',
   logIn: 'Logga in',
   logOut: 'Logga ut',
+  logOutRemoves: 'Skafferiet, inköpslistan och dina val på den här telefonen tas bort. De är inte sparade på kontot.',
   loginIntro: 'Skriv din e-postadress så skickar vi en kod. Du behöver inget lösenord.',
   emailPlaceholder: 'din@adress.se',
   sendCode: 'Skicka kod',
@@ -124,7 +125,7 @@ export const sv = {
   downloadData: 'Ladda ner mina uppgifter',
   deleteAccount: 'Ta bort kontot',
   deleteExplanation:
-    'Detta raderas från vår server och går inte att få tillbaka: ditt konto (e-postadress och namn), dina inställningar, ditt skafferi, din inköpslista och dina kvitton och priser. Det som visas i appen på den här telefonen påverkas inte. Din e-postadress finns kvar hos vår inloggningstjänst Supabase.',
+    'Detta raderas från vår server och går inte att få tillbaka: ditt konto (e-postadress och namn), dina inställningar, ditt skafferi, din inköpslista och dina kvitton och priser. Även det som finns i appen på den här telefonen tas bort. Din e-postadress finns kvar hos vår inloggningstjänst Supabase.',
   sendDeleteCode: 'Skicka en kod för att ta bort',
   confirmDelete: 'Ta bort kontot för gott',
   cancel: 'Avbryt',

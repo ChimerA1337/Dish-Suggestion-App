@@ -31,6 +31,14 @@ export interface MockSeed {
   languagePreference?: LanguagePreference;
 }
 
+/** A phone nobody has used: nothing about a user, and the allergy questions not answered. */
+export const EMPTY_SEED: MockSeed = {
+  pantry: [],
+  user: { ...DEMO_USER, id: 'user-new', name: '' },
+  preferences: { ...DEMO_PREFERENCES, cuisines: [], dislikes: [], allergies: [], dietary: [] },
+  onboarded: false,
+};
+
 export interface MockOptions {
   /** Artificial latency multiplier; 0 in tests. */
   latency?: number;

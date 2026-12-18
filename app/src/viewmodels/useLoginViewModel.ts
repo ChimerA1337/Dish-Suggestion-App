@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useServices } from '../di/ServicesContext';
 import type { TextKey } from '../i18n/messages';
 import { authErrorText } from './authErrors';
@@ -14,6 +14,9 @@ export function useLoginViewModel() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<TextKey | null>(null);
   const running = useRef(false);
+
+  // Leaving the screen gives up a half finished login.
+  useEffect(() => () => auth?.abandonSignIn(), [auth]);
 
   /** One call at a time: a code can only be used once. */
   const run = useCallback(async (action: () => Promise<void>) => {
@@ -49,9 +52,11 @@ export function useLoginViewModel() {
   }, [auth, email, code, run]);
 
   const changeEmail = useCallback(() => {
+    auth?.abandonSignIn();
+    setCode('');
     setCodeSent(false);
     setError(null);
-  }, []);
+  }, [auth]);
 
   return { email, setEmail, code, setCode, codeSent, busy, error, sendCode, signIn, changeEmail };
 }

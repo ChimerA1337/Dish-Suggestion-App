@@ -149,17 +149,32 @@ export function createLanguageService(repos: Repositories): LanguageService {
   };
 }
 
+/** What the app needs when it has a login. */
+export interface Account {
+  auth: AuthService;
+  /** Repositories with nothing about any user in them. */
+  emptyRepositories: () => Repositories;
+}
+
 /** Composition root for services: wires every use case to the given repositories. */
-export function createServices(repos: Repositories, auth: AuthService | null = null): Services {
+export function createServices(
+  repos: Repositories,
+  account?: Account | null,
+  device: Pick<Services, 'theme' | 'language'> = {
+    theme: createThemeService(repos),
+    language: createLanguageService(repos),
+  },
+): Services {
   return {
-    auth,
+    auth: account?.auth ?? null,
+    ...(account && { forNextUser: () => createServices(account.emptyRepositories(), account, device) }),
     suggestions: createSuggestionService(repos),
     pantry: createPantryService(repos),
     stores: createStoreService(repos),
     recipes: createRecipeService(repos),
     shoppingList: createShoppingListService(repos),
     profile: createProfileService(repos),
-    theme: createThemeService(repos),
-    language: createLanguageService(repos),
+    theme: device.theme,
+    language: device.language,
   };
 }
