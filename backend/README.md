@@ -12,7 +12,8 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
 cp .env.example .env          # set DATABASE_URL, see Database below
-alembic upgrade head           # postgis extension, tables, row level security
+alembic upgrade head           # postgis extension, tables, row level security. Never on Tim's
+                               # Supabase database without his OK
 python -m seed.seed_sweden     # demo stores/products/recipes/user; safe to repeat
 uvicorn app.main:app --reload --port 8000
 ```
@@ -44,6 +45,60 @@ Docker URL in `.env.example`.
 - **Connections.** One process uses at most 7 (`pool_options` in `app/db.py`), because the pooler
   allows about 15 on a small plan.
 
+## Prices
+
+Every price has a source (`seed`, `feed`, `receipt` or `manual`) and the day it was seen. Import them
+from a CSV file:
+
+```bash
+python -m app.jobs.import_prices prices.csv --source feed                    # or manual
+python -m app.jobs.import_prices receipt.csv --source receipt --user USER_ID
+```
+
+```csv
+chain,name,price_sek,observed_on,price_unit,unit_size,store_id,external_id
+willys,Smör Normalsaltat,62.90,2026-12-18,pack,500g,willys-sodermalm,
+willys,Gul Lök,19.90,2026-12-18,kg,,,
+```
+
+The first four columns are required. `price_unit` is `pack` (the default), or `kg` / `l` for loose
+goods. The other columns are the fields of `PriceRecord` in `app/jobs/import_prices.py`.
+
+- **Without `store_id` it is the chain's online price.** Suggestions offer it at that chain's nearby
+  stores with `price_scope: "online"`, to be shown as "onlinepris". A price from the store itself wins.
+- **Running a file twice changes nothing**, and after a crash the next run continues. A new day adds
+  a row, so the history is kept. Bad rows are skipped and listed, and the command then exits with 1.
+  If a file has two prices for the same product, store and day, the first is kept and the second
+  listed. The file must be UTF-8; otherwise nothing is saved.
+- **Receipt prices are private** to their user and are deleted with the user. So is a product that only
+  a receipt told us about: other users get 404 for it, as for an id that does not exist.
+- **The newest row decides a product's name and size**, except that a receipt never changes a product
+  that others see. Old prices are then judged by the new size, because prices do not store a size.
+- **The seed's made-up products and prices are hidden** unless `SHOW_DEMO_PRICES=true`. Even then real
+  prices come first. A feed price is shown for 7 days, receipt and manual prices for 60.
+- **Without a valid price there is no price**: `price_sek` is null, and so are the totals, because
+  they would be too low.
+- **Products find their ingredient by name** (`app/ingredients.py`). A name with a word it does not
+  know becomes `unsure` in `ingredient_products` and is not used until someone sets it to
+  `confirmed`. The command prints how many matched. Never use this to judge allergies.
+
+## Login
+
+Every route with user data needs a Supabase access token (`Authorization: Bearer ...`) and takes the
+user from it (`app/auth.py`). Only stores, products and health are open. Set `SUPABASE_URL`; without
+it those routes answer 503, and so they do when Supabase's public keys cannot be fetched. Keys are
+renewed every 5 minutes and used for at most an hour. There is no way around login for development. In
+tests, the `client` fixture is logged in as the demo user, and `as_user(id)` makes headers for another
+user.
+
+The app calls `POST /api/account` after every login: it creates the account, or saves the login's new
+email address. An address that another account has is never moved. What must be set in Supabase, and
+checked there when login is turned on: `HANDOFF.md`.
+
+A new route with user data takes `user: CurrentUser`, and checks that rows it looks up by id belong
+to that user. `tests/test_auth.py` fails if a route answers without a token and is not in its
+`PUBLIC` list.
+
 ## Endpoints
 
 | Method | Path | Description |
@@ -53,12 +108,15 @@ Docker URL in `.env.example`.
 | GET | `/api/stores/nearby?lat&lon&max_travel_min&transport` | PostGIS `ST_DWithin` on `geography`, returns `distance_km` + `travel_time_min` estimate (walk/bike/car/transit) |
 | GET | `/api/products/search?q&chain&store_id` | Product search, optional chain filter, prices per store |
 | GET | `/api/products/{id}` | Product detail with all prices |
-| GET/POST | `/api/pantry?user_id` | List / add pantry items |
-| GET | `/api/pantry/expiring?user_id&days=3` | Items expiring within N days |
+| POST | `/api/account` | Call after every login: creates the account or updates its email |
+| GET | `/api/account/export` | Everything we store about the user |
+| DELETE | `/api/account` | Delete all of it; needs a login from the last 10 minutes |
+| GET/POST | `/api/pantry` | List / add pantry items |
+| GET | `/api/pantry/expiring?days=3` | Items expiring within N days |
 | PUT/DELETE | `/api/pantry/{id}` | Update / delete pantry item |
-| GET/PUT | `/api/preferences?user_id` | Read / upsert preferences (allergies, dislikes, dietary, cuisine_scores, budgets in SEK, home location, transport) |
+| GET/PUT | `/api/preferences` | Read / upsert preferences (allergies, dislikes, dietary, cuisine_scores, budgets in SEK, home location, transport) |
 | POST | `/api/suggestions` | Build the matching payload and score it (see below) |
-| GET/POST | `/api/shopping-lists?user_id` | Lists |
+| GET/POST | `/api/shopping-lists` | Lists |
 | GET/PUT/DELETE | `/api/shopping-lists/{id}` | One list with items |
 | POST | `/api/shopping-lists/{id}/items` | Add item |
 | PUT/DELETE | `/api/shopping-lists/{id}/items/{item_id}` | Check off / remove item |
@@ -81,7 +139,7 @@ ingredients, and per-store offers) and sends it to the matching engine at
   "candidates": [{
     "recipe_id": "r1", "title": "Köttbullar med potatismos", "time_min": 40, "servings": 4, "tags": ["svensk"],
     "ingredients": [{"name": "köttfärs", "amount": 500, "unit": "g", "optional": false}],
-    "offers": [{"store_id": "willys-sodermalm", "ingredient": "köttfärs", "price_sek": 59.9, "in_stock": true}]
+    "offers": [{"store_id": "willys-sodermalm", "ingredient": "köttfärs", "price_sek": 59.9, "in_stock": true, "price_source": "manual", "price_scope": "store", "price_date": "2026-12-18"}]
   }]
 }
 ```
@@ -91,19 +149,18 @@ If the engine is unreachable, the backend computes the same response shape
 inline with a simple weighted fallback and returns `"fallback": true`.
 The fallback imports its allergy and diet rules from `matching/`, so deploy `matching/` next to
 `backend/`; the server will not start without it.
+Engines may ignore the last three fields of an offer; the backend adds them to `missing` afterwards.
 Top suggestions are persisted to the `suggestions` table either way.
 
 ## Store chain adapters (`app/adapters/`)
 
-- `axfood.py` — **real** adapter for the public Axfood JSON API shared by
-  `willys.se` and `hemkop.se` (only the base URL differs; see
-  `AXFOOD_BASE_URL` / `HEMKOP_BASE_URL`). Endpoints per the community
-  willys-mcp project: `GET /search?q=`, `GET /search/campaigns/online?q={storeId}`,
-  `GET /axfood/rest/p/{code}`, `GET /axfood/rest/store?...` (registry),
-  `GET /axfood/rest/csrf-token` for POSTs. Anonymous mode returns
-  default-store prices; store-scoped campaigns take the store id explicitly.
-- `ica.py`, `coop.py` — stubs raising `NotImplementedError`; see
-  `docs/sweden-data-sources.md` for available sources (researcher agent).
+**Switched off.** `require_permission` in `base.py` refuses every request to a chain that is not
+named in `ALLOW_CHAIN_REQUESTS`. Set it only with permission from the chain; Hemköp's terms allow
+only personal use, and Willys' are unread (`docs/sweden-data-sources.md`, section 0).
+
+- `axfood.py` — the JSON API behind `willys.se` and `hemkop.se` (only the base URL differs). Nothing
+  in the app uses it.
+- `ica.py`, `coop.py` — stubs raising `NotImplementedError`.
 - `__init__.py` — `get_adapter(chain)` registry.
 
 ## Env vars (see `.env.example`)
@@ -112,8 +169,13 @@ Top suggestions are persisted to the `suggestions` table either way.
 | --- | --- | --- |
 | `DATABASE_URL` | `postgresql+psycopg://dish:dish@localhost:5432/dishdb` | DB connection |
 | `POSTGRES_USER/PASSWORD/DB/PORT` | `dish/dish/dishdb/5432` | docker-compose DB |
+| `SUPABASE_URL` | empty | `https://PROJECT_REF.supabase.co`, to check login tokens |
+| `SHOW_DEMO_PRICES` | `false` | show the seed's made-up products and prices |
+| `DEBUG` | `false` | sends tracebacks to the client; only on your own computer |
 | `MATCHING_URL` | `http://localhost:8100` | matching engine base URL |
 | `MATCHING_TIMEOUT_S` | `3.0` | timeout before inline fallback kicks in |
+| `ALLOW_CHAIN_REQUESTS` | empty | chains we may call, e.g. `willys,hemkop`; only with their permission |
+| `COOP_EXT_KEY`, `COOP_STORE_KEY` | empty | Coop's API keys, not used until Coop agrees |
 | `AXFOOD_BASE_URL` | `https://www.willys.se` | Axfood API base (willys) |
 | `HEMKOP_BASE_URL` | `https://www.hemkop.se` | Axfood API base (hemkop) |
 | `AXFOOD_STORE_ID` | empty | default Axfood store id |
@@ -131,9 +193,15 @@ backend/
     models.py          SQLAlchemy models (GeographyPoint = PostGIS geography(Point,4326))
     schemas.py         pydantic request/response schemas
     matching_client.py POST /score client + inline fallback scorer
+    auth.py            who is calling, from the Supabase token
+    ingredients.py     ingredient names, and which product is which ingredient
     services/geo.py    ST_DWithin on PostGIS, haversine fallback elsewhere
-    routers/           health, stores, products, pantry, preferences, suggestions, shopping_list
-    adapters/          base ChainAdapter, axfood (real), ica/coop (stubs), registry
+    services/prices.py what missing ingredients cost at nearby stores
+    jobs/              import_prices
+    services/products.py which products and prices a user may see
+    services/account.py  export and delete everything about a user
+    routers/           health, account, stores, products, pantry, preferences, suggestions, shopping_list
+    adapters/          base ChainAdapter, axfood (switched off), ica/coop (stubs), registry
   alembic/             migration env + versions/
   seed/seed_sweden.py  Swedish demo data (python -m seed.seed_sweden)
   tests/               pytest + TestClient on SQLite

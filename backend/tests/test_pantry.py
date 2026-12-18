@@ -1,17 +1,15 @@
 from datetime import date, timedelta
 
 
-def test_pantry_crud_and_expiring(client, demo_user_id):
-    uid = demo_user_id
-
+def test_pantry_crud_and_expiring(client):
     # Seeded demo pantry should be listed.
-    resp = client.get("/api/pantry", params={"user_id": uid})
+    resp = client.get("/api/pantry")
     assert resp.status_code == 200
     names = {i["name"] for i in resp.json()}
     assert {"mjölk", "ägg", "potatis", "köttfärs", "krossade tomater"} <= names
 
     # Expiring within 3 days: mjölk (1d) and köttfärs (2d), not potatis (10d).
-    resp = client.get("/api/pantry/expiring", params={"user_id": uid, "days": 3})
+    resp = client.get("/api/pantry/expiring", params={"days": 3})
     assert resp.status_code == 200
     expiring = {i["name"] for i in resp.json()}
     assert "mjölk" in expiring
@@ -26,7 +24,7 @@ def test_pantry_crud_and_expiring(client, demo_user_id):
         "expiry_date": (date.today() + timedelta(days=2)).isoformat(),
         "source": "manual",
     }
-    resp = client.post("/api/pantry", params={"user_id": uid}, json=payload)
+    resp = client.post("/api/pantry", json=payload)
     assert resp.status_code == 201
     item = resp.json()
     assert item["name"] == "havregryn"
@@ -34,7 +32,7 @@ def test_pantry_crud_and_expiring(client, demo_user_id):
     item_id = item["id"]
 
     # It now shows up in expiring?days=3.
-    resp = client.get("/api/pantry/expiring", params={"user_id": uid, "days": 3})
+    resp = client.get("/api/pantry/expiring", params={"days": 3})
     assert "havregryn" in {i["name"] for i in resp.json()}
 
     # Update.
@@ -47,19 +45,8 @@ def test_pantry_crud_and_expiring(client, demo_user_id):
     # Delete.
     resp = client.delete(f"/api/pantry/{item_id}")
     assert resp.status_code == 204
-    resp = client.get("/api/pantry", params={"user_id": uid})
+    resp = client.get("/api/pantry")
     assert "havregryn" not in {i["name"] for i in resp.json()}
-
-
-def test_pantry_unknown_user_404(client):
-    resp = client.get("/api/pantry", params={"user_id": "no-such-user"})
-    assert resp.status_code == 200  # empty list is fine
-    resp = client.post(
-        "/api/pantry",
-        params={"user_id": "no-such-user"},
-        json={"name": "mjölk", "quantity": 1, "unit": "l"},
-    )
-    assert resp.status_code == 404
 
 
 def test_pantry_item_404(client):

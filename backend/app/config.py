@@ -24,7 +24,8 @@ class Settings(BaseSettings):
 
     app_name: str = "Dish Suggestion App"
     app_version: str = "0.1.0"
-    debug: bool = True
+    # Sends tracebacks to the client. Never on a server that others can reach.
+    debug: bool = False
 
     # PostgreSQL + PostGIS (docker-compose.yml). Tests override with SQLite.
     database_url: str = "postgresql+psycopg://dish:dish@localhost:5432/dishdb"
@@ -33,6 +34,9 @@ class Settings(BaseSettings):
     # Pure-Python matching engine (matching/), contract: POST /score
     matching_url: str = "http://localhost:8100"
     matching_timeout_s: float = 3.0
+
+    # Show the made-up products and prices from seed/seed_sweden.py. Only for demos.
+    show_demo_prices: bool = False
 
     # Chains we may send requests to, e.g. "willys,hemkop". Empty: none. Only fill this in with
     # permission from the chain, see docs/sweden-data-sources.md.

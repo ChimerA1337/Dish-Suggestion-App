@@ -89,19 +89,18 @@ def test_every_seed_ingredient_has_a_case_for_every_restriction():
         ({"allergies": ["Laktos"]}, {"pasta-aglio-e-olio"}),
         ({"allergies": ["Skaldjur", "Ägg", "Gluten"]}, {"lax-i-ugn"}),
         ({"dietary": ["Vegetariskt"]}, {"pasta-aglio-e-olio", "pannkakor"}),
-        # Plain "pasta" may be fresh, with egg.
-        ({"dietary": ["Veganskt"]}, set()),
+        ({"dietary": ["Veganskt"]}, {"pasta-aglio-e-olio"}),
     ],
     ids=["gluten", "laktos", "several", "vegetariskt", "veganskt"],
 )
 def test_suggestions_endpoint_never_returns_a_restricted_recipe(
-    client, demo_user_id, change, expected
+    client, change, expected
 ):
-    url = f"/api/preferences?user_id={demo_user_id}"
+    url = "/api/preferences"
     before = client.get(url).json()
     try:
         assert client.put(url, json=change).status_code == 200
-        resp = client.post("/api/suggestions", json={"user_id": demo_user_id, "limit": 10})
+        resp = client.post("/api/suggestions", json={"limit": 10})
         assert resp.status_code == 200
         assert {r["recipe_id"] for r in resp.json()["ranked"]} == expected
     finally:

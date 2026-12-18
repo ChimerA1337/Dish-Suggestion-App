@@ -1,9 +1,7 @@
-def test_shopping_list_crud(client, demo_user_id):
-    uid = demo_user_id
-
+def test_shopping_list_crud(client):
     # Create list.
     resp = client.post(
-        "/api/shopping-lists", params={"user_id": uid}, json={"name": "Veckohandling"}
+        "/api/shopping-lists", json={"name": "Veckohandling"}
     )
     assert resp.status_code == 201
     lst = resp.json()
@@ -12,7 +10,7 @@ def test_shopping_list_crud(client, demo_user_id):
     list_id = lst["id"]
 
     # Listed for the user.
-    resp = client.get("/api/shopping-lists", params={"user_id": uid})
+    resp = client.get("/api/shopping-lists")
     assert any(l["id"] == list_id for l in resp.json())
 
     # Add items.
@@ -60,11 +58,5 @@ def test_shopping_list_crud(client, demo_user_id):
     assert resp.status_code == 404
 
 
-def test_shopping_list_404s(client, demo_user_id):
+def test_shopping_list_404s(client):
     assert client.get("/api/shopping-lists/nope").status_code == 404
-    resp = client.post(
-        "/api/shopping-lists",
-        params={"user_id": "nope"},
-        json={"name": "x"},
-    )
-    assert resp.status_code == 404

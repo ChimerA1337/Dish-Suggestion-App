@@ -17,7 +17,7 @@ def test_suggestions_fallback_when_engine_down(client, demo_user_id, db_session)
     answer with the contract shape and "fallback": true."""
     resp = client.post(
         "/api/suggestions",
-        json={"user_id": demo_user_id, "max_travel_min": 30, "limit": 6},
+        json={"max_travel_min": 30, "limit": 6},
     )
     assert resp.status_code == 200
     data = resp.json()
@@ -27,8 +27,11 @@ def test_suggestions_fallback_when_engine_down(client, demo_user_id, db_session)
     for item in ranked:
         assert set(item["breakdown"].keys()) == WEIGHT_KEYS
         assert 0.0 <= item["score"] <= 1.0
-        assert item["total_cost_sek"] >= 0
-        assert item["cost_per_serving_sek"] > 0
+        if all(m["price_sek"] is not None for m in item["missing"]):
+            assert item["total_cost_sek"] >= 0
+            assert item["cost_per_serving_sek"] >= 0
+        else:
+            assert item["total_cost_sek"] is None and item["cost_per_serving_sek"] is None
         assert isinstance(item["missing"], list)
     # Scores sorted descending.
     scores = [r["score"] for r in ranked]
@@ -41,19 +44,14 @@ def test_suggestions_fallback_when_engine_down(client, demo_user_id, db_session)
     assert count >= len(ranked)
 
 
-def test_suggestions_pantry_helps_ranking(client, demo_user_id):
+def test_suggestions_pantry_helps_ranking(client):
     """Pannkakor only needs mjöl/ägg/mjölk/smör — the demo pantry covers
     mjölk and ägg, so it should rank well (high pantry_coverage)."""
     resp = client.post(
         "/api/suggestions",
-        json={"user_id": demo_user_id, "max_travel_min": 30, "limit": 6},
+        json={"max_travel_min": 30, "limit": 6},
     )
     assert resp.status_code == 200
     by_recipe = {r["recipe_id"]: r for r in resp.json()["ranked"]}
     assert "pannkakor" in by_recipe
     assert by_recipe["pannkakor"]["breakdown"]["pantry_coverage"] > 0
-
-
-def test_suggestions_unknown_user_404(client):
-    resp = client.post("/api/suggestions", json={"user_id": "nope"})
-    assert resp.status_code == 404

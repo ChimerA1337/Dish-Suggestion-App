@@ -39,6 +39,15 @@ def test_every_table_gets_row_level_security(migration_sql):
     assert created - protected == set()
 
 
+def test_emails_are_unique_whatever_the_case(migration_sql):
+    assert re.search(r"CREATE UNIQUE INDEX \w+ ON users \(lower\(email\)\)", migration_sql)
+
+
+def test_the_email_migration_checks_for_duplicates_before_it_changes_anything(migration_sql):
+    check = migration_sql.index("RAISE EXCEPTION 'Nothing was changed")
+    assert check < migration_sql.index("UPDATE users SET email")
+
+
 def test_tests_run_on_sqlite():
     assert engine.url.get_backend_name() == "sqlite"
 

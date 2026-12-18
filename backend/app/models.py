@@ -20,6 +20,7 @@ from sqlalchemy import (
     Enum as SAEnum,
     Float,
     ForeignKey,
+    Index,
     Integer,
     Numeric,
     String,
@@ -27,7 +28,7 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
 )
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 from sqlalchemy.sql import func as sa_func
 from sqlalchemy.types import String as SAString
 from sqlalchemy.types import TypeDecorator, UserDefinedType
@@ -57,6 +58,26 @@ class TransportMode(str, enum.Enum):
     bike = "bike"
     car = "car"
     transit = "transit"
+
+
+class DataSource(str, enum.Enum):
+    """Where a store, product or price came from."""
+
+    seed = "seed"  # demo data, hidden as soon as a real price exists
+    feed = "feed"  # an official feed or partner file
+    receipt = "receipt"  # a user's own receipt, private to that user
+    manual = "manual"  # typed in by us
+
+
+class MatchStatus(str, enum.Enum):
+    auto = "auto"  # the name matched exactly, see app/ingredients.py
+    unsure = "unsure"  # waits for review, never used
+    confirmed = "confirmed"  # a person said yes
+    rejected = "rejected"  # a person said no
+
+
+def _source_type() -> SAEnum:
+    return SAEnum(DataSource, native_enum=False, validate_strings=True, length=16)
 
 
 def _uuid() -> str:
@@ -168,10 +189,21 @@ class User(Base):
     pantry_items: Mapped[list["PantryItem"]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
-    suggestions: Mapped[list["Suggestion"]] = relationship(back_populates="user")
+    suggestions: Mapped[list["Suggestion"]] = relationship(
+        back_populates="user", cascade="all, delete-orphan"
+    )
+    receipt_prices: Mapped[list["Price"]] = relationship(
+        cascade="all, delete-orphan", passive_deletes=True
+    )
     shopping_lists: Mapped[list["ShoppingList"]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
+
+    __table_args__ = (Index("uq_users_email_lower", func.lower(email), unique=True),)
+
+    @validates("email")
+    def _normalise_email(self, _key: str, email: str) -> str:
+        return email.strip().lower()
 
 
 class Preference(Base):
@@ -242,6 +274,7 @@ class Store(Base):
     opening_hours: Mapped[Optional[dict[str, Any]]] = mapped_column(
         JSON, nullable=True
     )
+    source: Mapped[DataSource] = mapped_column(_source_type())
 
     prices: Mapped[list["Price"]] = relationship(back_populates="store")
 
@@ -261,6 +294,7 @@ class Product(Base):
     category: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     unit_size: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     image_url: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    source: Mapped[DataSource] = mapped_column(_source_type())
 
     prices: Mapped[list["Price"]] = relationship(
         back_populates="product", cascade="all, delete-orphan"
@@ -268,23 +302,67 @@ class Product(Base):
 
 
 class Price(Base):
+    """One price seen on one day. A new day adds a row, so the history is kept."""
+
     __tablename__ = "prices"
-    __table_args__ = (UniqueConstraint("product_id", "store_id"),)
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
     product_id: Mapped[str] = mapped_column(ForeignKey("products.id"), index=True)
-    store_id: Mapped[str] = mapped_column(ForeignKey("stores.id"), index=True)
+    # None: the chain's online price. It is not any store's shelf price.
+    store_id: Mapped[Optional[str]] = mapped_column(
+        ForeignKey("stores.id"), index=True, nullable=True
+    )
+    source: Mapped[DataSource] = mapped_column(_source_type())
+    observed_on: Mapped[date] = mapped_column(Date)
     price_sek: Mapped[float] = mapped_column(Numeric(10, 2))
+    # What price_sek buys: "pack", or "kg" / "l" for loose goods.
+    price_unit: Mapped[str] = mapped_column(String(8), default="pack")
+    # Jämförpris and its unit: "kg", "l" or "st".
     unit_price_sek: Mapped[Optional[float]] = mapped_column(
         Numeric(10, 2), nullable=True
     )
+    compare_unit: Mapped[Optional[str]] = mapped_column(String(8), nullable=True)
     campaign: Mapped[bool] = mapped_column(Boolean, default=False)
+    valid_until: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
+    # Set only for receipts: the one user who may see this price.
+    user_id: Mapped[Optional[str]] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=True
+    )
     fetched_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
 
     product: Mapped[Product] = relationship(back_populates="prices")
-    store: Mapped[Store] = relationship(back_populates="prices")
+    store: Mapped[Optional[Store]] = relationship(back_populates="prices")
+
+
+class Ingredient(Base):
+    """What recipes call for. Filled from app/ingredients.py."""
+
+    __tablename__ = "ingredients"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)  # "ing:kycklingfile"
+    name: Mapped[str] = mapped_column(String(255), unique=True)
+
+
+class IngredientProduct(Base):
+    """Which product can be bought for an ingredient, to find a price.
+
+    Never use this to decide that something is safe for an allergy or a diet.
+    """
+
+    __tablename__ = "ingredient_products"
+
+    product_id: Mapped[str] = mapped_column(
+        ForeignKey("products.id", ondelete="CASCADE"), primary_key=True
+    )
+    ingredient_id: Mapped[str] = mapped_column(
+        ForeignKey("ingredients.id"), index=True
+    )
+    status: Mapped[MatchStatus] = mapped_column(
+        SAEnum(MatchStatus, native_enum=False, validate_strings=True, length=16)
+    )
+    reason: Mapped[str] = mapped_column(String(255), default="")
 
 
 class Recipe(Base):

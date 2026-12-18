@@ -3,9 +3,28 @@
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Any, Optional
+from typing import Any, ClassVar, Optional, Self
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from .models import PantrySource, TransportMode
+
+
+class RequestBody(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
+
+
+class UpdateBody(RequestBody):
+    """Only the fields that are sent are changed. Null clears a field that may be empty."""
+
+    may_be_null: ClassVar[set[str]] = set()
+
+    @model_validator(mode="after")
+    def _no_null_where_we_need_a_value(self) -> Self:
+        nulls = {f for f in self.model_fields_set if getattr(self, f) is None}
+        if nulls := sorted(nulls - self.may_be_null):
+            raise ValueError(f"may not be null: {', '.join(nulls)}")
+        return self
 
 
 # --------------------------------------------------------------------------- #
@@ -43,9 +62,13 @@ class StoreNearbyOut(StoreOut):
 class PriceOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    store_id: str
+    store_id: Optional[str] = None  # None: the chain's online price, not a shelf price
+    source: str  # seed | feed | manual
+    observed_on: date
     price_sek: float
+    price_unit: str = "pack"  # pack | kg | l
     unit_price_sek: Optional[float] = None
+    compare_unit: Optional[str] = None
     campaign: bool
     fetched_at: datetime
 
@@ -68,24 +91,26 @@ class ProductOut(BaseModel):
 # --------------------------------------------------------------------------- #
 # Pantry
 # --------------------------------------------------------------------------- #
-class PantryItemCreate(BaseModel):
+class PantryItemCreate(RequestBody):
     name: str = Field(min_length=1, max_length=255)
     product_id: Optional[str] = None
-    ean: Optional[str] = None
+    ean: Optional[str] = Field(default=None, max_length=32)
     quantity: float = Field(default=1.0, gt=0)
-    unit: Optional[str] = None
+    unit: Optional[str] = Field(default=None, max_length=32)
     expiry_date: Optional[date] = None
-    source: str = "manual"  # scan | receipt | manual
+    source: PantrySource = PantrySource.manual
 
 
-class PantryItemUpdate(BaseModel):
+class PantryItemUpdate(UpdateBody):
+    may_be_null = {"product_id", "ean", "unit", "expiry_date"}
+
     name: Optional[str] = Field(default=None, min_length=1, max_length=255)
     product_id: Optional[str] = None
-    ean: Optional[str] = None
+    ean: Optional[str] = Field(default=None, max_length=32)
     quantity: Optional[float] = Field(default=None, gt=0)
-    unit: Optional[str] = None
+    unit: Optional[str] = Field(default=None, max_length=32)
     expiry_date: Optional[date] = None
-    source: Optional[str] = None
+    source: Optional[PantrySource] = None
 
 
 class PantryItemOut(BaseModel):
@@ -106,7 +131,9 @@ class PantryItemOut(BaseModel):
 # --------------------------------------------------------------------------- #
 # Preferences
 # --------------------------------------------------------------------------- #
-class PreferenceUpdate(BaseModel):
+class PreferenceUpdate(UpdateBody):
+    may_be_null = {"home_lat", "home_lon"}
+
     allergies: Optional[list[str]] = None
     dislikes: Optional[list[str]] = None
     dietary: Optional[list[str]] = None
@@ -115,7 +142,7 @@ class PreferenceUpdate(BaseModel):
     budget_per_week_sek: Optional[float] = Field(default=None, ge=0)
     home_lat: Optional[float] = Field(default=None, ge=-90, le=90)
     home_lon: Optional[float] = Field(default=None, ge=-180, le=180)
-    transport_mode: Optional[str] = None  # walk | bike | car | transit
+    transport_mode: Optional[TransportMode] = None
 
     @field_validator("allergies", "dietary")
     @classmethod
@@ -162,8 +189,7 @@ DEFAULT_WEIGHTS: dict[str, float] = {
 }
 
 
-class SuggestionRequest(BaseModel):
-    user_id: str
+class SuggestionRequest(RequestBody):
     max_travel_min: int = Field(default=20, ge=1, le=240)
     limit: int = Field(default=10, ge=1, le=50)
     weights: Optional[dict[str, float]] = None
@@ -173,6 +199,10 @@ class MissingIngredient(BaseModel):
     name: str
     price_sek: Optional[float] = None
     store_id: Optional[str] = None
+    # How to label the price. None when there is no price.
+    price_source: Optional[str] = None  # seed | feed | receipt | manual
+    price_scope: Optional[str] = None  # "store", or "online": show as "onlinepris"
+    price_date: Optional[date] = None
 
 
 class RankedSuggestion(BaseModel):
@@ -180,8 +210,9 @@ class RankedSuggestion(BaseModel):
     score: float
     breakdown: dict[str, float]
     missing: list[MissingIngredient]
-    total_cost_sek: float
-    cost_per_serving_sek: float
+    # None when the price of something missing is unknown.
+    total_cost_sek: Optional[float]
+    cost_per_serving_sek: Optional[float]
 
 
 class SuggestionResponse(BaseModel):
@@ -192,26 +223,28 @@ class SuggestionResponse(BaseModel):
 # --------------------------------------------------------------------------- #
 # Shopping lists
 # --------------------------------------------------------------------------- #
-class ShoppingListCreate(BaseModel):
+class ShoppingListCreate(RequestBody):
     name: str = Field(default="Inköpslista", min_length=1, max_length=255)
 
 
-class ShoppingListUpdate(BaseModel):
+class ShoppingListUpdate(UpdateBody):
     name: Optional[str] = Field(default=None, min_length=1, max_length=255)
 
 
-class ShoppingListItemCreate(BaseModel):
+class ShoppingListItemCreate(RequestBody):
     name: str = Field(min_length=1, max_length=255)
     product_id: Optional[str] = None
     quantity: float = Field(default=1.0, gt=0)
-    unit: Optional[str] = None
+    unit: Optional[str] = Field(default=None, max_length=32)
 
 
-class ShoppingListItemUpdate(BaseModel):
+class ShoppingListItemUpdate(UpdateBody):
+    may_be_null = {"product_id", "unit"}
+
     name: Optional[str] = Field(default=None, min_length=1, max_length=255)
     product_id: Optional[str] = None
     quantity: Optional[float] = Field(default=None, gt=0)
-    unit: Optional[str] = None
+    unit: Optional[str] = Field(default=None, max_length=32)
     checked: Optional[bool] = None
 
 

@@ -36,6 +36,7 @@ _settings = get_settings()
 engine = create_engine(
     _settings.database_url,
     echo=_settings.echo_sql,
+    hide_parameters=True,  # they are personal data, and errors end up in logs
     pool_pre_ping=True,
     future=True,
     **pool_options(_settings.database_url),

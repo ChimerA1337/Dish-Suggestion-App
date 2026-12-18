@@ -4,28 +4,31 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from ..auth import CurrentUser
 from ..db import get_db
-from ..models import PantryItem, PantrySource, User
+from ..models import PantryItem, User
 from ..schemas import PantryItemCreate, PantryItemOut, PantryItemUpdate
+from .products import require_product
 
 router = APIRouter(prefix="/api/pantry", tags=["pantry"])
 
 
-def _get_user_or_404(db: Session, user_id: str) -> User:
-    user = db.get(User, user_id)
-    if user is None:
-        raise HTTPException(status_code=404, detail="user not found")
-    return user
+def _own_item(db: Session, user: User, item_id: str) -> PantryItem:
+    """Someone else's item is answered as if it did not exist."""
+    item = db.get(PantryItem, item_id)
+    if item is None or item.user_id != user.id:
+        raise HTTPException(status_code=404, detail="pantry item not found")
+    return item
 
 
 @router.get("", response_model=list[PantryItemOut])
 def list_pantry(
-    user_id: str = Query(...),
+    user: CurrentUser,
     db: Session = Depends(get_db),
 ) -> list[PantryItemOut]:
     items = db.scalars(
         select(PantryItem)
-        .where(PantryItem.user_id == user_id)
+        .where(PantryItem.user_id == user.id)
         .order_by(PantryItem.expiry_date.asc().nullslast(), PantryItem.name)
     ).all()
     return [PantryItemOut.model_validate(i) for i in items]
@@ -33,17 +36,16 @@ def list_pantry(
 
 @router.get("/expiring", response_model=list[PantryItemOut])
 def expiring_pantry(
-    user_id: str = Query(...),
+    user: CurrentUser,
     days: int = Query(default=3, ge=0, le=365),
     db: Session = Depends(get_db),
 ) -> list[PantryItemOut]:
     """Pantry items expiring within `days` days, soonest first."""
-    _get_user_or_404(db, user_id)
     horizon = date.today() + timedelta(days=days)
     items = db.scalars(
         select(PantryItem)
         .where(
-            PantryItem.user_id == user_id,
+            PantryItem.user_id == user.id,
             PantryItem.expiry_date.is_not(None),
             PantryItem.expiry_date <= horizon,
         )
@@ -55,19 +57,19 @@ def expiring_pantry(
 @router.post("", response_model=PantryItemOut, status_code=201)
 def create_pantry_item(
     payload: PantryItemCreate,
-    user_id: str = Query(...),
+    user: CurrentUser,
     db: Session = Depends(get_db),
 ) -> PantryItemOut:
-    _get_user_or_404(db, user_id)
+    require_product(db, user, payload.product_id)
     item = PantryItem(
-        user_id=user_id,
+        user_id=user.id,
         name=payload.name,
         product_id=payload.product_id,
         ean=payload.ean,
         quantity=payload.quantity,
         unit=payload.unit,
         expiry_date=payload.expiry_date,
-        source=PantrySource(payload.source),
+        source=payload.source,
     )
     db.add(item)
     db.commit()
@@ -79,14 +81,12 @@ def create_pantry_item(
 def update_pantry_item(
     item_id: str,
     payload: PantryItemUpdate,
+    user: CurrentUser,
     db: Session = Depends(get_db),
 ) -> PantryItemOut:
-    item = db.get(PantryItem, item_id)
-    if item is None:
-        raise HTTPException(status_code=404, detail="pantry item not found")
+    item = _own_item(db, user, item_id)
+    require_product(db, user, payload.product_id)
     data = payload.model_dump(exclude_unset=True)
-    if "source" in data and data["source"] is not None:
-        data["source"] = PantrySource(data["source"])
     for key, value in data.items():
         setattr(item, key, value)
     db.commit()
@@ -95,9 +95,9 @@ def update_pantry_item(
 
 
 @router.delete("/{item_id}", status_code=204)
-def delete_pantry_item(item_id: str, db: Session = Depends(get_db)) -> None:
-    item = db.get(PantryItem, item_id)
-    if item is None:
-        raise HTTPException(status_code=404, detail="pantry item not found")
+def delete_pantry_item(
+    item_id: str, user: CurrentUser, db: Session = Depends(get_db)
+) -> None:
+    item = _own_item(db, user, item_id)
     db.delete(item)
     db.commit()

@@ -14,7 +14,7 @@ agent tool) without the Claude project this started in. Read this first, then `A
 | `LLM_PROCESS.md` | How the agent team works: roles, task format, lifecycle |
 | `.claude/agents/` | The six agents as Claude Code subagents, with model and effort set |
 | `.claude/settings.json` | Enables the pstack plugin for Claude Code |
-| `docs/sweden-data-sources.md` | Verified endpoints for Willys, Hemköp, Coop, ICA, OSM, Open Food Facts, Livsmedelsverket |
+| `docs/sweden-data-sources.md` | Which data sources we may use, and technical notes on each |
 
 ## Current status
 
@@ -25,7 +25,9 @@ agent tool) without the Claude project this started in. Read this first, then `A
 - **Backend:** FastAPI + PostGIS scaffold with pantry, preferences, products, stores, shopping
   lists and suggestions routes; all tests pass. Seed data: about 15 products, 6 recipes.
 - **Matching engine:** six weighted sub-scores, Swedish synonyms, allergy and diet filters; all tests pass.
-- **Chain adapters:** Willys and Hemköp (Axfood) implemented; Coop and ICA are stubs.
+- **Prices:** tables and a CSV import for any source, each price with its source and date. Only demo
+  prices so far, and those are hidden unless `SHOW_DEMO_PRICES=true`. See `backend/README.md`.
+- **Chain adapters:** switched off. Willys and Hemköp (Axfood) are written; Coop and ICA are stubs.
 - **CI:** GitHub Actions runs pytest for both Python parts and `tsc` + Jest for the app.
 - **Phase:** between phase 0 (cleanup) and phase 1 (pantry) of `docs/PLAN.md`.
 
@@ -51,21 +53,59 @@ allergy or diet. All three run `matching/tests/restriction_cases.json`.
 - Vegetarians are told when a recipe contains a rennet cheese (`app/src/models/rennet.ts`). It is
   information only; the recipe is still suggested.
 
+**Every route with user data needs a login.** It takes the user from a verified Supabase token
+(`backend/app/auth.py`), and `backend/tests/test_auth.py` fails if a new route does not.
+
+- Nobody can log in yet: login is not turned on in Supabase, and `SUPABASE_URL` is not set in
+  `backend/.env` (the routes then answer 503). The app side: `app/README.md`, "Slå på inloggning".
+- The app calls `POST /api/account` after every login. `GET /api/account/export` and
+  `DELETE /api/account` cover all our data.
+
+**When Tim turns on login, check these against the real project.** Our tests sign their own tokens, so
+they cannot show any of it.
+
+- [ ] Tokens are signed with **ES256** (Supabase: JWT signing keys), and
+      `SUPABASE_URL/auth/v1/.well-known/jwks.json` lists that key. Others are refused.
+- [ ] **"Confirm email" is on, and anonymous sign-ins are off.** The token cannot prove that an address
+      is confirmed (`email_verified` can be changed by the user), so we rely on this setting.
+- [ ] "Secure email change" is on. After a change, the token has the old address until the new one is
+      confirmed, and the next `POST /api/account` saves the new one.
+- [ ] What `amr` in the token contains after an email code, for a new and for an existing user, and
+      after a refresh. Deleting an account accepts only `password`, `otp`, `magiclink` and `oauth`, with
+      a time. If a login has another name there, add it to `LOGIN_METHODS` in `backend/app/auth.py`.
+- [ ] Deleting an account: the login itself, with its email address, stays in Supabase Auth. Removing
+      it needs the service key on the server, which is not built.
+- [ ] Migration `0004_email_lower_case` has been run (needs Tim's OK). Until then only the code, not the
+      database, refuses the same address in other case.
+
+**No requests to the grocery chains.** Hemköp's terms (read 2026-12-18) allow only personal use
+without its permission, and its `robots.txt` disallows the search addresses. Willys' own terms are
+still unread. Adapters and probes refuse to run unless a chain is named in `ALLOW_CHAIN_REQUESTS`.
+
+- **Waiting for a reply:** Tim has emailed Axfood and Coop about price data (by 2026-12-18). Until
+  there is an answer, nothing may call Willys, Hemköp, Coop or ICA.
+- **For Tim:** read Willys' terms in a browser.
+- Until then prices come from receipts and hand entry, stores from OpenStreetMap, barcodes from Open
+  Food Facts. Comparison and licence duties: `docs/sweden-data-sources.md`, section 0.
+- Still missing: a screen that shows "onlinepris" and the price date (the API sends `price_scope`,
+  `price_source` and `price_date`), a way to review `unsure` products, and the OpenStreetMap
+  store import.
+
 Other gaps found while reading the code:
 
 - Three separate scorers (app, engine, backend fallback) can disagree on ranking. Aim for the
   engine only.
 - The shopping list shows no prices or store (no real prices yet), and ticked items cannot be moved
   to Skafferi: the smart expiry date needs a pantry category per ingredient, which recipes lack.
-- Nothing calls the chain adapters yet, so real prices never reach the database.
 
 State of Tim's computer:
 
 - Work in `~/.t3/projects/dishsuggestionapp`, the T3 Code project "DishSuggestionApp". It is the
   only checkout on this computer; the old copy on the Desktop was migrated here and removed.
 - Python dependencies are in `.venv`, made with `uv`: run `.venv/bin/python -m pytest ...`.
-- `backend/.env` (gitignored) points at Tim's Supabase development database. It has all migrations
-  and the seed data, so the backend runs without Docker, which is not installed.
+- `backend/.env` (gitignored) points at Tim's Supabase development database. It has the
+  seed data and all migrations **up to 0003**, so the backend runs without Docker, which is not
+  installed. **Every change to it, migration or data, needs Tim's OK for that step**; 0004 waits.
 - The Android bundle builds and the dev server answered on the LAN; not yet confirmed on the phone.
 - pstack is installed for the user. Each of the six agents has its own T3 Code thread.
 - `git stash` holds a small `app/tsconfig.json` tweak from before the sync; Expo generates that
@@ -77,11 +117,9 @@ State of Tim's computer:
    services and repositories behind interfaces; Jest + React Native Testing Library with model,
    service, view-model and flow tests; `npm test` is in the must-pass list in `AGENTS.md` and in
    CI. Next step for the app is a real HTTP repository implementation (item 4).
-2. **Rotate out the committed Coop keys.** The public Coop APIM keys are hardcoded in
-   `research/probes/probe_common.py` and `docs/sweden-data-sources.md`. Move them to `.env`
-   (`COOP_EXT_KEY`, `COOP_STORE_KEY`, `COOP_OFFERS_KEY`), read them from config, and remove them
-   from the files. They are coop.se's own public keys, so git history is low risk, but they
-   should not live in code.
+2. **Done (2026-12-18): Coop keys moved to config** (`COOP_EXT_KEY`, `COOP_STORE_KEY`, see
+   `backend/.env.example`). The old values are still in git history, which is low risk: they are
+   coop.se's own public keys.
 3. **Recipes.** Only 6 exist; MVP needs about 150 everyday Swedish dishes, our own text, with
    canonical ingredient ids, servings, time and tags (SPEC F8). This is the biggest content job.
 4. **Phase 0 remainder:** fold `matching/` into the backend as a library, connect the app to the
@@ -103,7 +141,7 @@ State of Tim's computer:
    backend; changes reset on reload.
 
 Backend locally, with the Supabase URL in `backend/.env`:
-`cd backend && ../.venv/bin/python -m alembic upgrade head && ../.venv/bin/python -m seed.seed_sweden && ../.venv/bin/python -m uvicorn app.main:app --port 8000`.
+`cd backend && ../.venv/bin/python -m uvicorn app.main:app --port 8000`.
 A new computer, or Docker instead of Supabase: see `backend/README.md`.
 For the phone to reach it, use the computer's LAN IP, not `localhost`.
 

@@ -60,7 +60,8 @@ before handing work back.
 6. **Expo Go first.** Do not add a library that needs a native build (anything not in Expo Go)
    without asking; phase 3 moves to an EAS dev build.
 7. **Privacy:** receipt images are deleted after parsing; location is only sent with consent;
-   every new table holding user data must be covered by account export and delete.
+   every new table holding user data must be covered by account export and delete. A route with user
+   data takes the user from `CurrentUser` (`backend/app/auth.py`), never from the request.
 8. **Small, reviewable changes.** One task = one focused commit. Update docs and tests
    in the same change.
 9. **Say what you did not do.** If a step was skipped or a test fails, report it with the output.

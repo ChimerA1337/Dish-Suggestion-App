@@ -9,14 +9,15 @@ Idempotent: existing rows (by id/email) are skipped.
 from __future__ import annotations
 
 from datetime import date, timedelta
-from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import SessionLocal, init_db
+from app.ingredients import map_products, sync_ingredients
 from app.models import (
     Chain,
+    DataSource,
     PantryItem,
     PantrySource,
     Preference,
@@ -147,7 +148,7 @@ RECIPES: list[tuple[str, str, int, int, list[str], list[tuple[str, float, str, b
         2,
         ["italiensk"],
         [
-            ("pasta", 400, "g", False),
+            ("spaghetti", 400, "g", False),
             ("olivolja", 1, "dl", False),
             ("vitlök", 2, "klyftor", False),
             ("chili", 1, "st", True),
@@ -204,6 +205,7 @@ def seed_stores(db: Session) -> None:
                     address=address,
                     location=(lat, lon),
                     opening_hours=OPENING_HOURS,
+                    source=DataSource.seed,
                 )
             )
     db.commit()
@@ -223,13 +225,16 @@ def seed_products(db: Session) -> None:
                 brand=brand,
                 category=category,
                 unit_size=unit_size,
+                source=DataSource.seed,
             )
             db.add(product)
             db.flush()
         for store_id, price_sek, unit_price, campaign in prices:
             existing = db.scalar(
                 select(Price).where(
-                    Price.product_id == product.id, Price.store_id == store_id
+                    Price.product_id == product.id,
+                    Price.store_id == store_id,
+                    Price.source == DataSource.seed,
                 )
             )
             if existing is None:
@@ -240,6 +245,8 @@ def seed_products(db: Session) -> None:
                         price_sek=price_sek,
                         unit_price_sek=unit_price,
                         campaign=campaign,
+                        source=DataSource.seed,
+                        observed_on=date.today(),
                     )
                 )
     db.commit()
@@ -332,6 +339,9 @@ def seed_demo_user(db: Session) -> User:
 def seed_all(db: Session) -> None:
     seed_stores(db)
     seed_products(db)
+    sync_ingredients(db)
+    map_products(db)
+    db.commit()
     seed_recipes(db)
     seed_demo_user(db)
 

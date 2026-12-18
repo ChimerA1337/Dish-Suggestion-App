@@ -6,13 +6,14 @@ scorer (response marked "fallback": true) when the engine is unreachable.
 
 from datetime import date
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
+from ..auth import CurrentUser
 from ..db import get_db
 from ..matching_client import MatchingEngineError, fallback_score, score_suggestions
-from ..models import PantryItem, Preference, Price, Product, Recipe, Suggestion, User
+from ..models import PantryItem, Preference, Recipe, Suggestion, User
 from ..schemas import (
     DEFAULT_WEIGHTS,
     RankedSuggestion,
@@ -20,6 +21,7 @@ from ..schemas import (
     SuggestionResponse,
 )
 from ..services.geo import find_stores_nearby
+from ..services.prices import ingredient_lines, offers_for_recipes
 
 router = APIRouter(prefix="/api/suggestions", tags=["suggestions"])
 
@@ -56,7 +58,6 @@ def _build_payload(
             }
             for s in db.scalars(select(Store).order_by(Store.name)).all()
         ]
-    store_ids = [s["id"] for s in stores]
 
     # Pantry with days until expiry.
     today = date.today()
@@ -74,49 +75,31 @@ def _build_payload(
             }
         )
 
-    # Candidate recipes with offers = matching products' prices at nearby stores.
-    candidates = []
-    for recipe in db.scalars(select(Recipe).order_by(Recipe.title)).all():
-        offers = []
-        for ing in recipe.ingredients:
-            products = db.scalars(
-                select(Product).where(Product.name.ilike(f"%{ing.name}%"))
-            ).all()
-            for product in products:
-                prices = db.scalars(
-                    select(Price).where(
-                        Price.product_id == product.id,
-                        Price.store_id.in_(store_ids) if store_ids else False,
-                    )
-                ).all()
-                for price in prices:
-                    offers.append(
-                        {
-                            "store_id": price.store_id,
-                            "ingredient": ing.name,
-                            "price_sek": float(price.price_sek),
-                            "in_stock": True,
-                        }
-                    )
-        candidates.append(
-            {
-                "recipe_id": recipe.id,
-                "title": recipe.title,
-                "time_min": recipe.time_min,
-                "servings": recipe.servings,
-                "tags": recipe.tags or [],
-                "ingredients": [
-                    {
-                        "name": i.name,
-                        "amount": i.amount,
-                        "unit": i.unit or "st",  # engine contract: unit is a str
-                        "optional": i.optional,
-                    }
-                    for i in recipe.ingredients
-                ],
-                "offers": offers,
-            }
-        )
+    # Candidate recipes with the cheapest offers at nearby stores.
+    recipes = db.scalars(
+        select(Recipe).options(selectinload(Recipe.ingredients)).order_by(Recipe.title)
+    ).all()
+    offers = offers_for_recipes(db, recipes, stores, user.id)
+    candidates = [
+        {
+            "recipe_id": recipe.id,
+            "title": recipe.title,
+            "time_min": recipe.time_min,
+            "servings": recipe.servings,
+            "tags": recipe.tags or [],
+            "ingredients": [
+                {
+                    "name": line.name,
+                    "amount": line.amount[0],
+                    "unit": line.amount[1] or "st",  # engine contract: unit is a str
+                    "optional": line.optional,
+                }
+                for line in ingredient_lines(recipe)
+            ],
+            "offers": offers[recipe.id],
+        }
+        for recipe in recipes
+    ]
 
     return {
         "user_id": user.id,
@@ -142,13 +125,34 @@ def _build_payload(
     }
 
 
+def _label_prices(ranked: list[RankedSuggestion], candidates: list[dict]) -> None:
+    """Say where each price comes from, and remove prices we did not offer.
+
+    Scorers only pass on the store and the price. The engine says 0 kr for an ingredient without
+    an offer, which would look free, and may use the offer of an ingredient with a similar name.
+    """
+    offers = {
+        (c["recipe_id"], o["ingredient"], o["store_id"]): o
+        for c in candidates
+        for o in c["offers"]
+    }
+    for item in ranked:
+        for missing in item.missing:
+            offer = offers.get((item.recipe_id, missing.name, missing.store_id))
+            if offer and missing.price_sek == offer["price_sek"]:
+                missing.price_source = offer["price_source"]
+                missing.price_scope = offer["price_scope"]
+                missing.price_date = date.fromisoformat(offer["price_date"])
+            else:
+                missing.price_sek = missing.store_id = None
+        if any(missing.price_sek is None for missing in item.missing):
+            item.total_cost_sek = item.cost_per_serving_sek = None
+
+
 @router.post("", response_model=SuggestionResponse)
 async def create_suggestions(
-    req: SuggestionRequest, db: Session = Depends(get_db)
+    req: SuggestionRequest, user: CurrentUser, db: Session = Depends(get_db)
 ) -> SuggestionResponse:
-    user = db.get(User, req.user_id)
-    if user is None:
-        raise HTTPException(status_code=404, detail="user not found")
     pref = db.query(Preference).filter_by(user_id=user.id).first()
 
     payload = _build_payload(db, user, pref, req)
@@ -161,6 +165,7 @@ async def create_suggestions(
         fallback = True
 
     ranked = [RankedSuggestion.model_validate(r) for r in result["ranked"][: req.limit]]
+    _label_prices(ranked, payload["candidates"])
 
     # Persist the top suggestions.
     for item in ranked:
@@ -173,7 +178,7 @@ async def create_suggestions(
                 recipe_id=item.recipe_id,
                 score=item.score,
                 breakdown=item.breakdown,
-                missing=[m.model_dump() for m in item.missing],
+                missing=[m.model_dump(mode="json") for m in item.missing],
                 store_id=store_id,
                 total_cost_sek=item.total_cost_sek,
             )
