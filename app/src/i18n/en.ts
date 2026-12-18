@@ -157,6 +157,8 @@ export const en: Messages = {
     Glutenfritt: 'Gluten-free', Laktosfritt: 'Lactose-free', 'Inget särskilt': 'Nothing in particular',
   },
   difficulty: { lätt: 'easy', medel: 'medium', svår: 'hard' },
+  allergyCheckFailed: 'We could not check your allergies and diet, so no recipes are shown.',
+  tryAgain: 'Try again',
   allergyNote: 'We only check ingredient names. If you have an allergy, always read the label on the pack.',
   milkNote:
     'Lactose: lactose-free dairy is fine. Milk: no dairy at all, not even lactose-free. Choose Milk if you are allergic to milk protein.',

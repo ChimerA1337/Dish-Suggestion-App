@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import { useServices } from '../di/ServicesContext';
 import { recipeCostPerServingSek } from '../models/recipe';
 import { Recipe } from '../models/types';
 import { RestrictionViolation, restrictionViolations } from '../models/violations';
+import { useCheckedLoad } from './useCheckedLoad';
 
 export interface RecipeListItem {
   recipe: Recipe;
@@ -13,24 +14,16 @@ export interface RecipeListItem {
 
 export function useRecipeListViewModel() {
   const { recipes: recipeService, profile } = useServices();
-  const [items, setItems] = useState<RecipeListItem[]>([]);
-  const [loading, setLoading] = useState(true);
 
-  const reload = useCallback(async () => {
+  const load = useCallback(async (): Promise<RecipeListItem[]> => {
     const [recipes, { preferences }] = await Promise.all([recipeService.list(), profile.getProfile()]);
-    setItems(
-      recipes.map((recipe) => ({
-        recipe,
-        costPerServingSek: recipeCostPerServingSek(recipe),
-        violations: restrictionViolations(recipe, preferences),
-      })),
-    );
-    setLoading(false);
+    return recipes.map((recipe) => ({
+      recipe,
+      costPerServingSek: recipeCostPerServingSek(recipe),
+      violations: restrictionViolations(recipe, preferences),
+    }));
   }, [recipeService, profile]);
+  const { data, checkFailed, loading, reload } = useCheckedLoad(load);
 
-  useEffect(() => {
-    reload();
-  }, [reload]);
-
-  return { items, loading, reload };
+  return { items: data ?? [], loading, checkFailed, reload };
 }

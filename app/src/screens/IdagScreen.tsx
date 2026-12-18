@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { makeStyles, useTheme } from '../theme';
 import { useI18n } from '../i18n';
-import { CartButton, SuggestionCard } from '../components';
+import { CartButton, CheckFailed, SuggestionCard } from '../components';
 import { RootStackParamList } from '../navigation';
 import { formatDay } from '../utils';
 import { useCartViewModel, useIdagViewModel } from '../viewmodels';
@@ -45,7 +45,9 @@ export function IdagScreen({ navigation }: Props) {
         <CartButton count={cart.count} onPress={() => navigation.navigate('ShoppingList')} />
       </View>
       <Text style={styles.date}>{formatDay(vm.today, language)}</Text>
-      {vm.loading ? (
+      {vm.checkFailed ? (
+        <CheckFailed onRetry={vm.reload} />
+      ) : vm.loading ? (
         <ActivityIndicator size="large" color={colors.accent} style={styles.loader} />
       ) : (
         <FlatList

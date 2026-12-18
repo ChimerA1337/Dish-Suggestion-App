@@ -92,19 +92,34 @@ export function createShoppingListService(repos: Repositories): ShoppingListServ
 }
 
 export function createProfileService(repos: Repositories): ProfileService {
+  const listeners = new Set<() => void>();
+  let saving = 0;
+  const notify = () => listeners.forEach((listener) => listener());
   return {
+    isSaving: () => saving > 0,
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => void listeners.delete(listener);
+    },
     async getProfile() {
       const [user, preferences] = await Promise.all([repos.user.getUser(), repos.user.getPreferences()]);
       return { user, preferences };
     },
     async saveProfile(update) {
-      const { householdSize, transportModes, ...preferences } = update;
-      if (Object.keys(preferences).length > 0) await repos.user.updatePreferences(preferences);
-      const user = {
-        ...(householdSize !== undefined && { householdSize }),
-        ...(transportModes && { transportModes }),
-      };
-      if (Object.keys(user).length > 0) await repos.user.updateUser(user);
+      saving++;
+      notify();
+      try {
+        const { householdSize, transportModes, ...preferences } = update;
+        if (Object.keys(preferences).length > 0) await repos.user.updatePreferences(preferences);
+        const user = {
+          ...(householdSize !== undefined && { householdSize }),
+          ...(transportModes && { transportModes }),
+        };
+        if (Object.keys(user).length > 0) await repos.user.updateUser(user);
+      } finally {
+        saving--;
+        notify();
+      }
     },
     isOnboarded: () => repos.user.isOnboarded(),
     async completeOnboarding(input) {

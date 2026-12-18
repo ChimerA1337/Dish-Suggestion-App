@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { makeStyles, useTheme } from '../theme';
 import { localizeRecipe, useI18n, violationText } from '../i18n';
-import { CartButton, WarningTag } from '../components';
+import { CartButton, CheckFailed, WarningTag } from '../components';
 import { RootStackParamList } from '../navigation';
 import { formatSek } from '../utils';
 import { useCartViewModel, useRecipeListViewModel } from '../viewmodels';
@@ -44,7 +44,9 @@ export function RecipeListScreen({ navigation }: Props) {
         <CartButton count={cart.count} onPress={() => navigation.navigate('ShoppingList')} />
       </View>
       <Text style={styles.subtitle}>{t.allRecipes}</Text>
-      {vm.loading ? (
+      {vm.checkFailed ? (
+        <CheckFailed onRetry={vm.reload} />
+      ) : vm.loading ? (
         <ActivityIndicator size="large" color={colors.accent} style={styles.loader} />
       ) : (
         <FlatList

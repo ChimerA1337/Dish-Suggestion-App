@@ -1,23 +1,22 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useServices } from '../di/ServicesContext';
 import { recipeTotalCostSek } from '../models/recipe';
-import { Preference, Recipe } from '../models/types';
 import { rennetCheeses as findRennetCheeses } from '../models/rennet';
 import { restrictionViolations } from '../models/violations';
+import { useCheckedLoad } from './useCheckedLoad';
 
 export function useRecipeViewModel(recipeId: string) {
   const { recipes, shoppingList, profile } = useServices();
-  const [recipe, setRecipe] = useState<Recipe | null>(null);
-  const [preferences, setPreferences] = useState<Preference | null>(null);
   const [haveHome, setHaveHome] = useState<Record<number, boolean>>({});
 
-  useEffect(() => {
-    recipes.get(recipeId).then((r) => setRecipe(r ?? null));
-  }, [recipes, recipeId]);
-
-  useEffect(() => {
-    profile.getProfile().then((p) => setPreferences(p.preferences));
-  }, [profile]);
+  // The recipe is not handed out before the preferences that judge it.
+  const load = useCallback(async () => {
+    const [recipe, { preferences }] = await Promise.all([recipes.get(recipeId), profile.getProfile()]);
+    return { recipe: recipe ?? null, preferences };
+  }, [recipes, profile, recipeId]);
+  const { data, checkFailed, loading, reload } = useCheckedLoad(load);
+  const recipe = data?.recipe ?? null;
+  const preferences = data?.preferences ?? null;
 
   const hasAllergies = (preferences?.allergies.length ?? 0) > 0;
   const violations = useMemo(
@@ -47,5 +46,5 @@ export function useRecipeViewModel(recipeId: string) {
     return missing.length;
   }, [recipe, missing, shoppingList]);
 
-  return { recipe, hasAllergies, violations, rennetCheeses, haveHome, toggleHaveHome, costPerServingSek, missing, addMissingToShoppingList };
+  return { recipe, loading, checkFailed, reload, hasAllergies, violations, rennetCheeses, haveHome, toggleHaveHome, costPerServingSek, missing, addMissingToShoppingList };
 }

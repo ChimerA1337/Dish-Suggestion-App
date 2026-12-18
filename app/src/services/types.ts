@@ -68,6 +68,10 @@ export interface ProfileService {
   getProfile(): Promise<{ user: User; preferences: Preference }>;
   /** Writes only the fields given. */
   saveProfile(update: Partial<ProfileUpdate>): Promise<void>;
+  /** Whether a save is under way, so that stored preferences may be about to change. */
+  isSaving(): boolean;
+  /** Calls `listener` when a save starts and when it ends. Returns the unsubscribe. */
+  subscribe(listener: () => void): () => void;
   isOnboarded(): Promise<boolean>;
   completeOnboarding(input: OnboardingInput): Promise<User>;
 }

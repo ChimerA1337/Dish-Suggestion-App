@@ -138,6 +138,8 @@ export const sv = {
     Glutenfritt: 'Glutenfritt', Laktosfritt: 'Laktosfritt', 'Inget särskilt': 'Inget särskilt',
   } as Record<string, string>,
   difficulty: { lätt: 'lätt', medel: 'medel', svår: 'svår' } as Record<Difficulty, string>,
+  allergyCheckFailed: 'Vi kunde inte kontrollera dina allergier och din kost, så inga recept visas.',
+  tryAgain: 'Försök igen',
   allergyNote: 'Vi går på ingrediensernas namn. Läs alltid på förpackningen om du är allergisk.',
   milkNote:
     'Laktos: laktosfria mjölkprodukter går bra. Mjölk: inga mjölkprodukter alls, inte heller laktosfria. Välj Mjölk vid mjölkproteinallergi.',

@@ -274,3 +274,20 @@ it('offers Mjölk beside Laktos, says how they differ, and excludes lactose-free
   await fireEvent.press(screen.getByText('Idag'));
   await waitFor(() => expect(screen.queryByText('Gröt')).toBeNull());
 });
+
+it('says on Idag, Recept and the recipe that allergies could not be checked', async () => {
+  const { services: broken } = createTestServices({ onboarded: true });
+  const getProfile = jest.spyOn(broken.profile, 'getProfile').mockRejectedValue(new Error('offline'));
+  await render(<App services={broken} />);
+  expect(await screen.findByText(sv.allergyCheckFailed)).toBeTruthy();
+  expect(screen.queryByText('Visa recept')).toBeNull();
+
+  await fireEvent.press(screen.getByText('Recept'));
+  await waitFor(() => expect(screen.getAllByText(sv.allergyCheckFailed).length).toBeGreaterThan(0));
+  expect(screen.queryByText(RECIPES[0].title)).toBeNull();
+
+  getProfile.mockRestore();
+  await fireEvent.press(screen.getAllByText(sv.tryAgain).at(-1)!);
+  await fireEvent.press(await screen.findByText(RECIPES[0].title));
+  expect(await screen.findByText('Ingredienser')).toBeTruthy();
+});

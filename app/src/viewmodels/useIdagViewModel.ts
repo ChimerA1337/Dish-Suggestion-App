@@ -1,36 +1,30 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useServices } from '../di/ServicesContext';
 import { NO_DIET } from '../models/preferences';
 import { Suggestion } from '../models/types';
+import { useCheckedLoad } from './useCheckedLoad';
 
 export function useIdagViewModel(today: Date = new Date()) {
   const { suggestions: suggestionService, shoppingList, profile } = useServices();
-  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
-  const [restrictions, setRestrictions] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
-    const [data, { preferences }] = await Promise.all([
+    const [suggestions, { preferences }] = await Promise.all([
       suggestionService.getSuggestions(),
       profile.getProfile(),
     ]);
-    setRestrictions([
+    const restrictions = [
       ...new Set([...preferences.allergies, ...preferences.dietary.filter((d) => d !== NO_DIET)]),
-    ]);
-    setSuggestions(data);
-    setLoading(false);
-    setRefreshing(false);
+    ];
+    return { suggestions, restrictions };
   }, [suggestionService, profile]);
+  const { data, checkFailed, loading, reload } = useCheckedLoad(load);
 
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  const refresh = useCallback(() => {
+  const refresh = useCallback(async () => {
     setRefreshing(true);
-    load();
-  }, [load]);
+    await reload();
+    setRefreshing(false);
+  }, [reload]);
 
   const addMissingToShoppingList = useCallback(
     async (suggestion: Suggestion) => {
@@ -39,5 +33,15 @@ export function useIdagViewModel(today: Date = new Date()) {
     [shoppingList],
   );
 
-  return { suggestions, restrictions, loading, refreshing, refresh, reload: load, addMissingToShoppingList, today };
+    return {
+    suggestions: data?.suggestions ?? [],
+    restrictions: data?.restrictions ?? [],
+    loading,
+    checkFailed,
+    refreshing,
+    refresh,
+    reload,
+    addMissingToShoppingList,
+    today,
+  };
 }

@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { makeStyles, useTheme } from '../theme';
 import { capitalize, localizeRecipe, useI18n, violationText } from '../i18n';
-import { AllergyNote, PriceTag, RennetNote, WarningTag } from '../components';
+import { AllergyNote, CheckFailed, PriceTag, RennetNote, WarningTag } from '../components';
 import { RootStackParamList } from '../navigation';
 import { isUnrecognised } from '../models/violations';
 import { useRecipeViewModel } from '../viewmodels';
@@ -35,7 +35,17 @@ export function RecipeScreen({ route, navigation }: Props) {
     toggleHaveHome,
     costPerServingSek,
     addMissingToShoppingList,
+    checkFailed,
+    reload,
   } = useRecipeViewModel(route.params.recipeId);
+
+  if (checkFailed) {
+    return (
+      <View style={styles.container}>
+        <CheckFailed onRetry={reload} />
+      </View>
+    );
+  }
 
   if (!recipe) {
     return (
