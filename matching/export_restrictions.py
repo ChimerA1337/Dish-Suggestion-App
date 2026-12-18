@@ -32,11 +32,19 @@ def generate() -> str:
         rows = (f"{compact(tags)}:{compact(names)}" for tags, names in sorted(groups.items()))
         return "{\n" + ",\n".join(rows) + "\n}"
 
+    english = [
+        compact([[entry["name"], *entry.get("aliases", [])], entry["en"]])
+        for entry in restrictions.ENTRIES
+        if entry.get("en")
+    ]
+
     fields = {
         "_generated": compact("by matching/export_restrictions.py"),
         "invisible": compact(restrictions.INVISIBLE),
         "restrictions": lines(spellings),
         "ingredients": lines(by_tags),
+        # Only for matching an English pantry name, never for the allergy rules.
+        "english": "[\n" + ",\n".join(english) + "\n]",
     }
     return "{\n" + ",\n".join(f"{compact(k)}:{v}" for k, v in fields.items()) + "\n}\n"
 

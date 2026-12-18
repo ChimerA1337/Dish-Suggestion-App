@@ -6,7 +6,7 @@ const items = (count: number, one: string, other: string) => `${count} ${count =
 // Merged shopping amounts can turn a recipe's singular into a plural.
 const englishPlurals: Record<string, string> = {
   bunch: 'bunches', tin: 'tins', bag: 'bags', sachet: 'sachets', pack: 'packs', clove: 'cloves',
-  egg: 'eggs', onion: 'onions', lemon: 'lemons', chilli: 'chillies', leek: 'leeks',
+  egg: 'eggs', onion: 'onions', lemon: 'lemons', 'chilli pepper': 'chilli peppers', leek: 'leeks',
 };
 
 // No Oxford comma: "on foot, by bike or by car".

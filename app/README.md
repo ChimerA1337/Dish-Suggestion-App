@@ -75,6 +75,8 @@ Valet gäller direkt och nollställs vid omstart, precis som övrig data.
    "Visa recept" och "Lägg till i inköpslista".
 3. **Skafferi** – varor sorterade efter utgångsdatum, färgkodade
    (röd < 2 dagar, gul < 5 dagar, grön annars) med FAB för att lägga till vara.
+   En vara med ett engelskt namn ("chicken breast") räknas som den svenska ingrediensen om namnet
+   står exakt så i `matching/ingredients.json`. Det påverkar aldrig allergifiltret.
 4. **Lägg till vara** – manuellt formulär med smart förvalt utgångsdatum per kategori,
    samt placeholder-flöden för streckkodsskanning och kvittofoto via expo-camera.
 5. **Butiker** – butiker sorterade efter restid med det snabbaste av dina färdsätt, med taggen "Billigast just nu".

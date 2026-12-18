@@ -73,6 +73,37 @@ describe('ingredientMatchesPantry', () => {
     expect(ingredientMatchesPantry(ingredient, item(pantry, 2))).toBe(true);
   });
 
+  it.each([
+    ['Kycklingfilé', 'chicken breast'],
+    ['Kycklingfilé', 'Chicken Breasts'],
+    ['Ägg', 'Eggs'],
+    ['Vitlök', 'garlic'],
+    ['Riven ost', 'Cheese'],
+  ])('takes %s from a pantry with the English %s', (ingredient, pantry) => {
+    expect(ingredientMatchesPantry(ingredient, item(pantry, 2))).toBe(true);
+  });
+
+  it.each([
+    // Exact English names only.
+    ['Kycklingfilé', 'chicken breast 500g'],
+    ['Kycklingfilé', 'my chicken breast'],
+    ['Lök', 'garlic'],
+    ['Mjölk', 'coconut milk'],
+    ['Mjölk', 'Milk 3%'],
+    ['Ägg', 'eggplant'],
+  ])('does not take %s from a pantry with the English %s', (ingredient, pantry) => {
+    expect(ingredientMatchesPantry(ingredient, item(pantry, 2))).toBe(false);
+  });
+
+  it('finds every demo ingredient by the English name the app shows for it', () => {
+    const unmatched = RECIPES.flatMap((r) =>
+      r.ingredients
+        .map((i) => [i.name, r.translations!.en!.ingredients[i.name].name])
+        .filter(([swedish, english]) => !ingredientMatchesPantry(swedish, item(english, 2))),
+    ).map(([swedish, english]) => `${swedish}: ${english}`);
+    expect([...new Set(unmatched)]).toEqual([]);
+  });
+
   // Worked out by hand. In the demo pantry, within five days: Mjölk, Vispgrädde, Köttfärs (and Äpplen).
   it.each([
     ['r-kottbullar', 3, ['Ströbröd', 'Smör', 'Lingonsylt']],

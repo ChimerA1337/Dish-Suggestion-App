@@ -69,7 +69,7 @@ export const RECIPE_TRANSLATIONS_EN: Record<string, RecipeTranslation> = {
       'Spaghetti': { name: 'spaghetti', unit: 'g' },
       'Vitlök': { name: 'garlic', unit: 'cloves' },
       'Olivolja': { name: 'olive oil', unit: 'dl' },
-      'Chili': { name: 'chilli', unit: '' },
+      'Chili': { name: 'chilli pepper', unit: '' },
       'Persilja': { name: 'parsley', unit: 'bunch' },
     },
     instructions: [
@@ -106,7 +106,7 @@ export const RECIPE_TRANSLATIONS_EN: Record<string, RecipeTranslation> = {
       'Majs': { name: 'sweetcorn', unit: 'tin' },
       'Tortillabröd': { name: 'tortillas', unit: '' },
       'Riven ost': { name: 'grated cheese', unit: 'dl' },
-      'Nachochips': { name: 'nachos (tortilla crisps)', unit: 'bag' },
+      'Nachochips': { name: 'nachos', unit: 'bag' },
       'Vispgrädde': { name: 'whipping cream', unit: 'dl' },
     },
     instructions: [

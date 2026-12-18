@@ -1,4 +1,5 @@
 import { daysUntil } from '../utils';
+import ingredientTable from './restrictionRules.json';
 import { PantryItem, Preference, Product, Recipe, Store, Suggestion, TransportMode } from './types';
 import { recipeTotalCostSek } from './recipe';
 import { rennetCheeses } from './rennet';
@@ -63,12 +64,28 @@ const ALIASES = new Map(Object.entries(INGREDIENT_ALIASES).map(([name, aliases])
 /** Whole words only: "lok" is in "gul lok" but not in "vitlok". */
 const hasWords = (name: string, words: string) => ` ${name} `.includes(` ${words} `);
 
+// English names from the ingredient table, each with its Swedish names (the usual one first).
+// Only for finding food at home: the allergy rules never see this.
+const ENGLISH = new Map(
+  (ingredientTable.english as [string[], string[]][]).flatMap(([swedish, english]) =>
+    english.map((name): [string, string[]] => [normalize(name), swedish.map(normalize)]),
+  ),
+);
+
+/** Both names normalised. */
+function swedishMatch(ing: string, pan: string): boolean {
+  // Either "Mjölk 3%" names the ingredient, or "Ost" is part of "Riven ost".
+  return hasWords(ing, pan) || [ing, ...(ALIASES.get(ing) ?? [])].some((a) => hasWords(pan, a));
+}
+
 export function ingredientMatchesPantry(ingredientName: string, item: PantryItem): boolean {
   const ing = normalize(ingredientName);
   const pan = normalize(item.name);
   if (!pan) return false;
-  // Either "Mjölk 3%" names the ingredient, or "Ost" is part of "Riven ost".
-  return hasWords(ing, pan) || [ing, ...(ALIASES.get(ing) ?? [])].some((a) => hasWords(pan, a));
+  if (swedishMatch(ing, pan)) return true;
+  // A pantry name that is exactly an English ingredient name counts as the Swedish one.
+  const swedish = ENGLISH.get(pan);
+  return !!swedish && (swedish.includes(ing) || swedishMatch(ing, swedish[0]));
 }
 
 export interface ScoringContext {
