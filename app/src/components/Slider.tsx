@@ -14,6 +14,9 @@ interface Props {
 }
 
 /** Enkel slider byggd på PanResponder — fungerar i Expo Go utan extra native-moduler. */
+// How far a finger can wander and still count as a tap.
+const SLOP = 5;
+
 export function Slider(props: Props) {
   const { min, max, step, value, format } = props;
   const styles = useStyles();
@@ -23,6 +26,10 @@ export function Slider(props: Props) {
   const latest = useRef(props);
   latest.current = props;
   const dragged = useRef(value);
+
+  // A touch may be the start of a scroll, so nothing changes until it moves sideways or
+  // lifts where it began.
+  const dragging = useRef(false);
 
   const drag = (x: number) => {
     const w = widthRef.current;
@@ -38,15 +45,24 @@ export function Slider(props: Props) {
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
-      // Keeps the scroll view from taking over mid-drag.
-      onPanResponderTerminationRequest: () => false,
-      onPanResponderGrant: (e) => {
+      // The scroll view may take over until the drag is clearly the slider's.
+      onPanResponderTerminationRequest: () => !dragging.current,
+      onPanResponderGrant: () => {
+        dragging.current = false;
         dragged.current = latest.current.value;
-        drag(e.nativeEvent.locationX);
       },
-      onPanResponderMove: (e) => drag(e.nativeEvent.locationX),
-      onPanResponderRelease: release,
-      onPanResponderTerminate: release,
+      onPanResponderMove: (e, { dx, dy }) => {
+        if (!dragging.current) dragging.current = Math.abs(dx) > SLOP && Math.abs(dx) > Math.abs(dy);
+        if (dragging.current) drag(e.nativeEvent.locationX);
+      },
+      onPanResponderRelease: (e, { dx, dy }) => {
+        const tapped = Math.abs(dx) <= SLOP && Math.abs(dy) <= SLOP;
+        if (tapped) drag(e.nativeEvent.locationX);
+        if (tapped || dragging.current) release();
+      },
+      onPanResponderTerminate: () => {
+        if (dragging.current) release();
+      },
     }),
   ).current;
 
@@ -56,6 +72,7 @@ export function Slider(props: Props) {
     <View style={styles.container}>
       <View
         style={styles.track}
+        testID="slider-track"
         onLayout={(e) => {
           widthRef.current = e.nativeEvent.layout.width;
           setWidth(e.nativeEvent.layout.width);
