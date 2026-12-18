@@ -101,7 +101,15 @@ Each entry has a Swedish `name`, optional `aliases`, its English names in `en` (
 to show), and what it `contains`: gluten, lactose, milk, nuts, egg, shellfish, fish, meat, or animal
 (other animal products, such as honey). Use `may_contain` when it depends on the brand or recipe, or
 when you are not sure: it excludes just the same, but the app says "may contain". Leave out a name
-that could also mean another food. Three tags cover special cases:
+that could also mean another food.
+
+For anything processed or flavoured, ask for each allergen whether any common brand or flavour
+contains it, not whether the usual one does: "Tofu" may be marinated in soy sauce (gluten). Give the
+plain kind its own entry if it should stay allowed ("Naturell tofu"). Livsmedelsverket's
+[allergen pages](https://www.livsmedelsverket.se/foretagande-regler-kontroll/regler-for-livsmedelsforetag/allergener/)
+list where each one turns up.
+
+Three tags cover special cases:
 
 - `wheat_starch`: gluten-free products, which can still harm someone allergic to wheat
 - `milk_traces`, `egg_traces`: products labelled vegan, which are no allergen guarantee
