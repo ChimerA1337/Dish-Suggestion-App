@@ -11,8 +11,10 @@ import {
   View,
 } from 'react-native';
 import { makeStyles, useTheme } from '../theme';
-import { AllergyNote, PriceTag } from '../components';
+import { AllergyNote, PriceTag, RennetNote, WarningTag } from '../components';
 import { RootStackParamList } from '../navigation';
+import { isUnrecognised } from '../models/violations';
+import { violationText } from '../utils';
 import { useRecipeViewModel } from '../viewmodels';
 
 type Props = {
@@ -23,8 +25,16 @@ type Props = {
 export function RecipeScreen({ route, navigation }: Props) {
   const styles = useStyles();
   const { colors } = useTheme();
-  const { recipe, hasAllergies, haveHome, toggleHaveHome, costPerServingSek, addMissingToShoppingList } =
-    useRecipeViewModel(route.params.recipeId);
+  const {
+    recipe,
+    hasAllergies,
+    violations,
+    rennetCheeses,
+    haveHome,
+    toggleHaveHome,
+    costPerServingSek,
+    addMissingToShoppingList,
+  } = useRecipeViewModel(route.params.recipeId);
 
   if (!recipe) {
     return (
@@ -42,6 +52,12 @@ export function RecipeScreen({ route, navigation }: Props) {
 
       <Text style={styles.title}>{recipe.title}</Text>
       <Text style={styles.description}>{recipe.description}</Text>
+      {rennetCheeses.map((cheese) => (
+        <RennetNote key={cheese} cheese={cheese} />
+      ))}
+      {violations.map((v) => (
+        <WarningTag key={v.restriction} text={`${violationText(v)}: ${v.ingredients.join(', ')}`} />
+      ))}
 
       <View style={styles.metaRow}>
         <View style={styles.metaChip}>
@@ -71,9 +87,19 @@ export function RecipeScreen({ route, navigation }: Props) {
           <View style={[styles.checkbox, haveHome[idx] && styles.checkboxChecked]}>
             {haveHome[idx] && <Ionicons name="checkmark" size={16} color={colors.onPrimary} />}
           </View>
-          <Text style={[styles.ingredientText, haveHome[idx] && styles.ingredientTextHave]}>
-            {ing.amount} {ing.unit} {ing.name}
-          </Text>
+          <View style={styles.ingredientInfo}>
+            <Text style={[styles.ingredientText, haveHome[idx] && styles.ingredientTextHave]}>
+              {ing.amount} {ing.unit} {ing.name}
+            </Text>
+            {violations
+              .filter((v) => v.ingredients.includes(ing.name))
+              .map((v) => (
+                <WarningTag
+                  key={v.restriction}
+                  text={violationText({ ...v, uncertain: isUnrecognised(v.restriction, ing.name) })}
+                />
+              ))}
+          </View>
           <Text style={styles.haveLabel}>{haveHome[idx] ? 'Har hemma' : ''}</Text>
         </TouchableOpacity>
       ))}
@@ -154,7 +180,8 @@ const useStyles = makeStyles((c) => ({
     justifyContent: 'center',
   },
   checkboxChecked: { backgroundColor: c.primary },
-  ingredientText: { flex: 1, fontSize: 15, color: c.text },
+  ingredientInfo: { flex: 1 },
+  ingredientText: { fontSize: 15, color: c.text },
   ingredientTextHave: { color: c.textMuted, textDecorationLine: 'line-through' },
   haveLabel: { fontSize: 11, color: c.accent, fontWeight: '700' },
   stepRow: { flexDirection: 'row', gap: 12, marginBottom: 12 },

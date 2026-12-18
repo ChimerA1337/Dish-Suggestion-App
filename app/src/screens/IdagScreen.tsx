@@ -54,7 +54,7 @@ export function IdagScreen({ navigation }: Props) {
             vm.restrictions.length > 0 ? (
               <View>
                 <Text style={styles.emptyTitle}>Inga recept passar dina allergier och din kost</Text>
-                <Text style={styles.empty}>Vi har inget recept som passar: {vm.restrictions.join(', ')}.</Text>
+                <Text style={styles.empty}>Vi har inget recept som passar: {vm.restrictions.join(', ')}. Du kan ändra det i Profil.</Text>
               </View>
             ) : (
               <Text style={styles.empty}>Inga förslag just nu. Kontrollera dina preferenser i Profil.</Text>

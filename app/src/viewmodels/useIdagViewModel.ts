@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useServices } from '../di/ServicesContext';
+import { NO_DIET } from '../models/preferences';
 import { Suggestion } from '../models/types';
-import { NO_DIET } from './useOnboardingViewModel';
 
 export function useIdagViewModel(now: Date = new Date()) {
   const { suggestions: suggestionService, shoppingList, profile } = useServices();

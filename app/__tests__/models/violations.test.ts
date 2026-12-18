@@ -1,0 +1,27 @@
+import { DEMO_PREFERENCES, RECIPES } from '../../src/data/mock/mockData';
+import { toggleDiet } from '../../src/models/preferences';
+import { restrictionViolations } from '../../src/models/violations';
+import { violationText } from '../../src/utils';
+
+const falukorv = RECIPES.find((r) => r.id === 'r-falukorv')!;
+
+it('labels each broken restriction and lists the ingredients behind it', () => {
+  const prefs = { ...DEMO_PREFERENCES, allergies: ['Gluten', 'Skaldjur'], dietary: ['Vegetariskt'] };
+  expect(restrictionViolations(falukorv, prefs)).toEqual([
+    { kind: 'allergy', restriction: 'Gluten', ingredients: ['Vetemjöl'], uncertain: false },
+    { kind: 'diet', restriction: 'Vegetariskt', ingredients: ['Falukorv'], uncertain: false },
+  ]);
+});
+
+it('keeps "Inget särskilt" and the diets apart', () => {
+  expect(toggleDiet(['Vegetariskt', 'Glutenfritt'], 'Inget särskilt')).toEqual(['Inget särskilt']);
+  expect(toggleDiet(['Inget särskilt'], 'Veganskt')).toEqual(['Veganskt']);
+  expect(toggleDiet(['Veganskt'], 'Veganskt')).toEqual([]);
+  expect(toggleDiet(['Inget särskilt'], 'Inget särskilt')).toEqual([]);
+});
+
+it('words a suspicion differently from a match', () => {
+  const allergy = { kind: 'allergy' as const, restriction: 'Gluten' };
+  expect(violationText({ ...allergy, uncertain: false })).toBe('Innehåller gluten');
+  expect(violationText({ ...allergy, uncertain: true })).toBe('Kan innehålla gluten');
+});

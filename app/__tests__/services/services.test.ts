@@ -31,7 +31,8 @@ describe('services over mock repositories', () => {
 
   it('sorts stores by travel time with the fastest saved transport mode', async () => {
     const { services } = createTestServices();
-    await services.profile.saveProfile({ budgetPerMealSek: 75, householdSize: 2, transportModes: ['gang', 'bil'] });
+    const { preferences } = await services.profile.getProfile();
+    await services.profile.saveProfile({ ...preferences, householdSize: 2, transportModes: ['gang', 'bil'] });
     const { stores, transportModes } = await services.stores.listByTravelTime();
     expect(transportModes).toEqual(['gang', 'bil']);
     const minutes = stores.map((s) => Math.min(s.travelMinutes.gang, s.travelMinutes.bil));

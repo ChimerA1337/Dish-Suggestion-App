@@ -138,6 +138,8 @@ export interface Suggestion {
   /** Antal skafferivaror som går ut snart och som receptet använder. */
   expiringSoonCount: number;
   missingIngredients: string[];
+  /** Cheeses made with rennet, filled in for vegetarians. */
+  rennetCheeses: string[];
 }
 
 export interface ShoppingListItem {

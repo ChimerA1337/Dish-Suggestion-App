@@ -39,7 +39,11 @@ run `matching/tests/restriction_cases.json`.
   (`app/src/models/restrictionRules.json`). The app's evaluator, `app/src/models/restrictions.ts`,
   mirrors the Python logic by hand, so change both when the logic changes.
 - The app warns that only ingredient names are checked (onboarding, and the recipe view for users
-  with allergies). The Recept tab still lists the whole catalogue, unfiltered.
+  with allergies, Profil). Profil edits the same choices as onboarding.
+- The Recept tab and recipe view show every recipe and mark the ones that break a restriction
+  (`app/src/models/violations.ts`, which the Idag filter uses too).
+- Vegetarians are told when a recipe contains a rennet cheese (`app/src/models/rennet.ts`). It is
+  information only; the recipe is still suggested.
 
 Other gaps found while reading the code:
 

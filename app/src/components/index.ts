@@ -5,3 +5,6 @@ export { Slider } from './Slider';
 export { StoreRow } from './StoreRow';
 export { SuggestionCard } from './SuggestionCard';
 export { AllergyNote } from './AllergyNote';
+export { ChipGroup } from './ChipGroup';
+export { WarningTag } from './WarningTag';
+export { RennetNote } from './RennetNote';

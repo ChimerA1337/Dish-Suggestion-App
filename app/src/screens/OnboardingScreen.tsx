@@ -8,41 +8,14 @@ import {
   View,
 } from 'react-native';
 import { makeStyles, useTheme } from '../theme';
-import { AllergyNote } from '../components';
+import { AllergyNote, ChipGroup } from '../components';
+import { ALLERGIES, CUISINES, DIETARY, DISLIKES } from '../models/preferences';
 import { TRANSPORT_MODES } from '../models/transport';
 import { TRANSPORT_LABELS } from '../models/types';
-import {
-  ALLERGIES,
-  BUDGETS,
-  CUISINES,
-  DIETARY,
-  DISLIKES,
-  STEP_COUNT,
-  useOnboardingViewModel,
-} from '../viewmodels';
+import { BUDGETS, STEP_COUNT, useOnboardingViewModel } from '../viewmodels';
 
 interface Props {
   onDone: () => void;
-}
-
-function Chip({
-  label,
-  selected,
-  onPress,
-}: {
-  label: string;
-  selected: boolean;
-  onPress: () => void;
-}) {
-  const styles = useStyles();
-  return (
-    <TouchableOpacity
-      style={[styles.chip, selected && styles.chipSelected]}
-      onPress={onPress}
-    >
-      <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{label}</Text>
-    </TouchableOpacity>
-  );
 }
 
 export function OnboardingScreen({ onDone }: Props) {
@@ -54,52 +27,26 @@ export function OnboardingScreen({ onDone }: Props) {
   const renderStep = () => {
     switch (step) {
       case 0:
-        return (
-          <View style={styles.chipWrap}>
-            {CUISINES.map((c) => (
-              <Chip key={c} label={c} selected={vm.cuisines.includes(c)} onPress={() => vm.toggleCuisine(c)} />
-            ))}
-          </View>
-        );
+        return <ChipGroup options={CUISINES} selected={vm.cuisines} onPress={vm.toggleCuisine} />;
       case 1:
-        return (
-          <View style={styles.chipWrap}>
-            {DISLIKES.map((d) => (
-              <Chip key={d} label={d} selected={vm.dislikes.includes(d)} onPress={() => vm.toggleDislike(d)} />
-            ))}
-          </View>
-        );
+        return <ChipGroup options={DISLIKES} selected={vm.dislikes} onPress={vm.toggleDislike} />;
       case 2:
         return (
           <>
             <AllergyNote />
-            <View style={styles.chipWrap}>
-              {ALLERGIES.map((a) => (
-                <Chip key={a} label={a} selected={vm.allergies.includes(a)} onPress={() => vm.toggleAllergy(a)} />
-              ))}
-            </View>
+            <ChipGroup options={ALLERGIES} selected={vm.allergies} onPress={vm.toggleAllergy} />
           </>
         );
       case 3:
-        return (
-          <View style={styles.chipWrap}>
-            {DIETARY.map((d) => (
-              <Chip key={d} label={d} selected={vm.dietary.includes(d)} onPress={() => vm.toggleDietary(d)} />
-            ))}
-          </View>
-        );
+        return <ChipGroup options={DIETARY} selected={vm.dietary} onPress={vm.toggleDietary} />;
       case 4:
         return (
-          <View style={styles.chipWrap}>
-            {BUDGETS.map((b) => (
-              <Chip
-                key={b}
-                label={`${b} kr / mål`}
-                selected={vm.budget === b}
-                onPress={() => vm.setBudget(b)}
-              />
-            ))}
-          </View>
+          <ChipGroup
+            options={BUDGETS}
+            selected={[vm.budget]}
+            onPress={vm.setBudget}
+            label={(b) => `${b} kr / mål`}
+          />
         );
       case 5:
         return (
@@ -125,16 +72,12 @@ export function OnboardingScreen({ onDone }: Props) {
         );
       case 6:
         return (
-          <View style={styles.chipWrap}>
-            {TRANSPORT_MODES.map((t) => (
-              <Chip
-                key={t}
-                label={TRANSPORT_LABELS[t]}
-                selected={vm.transportModes.includes(t)}
-                onPress={() => vm.toggleTransport(t)}
-              />
-            ))}
-          </View>
+          <ChipGroup
+            options={TRANSPORT_MODES}
+            selected={vm.transportModes}
+            onPress={vm.toggleTransport}
+            label={(t) => TRANSPORT_LABELS[t]}
+          />
         );
       default:
         return null;
@@ -152,7 +95,7 @@ export function OnboardingScreen({ onDone }: Props) {
       <Text style={styles.title}>Välkommen till Dish Suggestion App</Text>
       <Text style={styles.subtitle}>Svara på några frågor så hittar vi rätt middag åt dig.</Text>
       <Text style={styles.question}>{vm.question}</Text>
-      {renderStep()}
+      <View style={styles.answers}>{renderStep()}</View>
 
       <View style={styles.navRow}>
         {step > 0 ? (
@@ -195,19 +138,8 @@ const useStyles = makeStyles((c) => ({
   title: { fontSize: 26, fontWeight: '800', color: c.text },
   subtitle: { fontSize: 14, color: c.textSecondary, marginTop: 6, marginBottom: 20 },
   question: { fontSize: 18, fontWeight: '700', color: c.text, marginBottom: 14 },
-  chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 24 },
-  chip: {
-    borderWidth: 1.5,
-    borderColor: c.border,
-    borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingVertical: 9,
-    backgroundColor: c.surface,
-  },
-  chipSelected: { backgroundColor: c.primary, borderColor: c.primary },
-  chipText: { fontSize: 14, color: c.text, fontWeight: '600' },
-  chipTextSelected: { color: c.onPrimary },
-  stepperRow: { flexDirection: 'row', alignItems: 'center', gap: 24, marginBottom: 24 },
+  answers: { marginBottom: 24 },
+  stepperRow: { flexDirection: 'row', alignItems: 'center', gap: 24 },
   stepperButton: {
     width: 48,
     height: 48,

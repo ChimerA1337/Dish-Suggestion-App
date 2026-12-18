@@ -1,13 +1,9 @@
 import { useCallback, useState } from 'react';
 import { useServices } from '../di/ServicesContext';
+import { NO_CUISINE_MESSAGE, toggleChoice, toggleDiet } from '../models/preferences';
 import { toggleTransportMode } from '../models/transport';
 import { Preference, TransportMode } from '../models/types';
 
-export const CUISINES = ['Svenskt', 'Italienskt', 'Asiatiskt', 'Mexikanskt', 'Indiskt', 'Mellanöstern'];
-export const DISLIKES = ['Koriander', 'Chili', 'Fisk', 'Svamp', 'Lök', 'Paprika'];
-export const ALLERGIES = ['Gluten', 'Laktos', 'Nötter', 'Ägg', 'Skaldjur'];
-export const NO_DIET = 'Inget särskilt';
-export const DIETARY = ['Vegetariskt', 'Veganskt', 'Glutenfritt', 'Laktosfritt', NO_DIET];
 export const BUDGETS = [30, 50, 75, 100, 150];
 
 export const ONBOARDING_QUESTIONS = [
@@ -23,9 +19,6 @@ export const ONBOARDING_QUESTIONS = [
 export const NO_TRANSPORT_MESSAGE = 'Välj minst ett färdsätt';
 
 export const STEP_COUNT = ONBOARDING_QUESTIONS.length;
-
-const toggleIn = (list: string[], value: string) =>
-  list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
 
 export type FinishResult = { ok: true } | { ok: false; message: string };
 
@@ -50,7 +43,7 @@ export function useOnboardingViewModel(onDone: () => void) {
   const setHouseholdSize = useCallback((n: number) => setHouseholdSizeState(Math.min(8, Math.max(1, n))), []);
 
   const finish = useCallback(async (): Promise<FinishResult> => {
-    if (cuisines.length === 0) return { ok: false, message: 'Välj minst ett kök' };
+    if (cuisines.length === 0) return { ok: false, message: NO_CUISINE_MESSAGE };
     if (transportModes.length === 0) return { ok: false, message: NO_TRANSPORT_MESSAGE };
     setSaving(true);
     const preferences: Preference = { cuisines, dislikes, allergies, dietary, budgetPerMealSek: budget };
@@ -68,13 +61,13 @@ export function useOnboardingViewModel(onDone: () => void) {
     next,
     back,
     cuisines,
-    toggleCuisine: (v: string) => setCuisines((l) => toggleIn(l, v)),
+    toggleCuisine: (v: string) => setCuisines((l) => toggleChoice(l, v)),
     dislikes,
-    toggleDislike: (v: string) => setDislikes((l) => toggleIn(l, v)),
+    toggleDislike: (v: string) => setDislikes((l) => toggleChoice(l, v)),
     allergies,
-    toggleAllergy: (v: string) => setAllergies((l) => toggleIn(l, v)),
+    toggleAllergy: (v: string) => setAllergies((l) => toggleChoice(l, v)),
     dietary,
-    toggleDietary: (v: string) => setDietary((l) => toggleIn(l, v)),
+    toggleDietary: (v: string) => setDietary((l) => toggleDiet(l, v)),
     budget,
     setBudget,
     householdSize,

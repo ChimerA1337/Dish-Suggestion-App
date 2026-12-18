@@ -9,8 +9,9 @@ import {
   View,
 } from 'react-native';
 import { makeStyles, useTheme } from '../theme';
+import { WarningTag } from '../components';
 import { RootStackParamList } from '../navigation';
-import { formatSek } from '../utils';
+import { formatSek, violationText } from '../utils';
 import { useRecipeListViewModel } from '../viewmodels';
 
 type Props = {
@@ -35,7 +36,7 @@ export function RecipeListScreen({ navigation }: Props) {
         <FlatList
           data={vm.items}
           keyExtractor={(item) => item.recipe.id}
-          renderItem={({ item: { recipe, costPerServingSek } }) => (
+          renderItem={({ item: { recipe, costPerServingSek, violations } }) => (
             <TouchableOpacity
               style={styles.row}
               onPress={() => navigation.navigate('Recipe', { recipeId: recipe.id })}
@@ -48,6 +49,9 @@ export function RecipeListScreen({ navigation }: Props) {
                 <Text style={styles.meta}>
                   {recipe.timeMinutes} min · {recipe.difficulty} · {formatSek(costPerServingSek)}/port
                 </Text>
+                {violations.map((v) => (
+                  <WarningTag key={v.restriction} text={violationText(v)} />
+                ))}
               </View>
               <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
             </TouchableOpacity>

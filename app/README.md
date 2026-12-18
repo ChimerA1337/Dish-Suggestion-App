@@ -60,6 +60,9 @@ Se `AGENTS.md` för reglerna per lager.
    budget per mål i SEK, hushållsstorlek och färdsätt (flera går att välja).
    Allergier och kosthållning filtreras på ingrediensernas namn (`src/models/restrictions.ts`,
    mönster genererade från `matching/restrictions.py`). Idag säger ifrån om inget recept klarar dem.
+   Recept och receptvyn visar alla recept men märker dem som bryter mot en allergi eller kost
+   (receptvyn även vilka ingredienser). Vegetarianer får dessutom upplysningen att t.ex. parmesan
+   innehåller löpe, på förslagskortet och i receptvyn; receptet filtreras inte bort.
 2. **Idag** – förslagskort med pris per portion och totalt i SEK, restid till butik,
    märkning "X varor går ut snart", saknade ingredienser samt knappar för
    "Visa recept" och "Lägg till i inköpslista".
@@ -69,7 +72,8 @@ Se `AGENTS.md` för reglerna per lager.
    samt placeholder-flöden för streckkodsskanning och kvittofoto via expo-camera.
 5. **Butiker** – butiker sorterade efter restid med det snabbaste av dina färdsätt, med taggen "Billigast just nu".
 6. **Recept** – receptlista och detaljvy med ingredienser ("har jag detta hemma?"), instruktioner och näringsvärden.
-7. **Profil** – budget- och hushållsstorlek-sliders, färdsätt (flera går att välja), preferensöversikt och Spara.
+7. **Profil** – budget- och hushållsstorlek-sliders, färdsätt, favoritkök, ogillat, allergier och
+   kosthållning (samma val som i onboarding, minst ett kök) och Spara.
    Under **Tema** väljs Ljust, Mörkt eller Systemets (förval, följer telefonen). Valet gäller direkt
    utan Spara och nollställs vid omstart, precis som övrig data.
 

@@ -176,5 +176,45 @@ it('says why Idag is empty when no recipe passes the filter', async () => {
     preferences: { ...DEMO_PREFERENCES, allergies: ['Gluten'], dietary: ['Veganskt'] },
   });
   expect(await screen.findByText('Inga recept passar dina allergier och din kost')).toBeTruthy();
-  expect(screen.getByText('Vi har inget recept som passar: Gluten, Veganskt.')).toBeTruthy();
+  expect(screen.getByText('Vi har inget recept som passar: Gluten, Veganskt. Du kan ändra det i Profil.')).toBeTruthy();
+});
+
+it('lets a gluten allergy be added in Profil and marks the recipes it rules out', async () => {
+  await renderApp({ onboarded: true });
+  expect(await screen.findByText('Pasta aglio e olio')).toBeTruthy();
+
+  await fireEvent.press(screen.getByText('Profil'));
+  await fireEvent.press(await screen.findByText('Gluten'));
+  await fireEvent.press(screen.getByText('Spara'));
+  await waitFor(() => expect(Alert.alert).toHaveBeenCalledWith('Sparat', 'Dina inställningar har sparats.'));
+
+  await fireEvent.press(screen.getByText('Idag'));
+  await waitFor(() => expect(screen.queryByText('Pasta aglio e olio')).toBeNull());
+
+  await fireEvent.press(screen.getByText('Recept'));
+  expect(await screen.findByText('Pasta aglio e olio')).toBeTruthy();
+  expect(await screen.findAllByText('Innehåller gluten')).not.toHaveLength(0);
+
+  await fireEvent.press(screen.getByText('Pasta aglio e olio'));
+  expect(await screen.findByText('Innehåller gluten: Spaghetti')).toBeTruthy();
+});
+
+it('tells vegetarians about rennet without hiding or flagging the recipe', async () => {
+  const pasta: Recipe = {
+    ...RECIPES[0],
+    id: 'r-pecorino',
+    title: 'Cacio e pepe',
+    ingredients: [{ name: 'Pecorino', amount: 100, unit: 'g', estimatedPriceSek: 30 }],
+  };
+  await renderApp({
+    onboarded: true,
+    recipes: [pasta],
+    preferences: { ...DEMO_PREFERENCES, dietary: ['Vegetariskt'] },
+  });
+  expect(await screen.findByText('Pecorino innehåller löpe')).toBeTruthy();
+
+  await fireEvent.press(screen.getByText('Visa recept'));
+  await screen.findByText('Ingredienser');
+  expect(await screen.findAllByText('Pecorino innehåller löpe')).not.toHaveLength(0);
+  expect(screen.queryByText(/Inte vegetariskt/)).toBeNull();
 });

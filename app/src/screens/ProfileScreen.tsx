@@ -7,28 +7,12 @@ import {
   View,
 } from 'react-native';
 import { makeStyles, useTheme } from '../theme';
-import { Slider } from '../components';
+import { AllergyNote, ChipGroup, Slider } from '../components';
+import { ALLERGIES, CUISINES, DIETARY, DISLIKES } from '../models/preferences';
 import { TRANSPORT_MODES } from '../models/transport';
 import { THEME_LABELS, THEME_PREFERENCES, TRANSPORT_LABELS } from '../models/types';
 import { formatSek } from '../utils';
 import { useProfileViewModel } from '../viewmodels';
-
-function SummaryChips({ label, values }: { label: string; values: string[] }) {
-  const styles = useStyles();
-  if (values.length === 0) return null;
-  return (
-    <View style={styles.summaryBlock}>
-      <Text style={styles.summaryLabel}>{label}</Text>
-      <View style={styles.chipWrap}>
-        {values.map((v) => (
-          <View key={v} style={styles.summaryChip}>
-            <Text style={styles.summaryChipText}>{v}</Text>
-          </View>
-        ))}
-      </View>
-    </View>
-  );
-}
 
 export function ProfileScreen() {
   const styles = useStyles();
@@ -77,40 +61,33 @@ export function ProfileScreen() {
       />
 
       <Text style={styles.sectionTitle}>Transport (välj flera)</Text>
-      <View style={styles.chipWrap}>
-        {TRANSPORT_MODES.map((t) => (
-          <TouchableOpacity
-            key={t}
-            style={[styles.chip, user.transportModes.includes(t) && styles.chipSelected]}
-            onPress={() => vm.toggleTransport(t)}
-          >
-            <Text style={[styles.chipText, user.transportModes.includes(t) && styles.chipTextSelected]}>
-              {TRANSPORT_LABELS[t]}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+      <ChipGroup
+        options={TRANSPORT_MODES}
+        selected={user.transportModes}
+        onPress={vm.toggleTransport}
+        label={(t) => TRANSPORT_LABELS[t]}
+      />
 
       <Text style={styles.sectionTitle}>Tema</Text>
-      <View style={styles.chipWrap}>
-        {THEME_PREFERENCES.map((t) => (
-          <TouchableOpacity
-            key={t}
-            style={[styles.chip, preference === t && styles.chipSelected]}
-            onPress={() => setPreference(t)}
-            accessibilityRole="button"
-            accessibilityState={{ selected: preference === t }}
-          >
-            <Text style={[styles.chipText, preference === t && styles.chipTextSelected]}>{THEME_LABELS[t]}</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+      <ChipGroup
+        options={THEME_PREFERENCES}
+        selected={[preference]}
+        onPress={setPreference}
+        label={(t) => THEME_LABELS[t]}
+      />
 
-      <Text style={styles.sectionTitle}>Preferenser</Text>
-      <SummaryChips label="Favoritkök" values={prefs.cuisines} />
-      <SummaryChips label="Ogillar" values={prefs.dislikes} />
-      <SummaryChips label="Allergier" values={prefs.allergies} />
-      <SummaryChips label="Kosthållning" values={prefs.dietary} />
+      <Text style={styles.sectionTitle}>Favoritkök</Text>
+      <ChipGroup options={CUISINES} selected={prefs.cuisines} onPress={vm.toggleCuisine} />
+
+      <Text style={styles.sectionTitle}>Ogillar</Text>
+      <ChipGroup options={DISLIKES} selected={prefs.dislikes} onPress={vm.toggleDislike} />
+
+      <Text style={styles.sectionTitle}>Allergier</Text>
+      <AllergyNote />
+      <ChipGroup options={ALLERGIES} selected={prefs.allergies} onPress={vm.toggleAllergy} />
+
+      <Text style={styles.sectionTitle}>Kosthållning</Text>
+      <ChipGroup options={DIETARY} selected={prefs.dietary} onPress={vm.toggleDietary} />
 
       <TouchableOpacity style={styles.saveButton} onPress={save}>
         <Text style={styles.saveButtonText}>Spara</Text>
@@ -127,22 +104,6 @@ const useStyles = makeStyles((c) => ({
   location: { fontSize: 13, color: c.textMuted, marginBottom: 8 },
   loadingText: { marginTop: 20, color: c.textMuted },
   sectionTitle: { fontSize: 16, fontWeight: '800', color: c.text, marginTop: 24, marginBottom: 8 },
-  chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: {
-    borderWidth: 1.5,
-    borderColor: c.border,
-    borderRadius: 18,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    backgroundColor: c.surface,
-  },
-  chipSelected: { backgroundColor: c.primary, borderColor: c.primary },
-  chipText: { fontSize: 13, color: c.text, fontWeight: '600' },
-  chipTextSelected: { color: c.onPrimary },
-  summaryBlock: { marginBottom: 10 },
-  summaryLabel: { fontSize: 13, color: c.textMuted, marginBottom: 6 },
-  summaryChip: { backgroundColor: c.primaryTint, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4, marginBottom: 4 },
-  summaryChipText: { fontSize: 13, color: c.onPrimaryTint, fontWeight: '600' },
   saveButton: {
     backgroundColor: c.primary,
     borderRadius: 12,

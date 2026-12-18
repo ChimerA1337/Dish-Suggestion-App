@@ -50,3 +50,17 @@ export function expiryColor(daysLeft: number): 'danger' | 'warning' | 'accent' {
   if (daysLeft < 5) return 'warning';
   return 'accent';
 }
+
+/** "Innehåller gluten", "Inte vegetariskt"; hedged when we only suspect it. */
+export function violationText({
+  kind,
+  restriction,
+  uncertain,
+}: {
+  kind: 'allergy' | 'diet';
+  restriction: string;
+  uncertain: boolean;
+}): string {
+  const verb = kind === 'allergy' ? (uncertain ? 'Kan innehålla' : 'Innehåller') : uncertain ? 'Kanske inte' : 'Inte';
+  return `${verb} ${restriction.toLowerCase()}`;
+}

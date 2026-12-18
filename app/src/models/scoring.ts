@@ -1,8 +1,9 @@
 import { daysUntil } from '../utils';
 import { PantryItem, Preference, Product, Recipe, Store, Suggestion, TransportMode } from './types';
 import { recipeTotalCostSek } from './recipe';
-import { breaksRestriction, namesMatch } from './restrictions';
+import { rennetCheeses } from './rennet';
 import { fastestTravel } from './transport';
+import { restrictionViolations } from './violations';
 
 // Pure domain logic: no I/O, no React. Mirrors the backend scoring contract
 // until the app talks to the real matching engine.
@@ -138,21 +139,13 @@ export function scoreRecipe(recipe: Recipe, ctx: ScoringContext): Omit<Suggestio
     travelMode,
     expiringSoonCount: expiringSoon.length,
     missingIngredients,
+    rennetCheeses: rennetCheeses(recipe, preferences),
   };
 }
 
-/**
- * Recept som strider mot allergier/kosthållning filtreras bort helt. Bedöms på
- * ingredienserna, aldrig på receptets egna taggar (samma som `restriction_reason`
- * i matching/scorer.py).
- */
+/** Recept som strider mot allergier/kosthållning filtreras bort helt. */
 export function violatesRestrictions(recipe: Recipe, prefs: Preference): boolean {
-  const names = recipe.ingredients.map((i) => i.name);
-  return (
-    prefs.allergies.some((allergy) =>
-      names.some((name) => breaksRestriction(allergy, name) ?? namesMatch(name, allergy)),
-    ) || prefs.dietary.some((diet) => names.some((name) => breaksRestriction(diet, name)))
-  );
+  return restrictionViolations(recipe, prefs).length > 0;
 }
 
 /** Filtrerar, poängsätter och rangordnar recept till de `limit` bästa förslagen. */

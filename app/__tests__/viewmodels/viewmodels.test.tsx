@@ -16,6 +16,7 @@ import {
   useStoresViewModel,
   useThemeViewModel,
 } from '../../src/viewmodels';
+import { DEMO_PREFERENCES, RECIPES } from '../../src/data/mock/mockData';
 
 function setup(seed = {}) {
   const ctx = createTestServices(seed);
@@ -239,5 +240,59 @@ describe('useThemeViewModel', () => {
     const { wrapper } = setup({ themePreference: 'light' });
     const { result } = await renderHook(() => useThemeViewModel(), { wrapper });
     await waitFor(() => expect(result.current.preference).toBe('light'));
+  });
+});
+
+describe('editing preferences in Profil', () => {
+  async function profileVm(seed = {}) {
+    const ctx = setup(seed);
+    const { result } = await renderHook(() => useProfileViewModel(), { wrapper: ctx.wrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    return { ...ctx, result };
+  }
+
+  it('saves cuisines, dislikes, allergies and diets', async () => {
+    const { result, services } = await profileVm();
+    await act(() => result.current.toggleCuisine('Indiskt'));
+    await act(() => result.current.toggleDislike('Koriander'));
+    await act(() => result.current.toggleAllergy('Gluten'));
+    await act(() => result.current.toggleDietary('Vegetariskt'));
+    await act(() => result.current.save());
+    expect((await services.profile.getProfile()).preferences).toMatchObject({
+      cuisines: ['Svenskt', 'Italienskt', 'Indiskt'],
+      dislikes: [],
+      allergies: ['Gluten'],
+      dietary: ['Vegetariskt'],
+    });
+  });
+
+  it('requires at least one cuisine', async () => {
+    const { result, services } = await profileVm();
+    await act(() => result.current.toggleCuisine('Svenskt'));
+    await act(() => result.current.toggleCuisine('Italienskt'));
+    expect(await act(() => result.current.save())).toMatchObject({ ok: false, message: 'Välj minst ett kök' });
+    expect((await services.profile.getProfile()).preferences.cuisines).toHaveLength(2);
+  });
+});
+
+describe('recipe warnings', () => {
+  const preferences = { ...DEMO_PREFERENCES, allergies: ['Gluten'] };
+
+  it('keeps every recipe in the list and marks the ones that break a restriction', async () => {
+    const { wrapper } = setup({ preferences });
+    const { result } = await renderHook(() => useRecipeListViewModel(), { wrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    const broken = (id: string) =>
+      result.current.items.find((i) => i.recipe.id === id)?.violations.map((v) => v.restriction);
+    expect(result.current.items).toHaveLength(RECIPES.length);
+    expect(broken('r-pasta-aglio')).toEqual(['Gluten']);
+    expect(broken('r-lax-ugn')).toEqual([]);
+  });
+
+  it('names the ingredients at fault in the recipe view', async () => {
+    const { wrapper } = setup({ preferences });
+    const { result } = await renderHook(() => useRecipeViewModel('r-pasta-aglio'), { wrapper });
+    await waitFor(() => expect(result.current.violations).toHaveLength(1));
+    expect(result.current.violations[0].ingredients).toEqual(['Spaghetti']);
   });
 });

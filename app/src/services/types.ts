@@ -52,8 +52,7 @@ export interface OnboardingInput {
   transportModes: TransportMode[];
 }
 
-export interface ProfileUpdate {
-  budgetPerMealSek: number;
+export interface ProfileUpdate extends Preference {
   householdSize: number;
   transportModes: TransportMode[];
 }

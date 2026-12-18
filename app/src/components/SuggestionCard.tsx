@@ -6,6 +6,7 @@ import { transportPhrase } from '../models/transport';
 import { Suggestion } from '../models/types';
 import { formatSek } from '../utils';
 import { PriceTag } from './PriceTag';
+import { RennetNote } from './RennetNote';
 
 interface Props {
   suggestion: Suggestion;
@@ -72,6 +73,10 @@ export function SuggestionCard({ suggestion, onShowRecipe, onAddToShoppingList }
             </View>
           </View>
         )}
+
+        {suggestion.rennetCheeses.map((cheese) => (
+          <RennetNote key={cheese} cheese={cheese} />
+        ))}
 
         <View style={styles.buttonRow}>
           <TouchableOpacity style={[styles.button, styles.primaryButton]} onPress={onShowRecipe}>
