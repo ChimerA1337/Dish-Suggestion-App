@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useServices } from '../di/ServicesContext';
 import type { TextKey } from '../i18n/messages';
 import { SMART_DEFAULT_DAYS } from '../models/pantry';
@@ -10,6 +10,8 @@ export type SaveResult = { ok: true } | { ok: false; title: TextKey; message: Te
 export function useAddPantryItemViewModel() {
   const { pantry } = useServices();
   const [name, setName] = useState('');
+  // The name the last scan filled in: it may be replaced, unlike what the user typed.
+  const scannedName = useRef('');
   const [quantity, setQuantity] = useState('1');
   const [unit, setUnit] = useState('st');
   // No category until the user picks one: a preset would give typed or scanned meat its date.
@@ -38,7 +40,9 @@ export function useAddPantryItemViewModel() {
   const applyBarcode = useCallback(
     async (barcode: string) => {
       const product = await pantry.findProductByBarcode(barcode);
-      setName(product ? product.name : '');
+      const previous = scannedName.current;
+      scannedName.current = product?.name ?? '';
+      setName((current) => product?.name ?? (current === previous ? '' : current));
       setUnknownBarcode(product ? null : barcode);
       // What was chosen for the previous item says nothing about this one.
       setCategory(null);

@@ -104,6 +104,25 @@ describe('useAddPantryItemViewModel', () => {
     expect(await services.pantry.list()).toEqual([]);
   });
 
+  it('keeps a typed name when the barcode is unknown, but not one from an earlier scan', async () => {
+    const { wrapper } = setup();
+    const { result } = await renderHook(() => useAddPantryItemViewModel(), { wrapper });
+    await act(() => result.current.setName('Kikärtor'));
+    await act(() => result.current.applyBarcode('123'));
+    expect(result.current.name).toBe('Kikärtor');
+
+    await act(() => result.current.applyBarcode('7310960323456'));
+    expect(result.current.name).toBe('Mjölk 3% 1 l');
+    await act(() => result.current.applyBarcode('123'));
+    expect(result.current.name).toBe('');
+
+    // A scanned name that the user has edited is theirs.
+    await act(() => result.current.applyBarcode('7310960323456'));
+    await act(() => result.current.setName('Mjölk'));
+    await act(() => result.current.applyBarcode('123'));
+    expect(result.current.name).toBe('Mjölk');
+  });
+
   it('keeps minced meat two days', async () => {
     const { wrapper } = setup();
     const { result } = await renderHook(() => useAddPantryItemViewModel(), { wrapper });
