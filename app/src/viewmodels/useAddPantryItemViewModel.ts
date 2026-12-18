@@ -3,7 +3,7 @@ import { useServices } from '../di/ServicesContext';
 import type { TextKey } from '../i18n/messages';
 import { SMART_DEFAULT_DAYS } from '../models/pantry';
 import { PantryCategory } from '../models/types';
-import { daysFromNow } from '../utils';
+import { daysFromNow, daysUntil, isoDate, parseDate } from '../utils';
 
 export type SaveResult = { ok: true } | { ok: false; title: TextKey; message: TextKey };
 
@@ -17,20 +17,30 @@ export function useAddPantryItemViewModel() {
   // No category until the user picks one: a preset would give typed or scanned meat its date.
   const [category, setCategory] = useState<PantryCategory | null>(null);
   const [expiresAt, setExpiresAt] = useState<string | null>(null);
+  // Read off the package: a change of category must not replace it with a suggestion.
+  const [ownDate, setOwnDate] = useState(false);
   const [saving, setSaving] = useState(false);
 
   /** Byter kategori och sätter smart förvalt utgångsdatum. */
-  const changeCategory = useCallback((c: PantryCategory) => {
-    setCategory(c);
-    setExpiresAt(daysFromNow(SMART_DEFAULT_DAYS[c]));
+  const changeCategory = useCallback(
+    (c: PantryCategory) => {
+      setCategory(c);
+      if (!ownDate) setExpiresAt(daysFromNow(SMART_DEFAULT_DAYS[c]));
+    },
+    [ownDate],
+  );
+
+  const pickDate = useCallback((date: Date) => {
+    setExpiresAt(isoDate(date));
+    setOwnDate(true);
   }, []);
 
   const shiftDays = useCallback((d: number) => {
     setExpiresAt((current) => {
       if (!current) return current;
-      const base = new Date(`${current}T12:00:00`);
+      const base = parseDate(current);
       base.setDate(base.getDate() + d);
-      return base.toISOString().slice(0, 10);
+      return isoDate(base);
     });
   }, []);
 
@@ -47,6 +57,7 @@ export function useAddPantryItemViewModel() {
       // What was chosen for the previous item says nothing about this one.
       setCategory(null);
       setExpiresAt(null);
+      setOwnDate(false);
     },
     [pantry],
   );
@@ -79,6 +90,9 @@ export function useAddPantryItemViewModel() {
     changeCategory,
     expiresAt,
     shiftDays,
+    pickDate,
+    ownDate,
+    datePassed: expiresAt !== null && daysUntil(expiresAt) < 0,
     smartDefaultDays: category && SMART_DEFAULT_DAYS[category],
     saving,
     applyBarcode,

@@ -1,9 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
+import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import React, { useState } from 'react';
 import {
   Alert,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -15,7 +17,7 @@ import { makeStyles, useTheme } from '../theme';
 import { useI18n } from '../i18n';
 import { PANTRY_CATEGORIES, PANTRY_UNITS } from '../models/pantry';
 import { RootStackParamList } from '../navigation';
-import { formatDate } from '../utils';
+import { formatDate, parseDate } from '../utils';
 import { useAddPantryItemViewModel } from '../viewmodels';
 
 type Props = {
@@ -28,12 +30,29 @@ const UNITS = PANTRY_UNITS;
 export function AddPantryItemScreen({ navigation }: Props) {
   const { t, language } = useI18n();
   const styles = useStyles();
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   const vm = useAddPantryItemViewModel();
   const { name, setName, quantity, setQuantity, unit, setUnit, category, changeCategory, shiftDays } = vm;
   // Camera state is platform glue and stays in the view.
   const [cameraMode, setCameraMode] = useState<null | 'barcode' | 'receipt'>(null);
   const [permission, requestPermission] = useCameraPermissions();
+  // iOS shows the calendar in the page; Android opens a dialog of its own.
+  const [calendarOpen, setCalendarOpen] = useState(false);
+
+  const chooseDate = (current: string) => {
+    if (Platform.OS !== 'android') {
+      setCalendarOpen((open) => !open);
+      return;
+    }
+    DateTimePickerAndroid.open({
+      value: parseDate(current),
+      mode: 'date',
+      // Cancelling calls neither this nor anything else, so the date stays.
+      onValueChange: (_, date) => vm.pickDate(date),
+      positiveButton: { label: t.ok },
+      negativeButton: { label: t.cancel },
+    });
+  };
 
   const openCamera = async (mode: 'barcode' | 'receipt') => {
     if (!permission?.granted) {
@@ -168,7 +187,33 @@ export function AddPantryItemScreen({ navigation }: Props) {
         <>
           <Text style={styles.label}>{t.expiryDate}</Text>
           <View style={styles.dateBox}>
-            <Text style={styles.dateValue}>{formatDate(vm.expiresAt, language)}</Text>
+            <TouchableOpacity
+              style={styles.dateValueRow}
+              accessibilityRole="button"
+              accessibilityHint={t.changeDate}
+              onPress={() => chooseDate(vm.expiresAt!)}
+            >
+              <Ionicons name="calendar-outline" size={18} color={colors.accent} />
+              <Text style={styles.dateValue}>{formatDate(vm.expiresAt, language)}</Text>
+            </TouchableOpacity>
+            {vm.datePassed && <Text style={styles.datePassed}>{t.datePassed}</Text>}
+            {calendarOpen && Platform.OS !== 'android' && (
+              <>
+                <DateTimePicker
+                  testID="date-calendar"
+                  value={parseDate(vm.expiresAt)}
+                  mode="date"
+                  display="inline"
+                  locale={language === 'sv' ? 'sv-SE' : 'en-GB'}
+                  themeVariant={scheme}
+                  accentColor={colors.accent}
+                  onValueChange={(_, date) => vm.pickDate(date)}
+                />
+                <TouchableOpacity style={styles.dateButton} onPress={() => setCalendarOpen(false)}>
+                  <Text style={[styles.dateButtonText, styles.centered]}>{t.dateDone}</Text>
+                </TouchableOpacity>
+              </>
+            )}
             <View style={styles.dateButtons}>
               <TouchableOpacity style={styles.dateButton} onPress={() => shiftDays(-1)}>
                 <Text style={styles.dateButtonText}>{t.minusDay}</Text>
@@ -181,11 +226,14 @@ export function AddPantryItemScreen({ navigation }: Props) {
               </TouchableOpacity>
             </View>
           </View>
-          <Text style={styles.hint}>
-            {t.smartDefault(t.categories[category], vm.smartDefaultDays)}
-          </Text>
-          <Text style={styles.hint}>{t.dateIsSuggestion}</Text>
-          {category === 'skafferi' && <Text style={styles.hint}>{t.unopenedOnly(vm.smartDefaultDays)}</Text>}
+          {/* Nothing below is true of a date the user read off the package. */}
+          {!vm.ownDate && (
+            <>
+              <Text style={styles.hint}>{t.smartDefault(t.categories[category], vm.smartDefaultDays)}</Text>
+              <Text style={styles.hint}>{t.dateIsSuggestion}</Text>
+              {category === 'skafferi' && <Text style={styles.hint}>{t.unopenedOnly(vm.smartDefaultDays)}</Text>}
+            </>
+          )}
         </>
       ) : (
         <Text style={styles.hint}>{t.chooseCategoryForDate}</Text>
@@ -259,7 +307,10 @@ const useStyles = makeStyles((c) => ({
     padding: 10,
     gap: 8,
   },
-  dateValue: { fontSize: 15, fontWeight: '700', color: c.text, textAlign: 'center' },
+  dateValueRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8, paddingVertical: 6 },
+  dateValue: { fontSize: 15, fontWeight: '700', color: c.text },
+  datePassed: { fontSize: 13, fontWeight: '700', color: c.danger, textAlign: 'center' },
+  centered: { textAlign: 'center' },
   dateButtons: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
   dateButton: { backgroundColor: c.primaryTint, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8 },
   dateButtonText: { color: c.onPrimaryTint, fontSize: 12, fontWeight: '700' },
