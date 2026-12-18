@@ -100,6 +100,8 @@ export const sv = {
   saving: 'Sparar…',
   saveItem: 'Spara vara',
   unknownProduct: (barcode: string) => `Okänd produkt (${barcode}). Skriv vad det är.`,
+  dateIsSuggestion: 'Datumet är bara ett förslag. Datumet på förpackningen gäller först.',
+  unopenedOnly: (days: number) => `${days} dagar gäller en oöppnad förpackning.`,
   chooseCategoryForDate: 'Välj en kategori så föreslår vi ett utgångsdatum.',
   noCategoryTitle: 'Kategori saknas',
   noCategory: 'Välj en kategori. Den bestämmer utgångsdatumet.',

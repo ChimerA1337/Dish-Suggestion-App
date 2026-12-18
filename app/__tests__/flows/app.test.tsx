@@ -291,3 +291,14 @@ it('says on Idag, Recept and the recipe that allergies could not be checked', as
   await fireEvent.press(await screen.findByText(RECIPES[0].title));
   expect(await screen.findByText('Ingredienser')).toBeTruthy();
 });
+
+it('says the suggested date gives way to the package, and that 180 days means unopened', async () => {
+  await renderApp({ onboarded: true });
+  await fireEvent.press(await screen.findByText('Skafferi'));
+  await fireEvent.press(await screen.findByLabelText('Lägg till vara'));
+  await fireEvent.press(await screen.findByText('Grönsaker'));
+  expect(screen.getByText(sv.dateIsSuggestion)).toBeTruthy();
+  expect(screen.queryByText(sv.unopenedOnly(180))).toBeNull();
+  await fireEvent.press(screen.getByText('Skafferi', { includeHiddenElements: false }));
+  expect(screen.getByText(sv.unopenedOnly(180))).toBeTruthy();
+});

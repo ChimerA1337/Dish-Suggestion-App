@@ -119,6 +119,8 @@ export const en: Messages = {
   saving: 'Saving…',
   saveItem: 'Save item',
   unknownProduct: (barcode) => `Unknown product (${barcode}). Type what it is.`,
+  dateIsSuggestion: 'The date is only a suggestion. The date on the package comes first.',
+  unopenedOnly: (days) => `${days} days is for an unopened package.`,
   chooseCategoryForDate: 'Choose a category and we will suggest an expiry date.',
   noCategoryTitle: 'Category missing',
   noCategory: 'Choose a category. It decides the expiry date.',

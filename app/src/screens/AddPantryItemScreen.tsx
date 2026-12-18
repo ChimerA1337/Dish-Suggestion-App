@@ -184,6 +184,8 @@ export function AddPantryItemScreen({ navigation }: Props) {
           <Text style={styles.hint}>
             {t.smartDefault(t.categories[category], vm.smartDefaultDays)}
           </Text>
+          <Text style={styles.hint}>{t.dateIsSuggestion}</Text>
+          {category === 'skafferi' && <Text style={styles.hint}>{t.unopenedOnly(vm.smartDefaultDays)}</Text>}
         </>
       ) : (
         <Text style={styles.hint}>{t.chooseCategoryForDate}</Text>
