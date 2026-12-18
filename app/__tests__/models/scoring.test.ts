@@ -115,14 +115,89 @@ describe('ingredientMatchesPantry', () => {
     expect(ingredientMatchesPantry(ingredient, item(pantry, 2))).toBe(true);
   });
 
-  // More specific kinds standing in for each other is not decided yet.
+  // Approved stand-ins, one way: pantry item → what it counts as.
   it.each([
     ['Köttfärs', 'Blandfärs'],
+    ['Köttfärs', 'Nötfärs'],
+    ['Lök', 'Gul lök'],
     ['Lök', 'Rödlökar'],
     ['Ost', 'Prästost'],
+    ['Ost', 'Herrgårdsost'],
+    ['Ost', 'Hushållsost'],
+    ['Ost', 'Lagrad ost'],
+    ['Riven ost', 'Hårdost'],
+    ['Riven ost', 'Prästost'],
+    ['Mjölk', 'Mellanmjölk'],
+    ['Mjölk', 'Arla Mellanmjölk 1,5% 1 l'],
+    ['Mjölk', 'ICA lättmjölk'],
+    ['Mjölk', 'Garant standardmjölk'],
+    ['Mjölk', 'Coop minimjölk'],
+    ['Mjölk', 'Helmjölk'],
+    ['Mjölk', 'Arla mjölk 3%'],
+    ['Vispgrädde', 'Grädde'],
+    ['Smör', 'Osaltat smör'],
+  ])('lets %s be covered by %s', (ingredient, pantry) => {
+    expect(ingredientMatchesPantry(ingredient, item(pantry, 2))).toBe(true);
+  });
+
+  it.each([
+    ['Köttfärs', 'Kycklingfärs'],
+    ['Köttfärs', 'Lammfärs'],
+    ['Köttfärs', 'Viltfärs'],
+    ['Lök', 'Vitlök'],
+    ['Lök', 'Purjolök'],
+    ['Lök', 'Salladslök'],
+    ['Ost', 'Fetaost'],
+    ['Ost', 'Mozzarella'],
+    ['Ost', 'Färskost'],
+    ['Mjölk', 'Arla laktosfri mjölk'],
+    ['Mjölk', 'Laktosfri mjölk'],
+    ['Mjölk', 'Havremjölk'],
+    ['Mjölk', 'Okänd mellanmjölk'],
     ['Vispgrädde', 'Matlagningsgrädde'],
-  ])('does not yet take %s from a pantry with %s', (ingredient, pantry) => {
+    ['Vispgrädde', 'Kaffegrädde'],
+    // One way only.
+    ['Rödlök', 'Lök'],
+    ['Blandfärs', 'Köttfärs'],
+    ['Mellanmjölk', 'Mjölk'],
+    // English names do not cross kinds except as above.
+    ['Vispgrädde', 'Cooking cream'],
+    ['Vispgrädde', 'Single cream'],
+    ['Köttfärs', 'Lamb mince'],
+    ['Köttfärs', 'Pork mince'],
+    ['Citron', 'Lemon juice'],
+    ['Olivolja', 'Oil'],
+    ['Krossade tomater', 'Tomatoes'],
+  ])('does not let %s be covered by %s', (ingredient, pantry) => {
     expect(ingredientMatchesPantry(ingredient, item(pantry, 2))).toBe(false);
+  });
+
+  it.each([
+    ['Vispgrädde', 'Whipping cream'],
+    ['Vispgrädde', 'Cream'],
+    ['Köttfärs', 'Beef mince'],
+    ['Köttfärs', 'Mince'],
+    ['Lök', 'Red onions'],
+    ['Riven ost', 'Grated cheese'],
+    ['Mjölk', 'Semi-skimmed milk'],
+    ['Mjölk', 'Milk'],
+    ['Laxfilé', 'Salmon fillets'],
+    ['Krossade tomater', 'Chopped tomatoes'],
+  ])('takes %s from the English %s', (ingredient, pantry) => {
+    expect(ingredientMatchesPantry(ingredient, item(pantry, 2))).toBe(true);
+  });
+
+  it('never lets what is in the pantry change what an allergy rules out', () => {
+    const standIns = ['Blandfärs', 'Rödlök', 'Prästost', 'Arla mellanmjölk', 'Grädde', 'Osaltat smör'].map((n) =>
+      item(n, 2),
+    );
+    for (const allergy of ['Gluten', 'Laktos', 'Mjölk', 'Ägg']) {
+      const ids = (pantry: PantryItem[]) =>
+        rankSuggestions(RECIPES, ctx({ allergies: [allergy] }, pantry), 100)
+          .map((s) => s.recipe.id)
+          .sort();
+      expect(ids(standIns)).toEqual(ids([]));
+    }
   });
 
   // Worked out by hand. In the demo pantry, within five days: Mjölk, Vispgrädde, Köttfärs (and Äpplen).

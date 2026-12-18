@@ -64,12 +64,8 @@ const ALIASES = new Map(Object.entries(INGREDIENT_ALIASES).map(([name, aliases])
 /** Whole words only: "lok" is in "gul lok" but not in "vitlok". */
 const hasWords = (name: string, words: string) => ` ${name} `.includes(` ${words} `);
 
-// English names from the ingredient table, each with its Swedish names (the usual one first).
-// Only for finding food at home: the allergy rules never see this.
-const ENGLISH = new Map(
-  (ingredientTable.english as [string[], string[]][]).flatMap(([swedish, english]) =>
-    english.map((name): [string, string[]] => [normalize(name), swedish.map(normalize)]),
-  ),
+const TABLE = (ingredientTable.english as [string[], string[]][]).map(
+  ([swedish, english]) => [swedish.map(normalize), english.map(normalize)] as const,
 );
 
 const isPlural = (word: string, singular: string) =>
@@ -80,17 +76,98 @@ const isPlural = (word: string, singular: string) =>
 // The table lists plurals beside other names for an entry. Only the plurals are taken:
 // its other names may be different kinds, which must not stand in for each other.
 const PLURALS = new Map(
-  (ingredientTable.english as [string[], string[]][]).flatMap(([swedish]) => {
-    const names = swedish.map(normalize);
-    return names.flatMap((word) => {
-      const singular = names.find((name) => isPlural(word, name));
+  TABLE.flatMap(([swedish]) =>
+    swedish.flatMap((word) => {
+      const singular = swedish.find((name) => isPlural(word, name));
       return singular ? [[word, singular] as [string, string]] : [];
-    });
-  }),
+    }),
+  ),
 );
+
+const namesPairs = (record: Record<string, string>) =>
+  Object.entries(record).map(([a, b]) => [normalize(a), normalize(b)] as [string, string]);
+
+// English names that mean one particular kind within their entry.
+const ENGLISH_KINDS = namesPairs({
+  'whipping cream': 'vispgrädde',
+  'heavy cream': 'vispgrädde',
+  'double cream': 'vispgrädde',
+  'beef mince': 'nötfärs',
+  'minced beef': 'nötfärs',
+  'ground beef': 'nötfärs',
+  'brown onion': 'gul lök',
+  'brown onions': 'gul lök',
+  'grated cheese': 'riven ost',
+  'hard cheese': 'hårdost',
+  'unsalted butter': 'osaltat smör',
+  'semi-skimmed milk': 'mellanmjölk',
+  'skimmed milk': 'lättmjölk',
+  'low-fat milk': 'lättmjölk',
+  'whole milk': 'standardmjölk',
+  'salmon fillet': 'laxfilé',
+  'salmon fillets': 'laxfilé',
+  'cod fillet': 'torskfilé',
+  'cod fillets': 'torskfilé',
+  'fresh dill': 'färsk dill',
+  'wheat flour': 'vetemjöl',
+  'plain wheat flour': 'vetemjöl',
+  'plain flour': 'vetemjöl',
+  'all-purpose flour': 'vetemjöl',
+  flour: 'vetemjöl',
+  'taco spice mix': 'tacokrydda',
+  'taco seasoning mix': 'tacokrydda',
+  'crushed tomatoes': 'krossade tomater',
+  'chopped tomatoes': 'krossade tomater',
+  'tinned tomatoes': 'krossade tomater',
+  'canned tomatoes': 'krossade tomater',
+  'diced tomatoes': 'krossade tomater',
+});
+
+const isEnglishPlural = (a: string, b: string) => [a + 's', a + 'es'].includes(b) || [b + 's', b + 'es'].includes(a);
+
+// English pantry name → the Swedish name it means, never a different kind in the same entry.
+// Only for finding food at home: the allergy rules never see this.
+const ENGLISH = new Map([
+  ...TABLE.flatMap(([swedish, english]) => {
+    // With several kinds in an entry, only its first English name is sure to mean the first.
+    const oneKind = swedish.every((name) => name === swedish[0] || PLURALS.has(name));
+    return english
+      .filter((name) => oneKind || name === english[0] || isEnglishPlural(name, english[0]))
+      .map((name): [string, string] => [name, swedish[0]]);
+  }),
+  ...ENGLISH_KINDS,
+]);
+
+// What may stand in for an ingredient although it is another kind. One way only: a recipe
+// with "Rödlök" is not covered by "Lök". The allergy rules never see this either.
+const CHEESES = ['prästost', 'herrgårdsost', 'hushållsost', 'lagrad ost', 'hårdost'];
+const STAND_INS = new Map(
+  Object.entries({
+    köttfärs: ['blandfärs', 'nötfärs'],
+    lök: ['gul lök', 'rödlök'],
+    ost: CHEESES,
+    'riven ost': ['ost', ...CHEESES],
+    vispgrädde: ['grädde'],
+    smör: ['osaltat smör'],
+  }).map(([ingredient, others]) => [normalize(ingredient), others.map(normalize)]),
+);
+
+// Milk is matched on the whole name, or "Laktosfri mjölk" would pass for it. A brand and
+// the fat content or size may come with it.
+const MILKS = ['mjölk', 'mellanmjölk', 'lättmjölk', 'standardmjölk', 'minimjölk', 'helmjölk'].map(normalize);
+const BRANDS = ['arla', 'garant', 'ica', 'coop'];
+const isPlainMilk = (name: string) =>
+  MILKS.includes(
+    name
+      .split(' ')
+      .filter((word) => !BRANDS.includes(word) && !/^(\d+(l|dl|ml)?|l|dl|ml)$/.test(word))
+      .join(' '),
+  );
 
 /** Both names normalised. */
 function swedishMatch(ing: string, pan: string): boolean {
+  if (ing === 'mjolk') return isPlainMilk(pan);
+  if (STAND_INS.get(ing)?.some((other) => hasWords(pan, other))) return true;
   // Either "Mjölk 3%" names the ingredient, or "Ost" is part of "Riven ost".
   return hasWords(ing, pan) || [ing, ...(ALIASES.get(ing) ?? [])].some((a) => hasWords(pan, a));
 }
@@ -102,9 +179,11 @@ export function ingredientMatchesPantry(ingredientName: string, item: PantryItem
   if (swedishMatch(ing, pan)) return true;
   const singular = PLURALS.get(pan);
   if (singular && swedishMatch(ing, singular)) return true;
-  // A pantry name that is exactly an English ingredient name counts as the Swedish one.
-  const swedish = ENGLISH.get(pan);
-  return !!swedish && (swedish.includes(ing) || swedishMatch(ing, swedish[0]));
+  // An English name must mean the ingredient itself, or something that may stand in for it.
+  const meant = ENGLISH.get(pan);
+  if (!meant) return false;
+  if (ing === 'mjolk') return isPlainMilk(meant);
+  return ing === meant || !!STAND_INS.get(ing)?.includes(meant);
 }
 
 export interface ScoringContext {
