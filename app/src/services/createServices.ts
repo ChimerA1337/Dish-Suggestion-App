@@ -7,6 +7,7 @@ import { RecipeIngredient } from '../models/types';
 import {
   LanguageService,
   PantryService,
+  AuthService,
   ProfileService,
   RecipeService,
   Services,
@@ -149,8 +150,9 @@ export function createLanguageService(repos: Repositories): LanguageService {
 }
 
 /** Composition root for services: wires every use case to the given repositories. */
-export function createServices(repos: Repositories): Services {
+export function createServices(repos: Repositories, auth: AuthService | null = null): Services {
   return {
+    auth,
     suggestions: createSuggestionService(repos),
     pantry: createPantryService(repos),
     stores: createStoreService(repos),

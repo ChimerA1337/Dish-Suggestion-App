@@ -1,3 +1,4 @@
+import type { Session, StoredLogin } from '../models/auth';
 import {
   PantryItem,
   LanguagePreference,
@@ -65,4 +66,29 @@ export interface Repositories {
   products: ProductRepository;
   user: UserRepository;
   shoppingList: ShoppingListRepository;
+}
+
+// ---- Login and account. Only used when login is configured. ----
+
+export interface AuthApi {
+  /** Emails a login code. Creates the login if the address is new. */
+  requestCode(email: string): Promise<void>;
+  verifyCode(email: string, code: string): Promise<Session>;
+  /** Throws `sessionEnded` when the token is rejected; anything else leaves it usable. */
+  refresh(refreshToken: string): Promise<Session>;
+  logout(accessToken: string): Promise<void>;
+}
+
+/** Our backend's account routes. Throws `sessionEnded` on 401. */
+export interface AccountApi {
+  create(accessToken: string): Promise<void>;
+  /** Everything stored about the user, as JSON text. */
+  export(accessToken: string): Promise<string>;
+  delete(accessToken: string): Promise<void>;
+}
+
+export interface TokenStore {
+  get(): Promise<StoredLogin | null>;
+  set(login: StoredLogin): Promise<void>;
+  clear(): Promise<void>;
 }

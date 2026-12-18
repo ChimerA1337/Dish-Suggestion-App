@@ -86,7 +86,30 @@ export interface LanguageService {
   setPreference(preference: LanguagePreference): Promise<void>;
 }
 
+export interface AuthState {
+  status: 'loading' | 'signedOut' | 'signedIn';
+  email?: string;
+  /** Why the user was signed out without asking to be. */
+  notice?: 'sessionEnded' | 'accountGone';
+}
+
+/** Every method throws `AuthError`. */
+export interface AuthService {
+  state(): AuthState;
+  subscribe(listener: () => void): () => void;
+  restore(): Promise<void>;
+  requestCode(email: string): Promise<void>;
+  /** Verifies the code and creates the account if it does not exist. */
+  signIn(email: string, code: string): Promise<void>;
+  signOut(): Promise<void>;
+  exportData(): Promise<string>;
+  /** `code` is a new one, sent with `requestCode` to the signed-in address. */
+  deleteAccount(code: string): Promise<void>;
+}
+
 export interface Services {
+  /** Null when login is not configured: then the app shows no login at all. */
+  auth: AuthService | null;
   suggestions: SuggestionService;
   pantry: PantryService;
   stores: StoreService;
