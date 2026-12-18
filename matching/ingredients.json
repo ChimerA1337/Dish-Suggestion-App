@@ -415,7 +415,7 @@
   {"name": "Gruyère", "en": ["Gruyère", "Gruyère cheese"], "contains": ["milk", "lactose"]},
   {"name": "Emmentaler", "en": ["Emmental", "Swiss cheese"], "contains": ["milk", "lactose"]},
   {"name": "Parmesan", "aliases": ["Parmesanost", "Riven parmesan", "Parmigiano Reggiano"], "en": ["Parmesan", "Parmesan cheese", "Grated parmesan"], "contains": ["milk", "lactose"]},
-  {"name": "Grana Padano", "en": ["Grana Padano"], "contains": ["milk", "lactose"], "may_contain": ["egg"]},
+  {"name": "Grana Padano", "en": ["Grana Padano"], "contains": ["egg", "milk", "lactose"]},
   {"name": "Pecorino", "en": ["Pecorino", "Pecorino cheese"], "contains": ["milk", "lactose"], "may_contain": ["egg"]},
   {"name": "Mozzarella", "aliases": ["Mozzarellaost", "Riven mozzarella", "Buffelmozzarella"], "en": ["Mozzarella", "Mozzarella cheese", "Grated mozzarella"], "contains": ["milk", "lactose"]},
   {"name": "Burrata", "en": ["Burrata"], "contains": ["milk", "lactose"]},
