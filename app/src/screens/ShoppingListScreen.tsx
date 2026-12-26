@@ -1,8 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import React from 'react';
-import { ActivityIndicator, FlatList, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { localizeRecipe, useI18n } from '../i18n';
+import { PANTRY_CATEGORIES } from '../models/pantry';
+import { formatDate } from '../utils';
 import { RootStackParamList } from '../navigation';
 import { makeStyles, useTheme } from '../theme';
 import { ShoppingRow, useShoppingListViewModel } from '../viewmodels';
@@ -16,6 +18,7 @@ export function ShoppingListScreen({ navigation }: Props) {
   const { colors } = useTheme();
   const { t, language } = useI18n();
   const vm = useShoppingListViewModel();
+  const rowOf = (id: string) => vm.rows.find((r) => r.item.id === id);
 
   /** "Mjölk 2 dl" / "2 dl milk"; typed items as typed. */
   const label = ({ item, recipes }: ShoppingRow) => {
@@ -68,6 +71,52 @@ export function ShoppingListScreen({ navigation }: Props) {
     );
   }
 
+  const save = async () => {
+    const { ok } = await vm.saveToPantry();
+    if (!ok && vm.review) Alert.alert(t.moveToPantry, t.pantrySaveFailed);
+  };
+
+  if (vm.review) {
+    return (
+      <ScrollView style={styles.container} keyboardShouldPersistTaps="handled">
+        <Text style={styles.reviewTitle}>{t.moveToPantry}</Text>
+        <Text style={styles.recipes}>{t.reviewPantryIntro}</Text>
+        {vm.review.map((draft) => (
+          <View key={draft.item.id} style={styles.reviewItem}>
+            <Text style={styles.name}>{rowOf(draft.item.id) ? label(rowOf(draft.item.id)!) : draft.item.name}</Text>
+            <View style={styles.chips}>
+              {PANTRY_CATEGORIES.map((c) => (
+                <TouchableOpacity
+                  key={c}
+                  style={[styles.chip, draft.category === c && styles.chipSelected]}
+                  onPress={() => vm.chooseCategory(draft.item.id, c)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: draft.category === c }}
+                >
+                  <Text style={[styles.chipText, draft.category === c && styles.chipTextSelected]}>{t.categories[c]}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+            <Text style={draft.expiresAt ? styles.recipes : styles.needsCategory}>
+              {draft.expiresAt ? t.suggestedDate(formatDate(draft.expiresAt, language)) : t.pantryChooseCategory}
+            </Text>
+          </View>
+        ))}
+        <TouchableOpacity
+          style={[styles.browse, (!vm.canSavePantry || vm.saving) && styles.disabled]}
+          onPress={save}
+          disabled={!vm.canSavePantry || vm.saving}
+          accessibilityRole="button"
+        >
+          <Text style={styles.addButtonText}>{vm.saving ? t.saving : t.saveToPantry(vm.review.length)}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.clear} onPress={vm.cancelPantryReview} disabled={vm.saving}>
+          <Text style={styles.link}>{t.cancel}</Text>
+        </TouchableOpacity>
+      </ScrollView>
+    );
+  }
+
   return (
     <View style={styles.container}>
       <View style={styles.addRow}>
@@ -113,6 +162,11 @@ export function ShoppingListScreen({ navigation }: Props) {
             <Text style={styles.link}>{t.undo}</Text>
           </TouchableOpacity>
         </View>
+      )}
+      {vm.hasChecked && (
+        <TouchableOpacity style={styles.clear} onPress={vm.startPantryReview} accessibilityRole="button">
+          <Text style={styles.link}>{t.moveToPantry}</Text>
+        </TouchableOpacity>
       )}
       {vm.hasChecked && (
         <TouchableOpacity style={styles.clear} onPress={vm.clearChecked}>
@@ -186,4 +240,21 @@ const useStyles = makeStyles((c) => ({
   barButton: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 16 },
   clear: { minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
   link: { color: c.accent, fontSize: 15, fontWeight: '700' },
+  reviewTitle: { fontSize: 22, fontWeight: '800', color: c.text, marginBottom: 6 },
+  reviewItem: { backgroundColor: c.surface, borderRadius: 12, padding: 12, marginTop: 10, gap: 8 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  chip: {
+    minHeight: 36,
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: c.border,
+    borderRadius: 18,
+    paddingHorizontal: 12,
+    backgroundColor: c.surface,
+  },
+  chipSelected: { backgroundColor: c.primary, borderColor: c.primary },
+  chipText: { fontSize: 13, color: c.text, fontWeight: '600' },
+  chipTextSelected: { color: c.onPrimary },
+  needsCategory: { fontSize: 13, fontWeight: '700', color: c.danger },
+  disabled: { opacity: 0.5 },
 }));

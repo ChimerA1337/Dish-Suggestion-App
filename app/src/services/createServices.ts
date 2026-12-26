@@ -89,6 +89,19 @@ export function createShoppingListService(repos: Repositories): ShoppingListServ
     remove: (id) => list.update((items) => items.filter((i) => i.id !== id)),
     restore: (item, index) => list.update((items) => restoreAt(items, item, index)),
     clearChecked: () => list.update((items) => items.filter((i) => !i.checked)),
+    async moveToPantry(entries) {
+      let failed = false;
+      for (const { listItemId, ...item } of entries) {
+        try {
+          await repos.pantry.add(item);
+          await list.update((items) => items.filter((i) => i.id !== listItemId));
+        } catch {
+          failed = true;
+          break;
+        }
+      }
+      return { list: await list.get(), failed };
+    },
   };
 }
 

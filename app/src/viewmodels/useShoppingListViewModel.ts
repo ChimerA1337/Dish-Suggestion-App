@@ -1,13 +1,31 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useServices } from '../di/ServicesContext';
+import { SMART_DEFAULT_DAYS } from '../models/pantry';
+import { pantryCategoryOf } from '../models/pantryCategory';
 import { sortForShopping } from '../models/shoppingList';
-import { Recipe, ShoppingList, ShoppingListItem } from '../models/types';
+import { PantryCategory, Recipe, ShoppingList, ShoppingListItem } from '../models/types';
+import { daysFromNow } from '../utils';
 
 export interface ShoppingRow {
   item: ShoppingListItem;
   /** The recipes it is for, for their names in the user's language. */
   recipes: Recipe[];
 }
+
+/** A ticked item, as it will go into the pantry, for a last look. */
+export interface PantryDraft {
+  item: ShoppingListItem;
+  /** Null until the user has chosen, when the name is not known. */
+  category: PantryCategory | null;
+  /** The suggested date, from the category. Null with no category: nothing is made up. */
+  expiresAt: string | null;
+}
+
+const draftFor = (item: ShoppingListItem, category: PantryCategory | null): PantryDraft => ({
+  item,
+  category,
+  expiresAt: category && daysFromNow(SMART_DEFAULT_DAYS[category]),
+});
 
 export function useShoppingListViewModel() {
   const { shoppingList, recipes: recipeService } = useServices();
@@ -61,6 +79,54 @@ export function useShoppingListViewModel() {
     show(await shoppingList.restore(removed.item, removed.index));
   }, [removed, shoppingList, show]);
 
+  const [review, setReview] = useState<PantryDraft[] | null>(null);
+  const [saving, setSaving] = useState(false);
+  const savingNow = useRef(false);
+
+  /** Starts the last look at what was bought. */
+  const startPantryReview = useCallback(
+    () =>
+      setReview(
+        items.filter((i) => i.checked).map((item) => draftFor(item, pantryCategoryOf(item.name) ?? null)),
+      ),
+    [items],
+  );
+
+  const chooseCategory = useCallback(
+    (id: string, category: PantryCategory) =>
+      setReview((drafts) => drafts && drafts.map((d) => (d.item.id === id ? draftFor(d.item, category) : d))),
+    [],
+  );
+
+  const cancelPantryReview = useCallback(() => setReview(null), []);
+
+  /** The ticked items go into the pantry. A second tap while it runs does nothing. */
+  const saveToPantry = useCallback(async (): Promise<{ ok: boolean }> => {
+    if (!review || savingNow.current || review.some((d) => !d.category || !d.expiresAt)) return { ok: false };
+    savingNow.current = true;
+    setSaving(true);
+    try {
+      const { list, failed } = await shoppingList.moveToPantry(
+        review.map(({ item, category, expiresAt }) => ({
+          listItemId: item.id,
+          name: item.name,
+          quantity: item.amount ?? 1,
+          unit: item.unit || 'st',
+          category: category!,
+          expiresAt: expiresAt!,
+        })),
+      );
+      show(list);
+      setRemoved(null);
+      // What did not get saved stays on the list and in the review, to try again.
+      setReview(failed ? (drafts) => drafts && drafts.filter((d) => list.items.some((i) => i.id === d.item.id)) : null);
+      return { ok: !failed };
+    } finally {
+      savingNow.current = false;
+      setSaving(false);
+    }
+  }, [review, shoppingList, show]);
+
   const clearChecked = useCallback(async () => {
     setRemoved(null);
     show(await shoppingList.clearChecked());
@@ -80,6 +146,13 @@ export function useShoppingListViewModel() {
     },
     undo,
     hasChecked: items.some((i) => i.checked),
+    review,
+    saving,
+    canSavePantry: !!review && review.length > 0 && review.every((d) => d.category),
+    startPantryReview,
+    chooseCategory,
+    cancelPantryReview,
+    saveToPantry,
     clearChecked,
   };
 }

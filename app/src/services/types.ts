@@ -41,6 +41,9 @@ export interface RecipeService {
   get(id: string): Promise<Recipe | undefined>;
 }
 
+/** A ticked list item on its way into the pantry. */
+export type PantryEntry = NewPantryItem & { listItemId: string };
+
 export interface ShoppingListService {
   get(): Promise<ShoppingList>;
   addMissingFromSuggestion(suggestion: Suggestion): Promise<ShoppingList>;
@@ -51,6 +54,11 @@ export interface ShoppingListService {
   /** Undoes `remove`: puts the item back at its old position. */
   restore(item: ShoppingListItem, index: number): Promise<ShoppingList>;
   clearChecked(): Promise<ShoppingList>;
+  /**
+   * Saves each entry to the pantry and takes its list item off the list only once that has
+   * worked. Stops at the first failure: what is left is still on the list.
+   */
+  moveToPantry(entries: PantryEntry[]): Promise<{ list: ShoppingList; failed: boolean }>;
 }
 
 export interface OnboardingInput {
