@@ -94,6 +94,12 @@ export interface LanguageService {
   setPreference(preference: LanguagePreference): Promise<void>;
 }
 
+/** First-run tips: each is shown until it is dismissed. Belongs to the phone, not the person. */
+export interface TipService {
+  isSeen(id: string): Promise<boolean>;
+  markSeen(id: string): Promise<void>;
+}
+
 export interface AuthState {
   status: 'loading' | 'signedOut' | 'signedIn';
   email?: string;
@@ -135,4 +141,5 @@ export interface Services {
   profile: ProfileService;
   theme: ThemeService;
   language: LanguageService;
+  tips: TipService;
 }

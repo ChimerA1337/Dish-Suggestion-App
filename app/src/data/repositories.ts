@@ -46,6 +46,9 @@ export interface UserRepository {
   setOnboarded(done: boolean): Promise<void>;
   getThemePreference(): Promise<ThemePreference>;
   setThemePreference(preference: ThemePreference): Promise<void>;
+  /** Which first-run tips have been dismissed on this phone. */
+  getSeenTips(): Promise<string[]>;
+  markTipSeen(id: string): Promise<void>;
   getLanguagePreference(): Promise<LanguagePreference>;
   setLanguagePreference(preference: LanguagePreference): Promise<void>;
 }

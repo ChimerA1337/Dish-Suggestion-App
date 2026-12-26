@@ -1,3 +1,4 @@
+import { sv } from '../../src/i18n/sv';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Appearance, ColorSchemeName, StyleSheet } from 'react-native';
 import App from '../../App';
@@ -133,7 +134,7 @@ it('keeps every tab and pushed screen readable in dark mode', async () => {
   expect(unreadable()).toEqual([]);
 
   await fireEvent.press(screen.getByText('Skafferi'));
-  await screen.findByText('Sorterat efter utgångsdatum');
+  await screen.findByText(sv.pantrySorted);
   expect(unreadable()).toEqual([]);
   await fireEvent.press(screen.getByLabelText('Lägg till vara'));
   await screen.findByText('Spara vara');
@@ -219,7 +220,7 @@ it('follows the phone switching theme while the app is open', async () => {
   expect(color()).toBe(PALETTES.dark.text);
 });
 
-it('overrides the native appearance for Ljust and Mörkt and releases it for Systemets', async () => {
+it('overrides the native appearance for Ljust and Mörkt and releases it for Som telefonen', async () => {
   mockScheme = 'light';
   const phone = 'light';
   const notify = () => mockListeners.forEach((listener) => listener());
@@ -238,7 +239,7 @@ it('overrides the native appearance for Ljust and Mörkt and releases it for Sys
   expect(override).toHaveBeenLastCalledWith('dark');
   expect(color()).toBe(PALETTES.dark.text);
 
-  await fireEvent.press(screen.getAllByText('Systemets')[0]);
+  await fireEvent.press(screen.getAllByText('Som telefonen')[0]);
   expect(override).toHaveBeenLastCalledWith('auto');
   await act(() => {
     mockScheme = phone;

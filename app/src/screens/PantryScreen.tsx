@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { makeStyles, useTheme } from '../theme';
 import { useI18n } from '../i18n';
-import { PantryItemRow } from '../components';
+import { FirstRunTip, PantryItemRow } from '../components';
 import { RootStackParamList } from '../navigation';
 import { usePantryViewModel } from '../viewmodels';
 
@@ -33,6 +33,7 @@ export function PantryScreen({ navigation }: Props) {
     <View style={styles.container}>
       <Text style={styles.header}>{t.tabs.Skafferi}</Text>
       <Text style={styles.subtitle}>{t.pantrySorted}</Text>
+      <FirstRunTip tip="tipPantry" />
       {vm.loading ? (
         <ActivityIndicator size="large" color={colors.accent} style={styles.loader} />
       ) : (

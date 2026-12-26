@@ -8,6 +8,13 @@ const items = (count: number, one: string, other: string) => `${count} ${count =
 // Merged shopping amounts can turn a recipe's singular into a plural.
 const swedishPlurals: Record<string, string> = { knippe: 'knippen', påse: 'påsar', burk: 'burkar' };
 
+// Shorter forms for inside a sentence: the chips say the same, in full.
+const allergens: Record<string, string> = {
+  Nötter: 'nötter och jordnötter',
+  Skaldjur: 'skaldjur, inklusive musslor',
+};
+const allergen = (allergy: string) => allergens[allergy] ?? allergy.toLowerCase();
+
 const joinOr = (parts: string[]) =>
   parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} eller ${parts[parts.length - 1]}`;
 
@@ -48,7 +55,7 @@ export const sv = {
 
   noFitTitle: 'Inga recept passar dina allergier och din kost',
   noFit: (restrictions: string) => `Vi har inget recept som passar: ${restrictions}. Du kan ändra det i Profil.`,
-  noSuggestions: 'Inga förslag just nu. Kontrollera dina preferenser i Profil.',
+  noSuggestions: 'Inga förslag just nu. Se över dina val i Profil, eller lägg till fler varor i skafferiet.',
   /** Every recipe price is a rough guess. */
   approx: (price: string) => `ca ${price}`,
   total: (price: string) => `Totalt ${price}`,
@@ -62,10 +69,10 @@ export const sv = {
   seeRecipe: 'Visa recept',
   addToListShort: 'Inköpslista',
 
-  pantrySorted: 'Sorterat efter utgångsdatum',
-  pantryEmpty: 'Skafferiet är tomt. Lägg till din första vara!',
-  expired: 'Utgången',
-  expiresToday: 'Går ut i dag',
+  pantrySorted: 'Det som har närmast datum ligger överst',
+  pantryEmpty: 'Ditt skafferi är tomt. Lägg till det du har hemma så föreslår vi recept på det.',
+  expired: 'Datumet har passerat',
+  expiresToday: 'Datum i dag',
   daysLeft: (days: number) => `${items(days, 'dag', 'dagar')} kvar`,
   categories: {
     mejeri: 'Mejeri',
@@ -84,7 +91,7 @@ export const sv = {
   camera: 'Kamera',
   cameraDenied: 'Kamerabehörighet krävs för att skanna.',
   aimBarcode: 'Rikta kameran mot streckkoden på förpackningen',
-  photographReceipt: 'Fota ditt kvitto (demo — sparas inte än)',
+  photographReceipt: 'Demo: kvittot sparas inte och läses inte av än.',
   close: 'Stäng',
   scanBarcode: 'Skanna streckkod',
   snapReceipt: 'Fota kvitto',
@@ -93,34 +100,55 @@ export const sv = {
   amount: 'Mängd',
   unit: 'Enhet',
   category: 'Kategori',
-  expiryDate: 'Utgångsdatum',
+  expiryDate: 'Datum på förpackningen',
+  expiryDateHelp:
+    'Skriv datumet som står på förpackningen. Står det bäst före är maten ofta okej efter datumet: titta, lukta och smaka. Står det sista förbrukningsdag ska du inte äta maten efter datumet. Förvara den som det står på förpackningen.',
+  expiredHint:
+    'Datumet har passerat. Står det bäst före är maten ofta okej: titta, lukta och smaka. Står det sista förbrukningsdag ska du inte äta den.',
   minusDay: '−1 dag',
   plusDay: '+1 dag',
   plusWeek: '+7 dagar',
   smartDefault: (category: string, days: number) =>
-    `Smart förval för ${category.toLowerCase()}: ${items(days, 'dag', 'dagar')}`,
+    `Vi gissar ${items(days, 'dag', 'dagar')} för ${category.toLowerCase()}`,
   saving: 'Sparar…',
   saveItem: 'Spara vara',
   unknownProduct: (barcode: string) => `Okänd produkt (${barcode}). Skriv vad det är.`,
   changeDate: 'Välj datum',
   dateDone: 'Klar',
-  datePassed: 'Datumet har redan passerat.',
+  datePassed: 'Datumet har passerat.',
   categorySuggested: 'Kategorin är föreslagen utifrån namnet. Välj en annan om den inte stämmer.',
   moveToPantry: 'Lägg i skafferiet',
-  reviewPantryIntro: 'Datumen är förslag. Datumet på förpackningen gäller först. Välj kategori där den saknas.',
+  reviewPantryIntro: 'Datumen är gissningar. Byt till datumet på förpackningen när du har det. Välj kategori där den saknas.',
   pantryChooseCategory: 'Välj kategori för att få ett förslag på datum',
   suggestedDate: (date: string) => `Föreslaget datum: ${date}`,
   saveToPantry: (count: number) => `Lägg ${count} ${count === 1 ? 'vara' : 'varor'} i skafferiet`,
   pantrySaveFailed: 'Allt kunde inte sparas. Det som inte sparades ligger kvar på listan.',
-  dateIsSuggestion: 'Datumet är bara ett förslag. Datumet på förpackningen gäller först.',
-  unopenedOnly: (days: number) => `${days} dagar gäller en oöppnad förpackning.`,
+  gotIt: 'Uppfattat',
+  tipToday:
+    'Så funkar det: lägg till det du har hemma under Skafferi, så föreslår vi middagar. Öppna ett recept och lägg det du saknar i inköpslistan.',
+  tipPantry:
+    'Tips: skanna streckkoden eller skriv in varan. Datumet vi föreslår är bara en gissning, så titta på förpackningen.',
+  tipStores:
+    'Butikerna visas efter hur snabbt du tar dig dit. Priser är ungefärliga och har ett datum när vi har ett.',
+  tipRecipes:
+    'Recept som inte passar dina allergier eller din kost är märkta. Tryck på ett recept för att se ingredienserna.',
+  tipList: 'Tryck på en vara när du har lagt den i korgen.',
+  tipProfile: 'Allergier och kost styr vilka recept du ser. Du kan ändra dem när som helst.',
+  todayPantryEmpty:
+    'Ditt skafferi är tomt, så förslagen är allmänna. Lägg till det du har hemma för förslag som passar dig.',
+  storesEmpty: 'Vi har inga butiker att visa just nu. Dra ner för att försöka igen.',
+  recipesEmpty: 'Inga recept att visa just nu.',
+  dateIsSuggestion:
+    'Vi har gissat ett datum. Byt till datumet på förpackningen när du har det, och följ alltid förpackningens förvaringsråd.',
+  unopenedOnly: (days: number) => `Gissningen på ${days} dagar gäller en oöppnad förpackning.`,
   chooseCategoryForDate: 'Välj en kategori så föreslår vi ett utgångsdatum.',
   noCategoryTitle: 'Kategori saknas',
   noCategory: 'Välj en kategori. Den bestämmer utgångsdatumet.',
   account: 'Konto',
   logIn: 'Logga in',
   logOut: 'Logga ut',
-  logOutRemoves: 'Skafferiet, inköpslistan och dina val på den här telefonen tas bort. De är inte sparade på kontot.',
+  logOutRemoves:
+    'Du loggas ut från den här telefonen. Skafferiet, inköpslistan och dina val, även allergier och kost, tas bort här, och du får svara på frågorna igen. De är inte sparade på ditt konto, så du kan inte få tillbaka dem. Ditt konto och din e-postadress finns kvar.',
   loginIntro: 'Skriv din e-postadress så skickar vi en kod. Du behöver inget lösenord.',
   emailPlaceholder: 'din@adress.se',
   sendCode: 'Skicka kod',
@@ -130,13 +158,13 @@ export const sv = {
   changeEmail: 'Byt e-postadress',
   tryWithoutAccount: 'Prova utan konto',
   signedInAs: (email: string) => `Inloggad som ${email}`,
-  notSyncedYet: 'Skafferi, inköpslista och inställningar sparas ännu inte på kontot.',
+  notSyncedYet: 'Det du lägger in sparas ännu inte, varken på kontot eller på telefonen. Det försvinner när du stänger appen.',
   downloadData: 'Ladda ner mina uppgifter',
   deleteAccount: 'Ta bort kontot',
   deleteExplanation:
-    'Detta raderas från vår server och går inte att få tillbaka: ditt konto (e-postadress och namn), dina inställningar, ditt skafferi, din inköpslista och dina kvitton och priser. Även det som finns i appen på den här telefonen tas bort. Din e-postadress finns kvar hos vår inloggningstjänst Supabase.',
+    'Det här raderas från vår server och kan inte ångras: ditt konto (e-postadress och namn), dina inställningar och val (även allergier, kost och hemplats om du har angett den), ditt skafferi, dina inköpslistor, sparade förslag samt priser du har lagt in eller fått från kvitton och produkter som bara dina kvitton har gett oss. Ditt hushåll raderas om ingen annan är med i det. Det som finns i appen på den här telefonen tas också bort. Det raderas direkt ur vår databas, och eventuella kopior i säkerhetskopior är borta inom 7 dagar. Din e-postadress finns kvar hos Supabase, som sköter inloggningen. Loggar du in igen med samma adress får du ett nytt, tomt konto.',
   sendDeleteCode: 'Skicka en kod för att ta bort',
-  confirmDelete: 'Ta bort kontot för gott',
+  confirmDelete: 'Ta bort mitt konto för alltid',
   cancel: 'Avbryt',
   authNetwork: 'Ingen kontakt med servern. Kontrollera nätet och försök igen.',
   authServer: 'Något gick fel hos oss. Försök igen om en stund.',
@@ -164,7 +192,7 @@ export const sv = {
     'Hur många är ni i hushållet?',
     'Hur tar du dig till butiken? (välj flera)',
   ],
-  budgetOption: (budget: number) => `${budget} kr / mål`,
+  budgetOption: (budget: number) => `${budget} kr per portion`,
   fewerPeople: 'Färre personer',
   morePeople: 'Fler personer',
   people: (count: number) => items(count, 'person', 'personer'),
@@ -177,29 +205,30 @@ export const sv = {
   choices: {
     Svenskt: 'Svenskt', Italienskt: 'Italienskt', Asiatiskt: 'Asiatiskt', Mexikanskt: 'Mexikanskt',
     Indiskt: 'Indiskt', Mellanöstern: 'Mellanöstern', Koriander: 'Koriander', Chili: 'Chili', Fisk: 'Fisk',
-    Svamp: 'Svamp', Lök: 'Lök', Paprika: 'Paprika', Gluten: 'Gluten', Laktos: 'Laktos', Mjölk: 'Mjölk', Nötter: 'Nötter',
-    Ägg: 'Ägg', Skaldjur: 'Skaldjur', Vegetariskt: 'Vegetariskt', Veganskt: 'Veganskt',
+    Svamp: 'Svamp', Lök: 'Lök', Paprika: 'Paprika', Gluten: 'Gluten', Laktos: 'Laktos', Mjölk: 'Mjölk', Nötter: 'Nötter och jordnötter',
+    Ägg: 'Ägg', Skaldjur: 'Skaldjur (inklusive musslor)', Vegetariskt: 'Vegetariskt', Veganskt: 'Veganskt',
     Glutenfritt: 'Glutenfritt', Laktosfritt: 'Laktosfritt', 'Inget särskilt': 'Inget särskilt',
   } as Record<string, string>,
   difficulty: { lätt: 'lätt', medel: 'medel', svår: 'svår' } as Record<Difficulty, string>,
   allergyCheckFailed: 'Vi kunde inte kontrollera dina allergier och din kost, så inga recept visas.',
   tryAgain: 'Försök igen',
-  allergyNote: 'Vi går på ingrediensernas namn. Läs alltid på förpackningen om du är allergisk.',
+  allergyNote:
+    'Vi kontrollerar bara vad ingredienserna heter i receptet. Vi ser inte vad en viss produkt innehåller, inte heller spår. Läs alltid innehållsförteckningen på förpackningen.',
   milkNote:
-    'Laktos: laktosfria mjölkprodukter går bra. Mjölk: inga mjölkprodukter alls, inte heller laktosfria. Välj Mjölk vid mjölkproteinallergi.',
-  contains: (allergy: string) => `Innehåller ${allergy.toLowerCase()}`,
-  mayContain: (allergy: string) => `Kan innehålla ${allergy.toLowerCase()}`,
+    'Laktos: recept med laktosfria mjölkprodukter visas. Mjölk: recept med mjölkprodukter visas aldrig, inte heller laktosfria. Har du mjölkproteinallergi, välj Mjölk.',
+  contains: (allergy: string) => `Innehåller ${allergen(allergy)}`,
+  mayContain: (allergy: string) => `Kan innehålla ${allergen(allergy)}`,
   notDiet: (diet: string) => `Inte ${diet.toLowerCase()}`,
   maybeNotDiet: (diet: string) => `Kanske inte ${diet.toLowerCase()}`,
   rennet: (cheese: string) => `${cheese} innehåller löpe`,
 
   loading: 'Laddar…',
-  budgetPerMeal: 'Budget per mål',
+  budgetPerMeal: 'Budget per portion',
   householdSize: 'Hushållsstorlek',
   transportHeading: 'Transport (välj flera)',
   theme: 'Tema',
-  themes: { light: 'Ljust', dark: 'Mörkt', system: 'Systemets' } as Record<ThemePreference, string>,
-  systemLanguage: 'Systemets',
+  themes: { light: 'Ljust', dark: 'Mörkt', system: 'Som telefonen' } as Record<ThemePreference, string>,
+  systemLanguage: 'Som telefonen',
   cuisines: 'Favoritkök',
   dislikes: 'Ogillar',
   allergies: 'Allergier',
@@ -214,9 +243,9 @@ export const sv = {
     string
   >,
   allRecipes: 'Alla recept i katalogen',
-  recipeMeta: (minutes: number, difficulty: string, price: string) => `${minutes} min · ${difficulty} · ${price}/port`,
+  recipeMeta: (minutes: number, difficulty: string, price: string) => `${minutes} min · ${difficulty} · ${price}/portion`,
   minutes: (minutes: number) => `${minutes} min`,
-  portions: (count: number) => `${count} port`,
+  portions: (count: number) => items(count, 'portion', 'portioner'),
   ingredients: 'Ingredienser',
   haveAtHome: 'Har hemma',
   method: 'Gör så här',

@@ -29,6 +29,7 @@ export interface MockSeed {
   onboarded?: boolean;
   themePreference?: ThemePreference;
   languagePreference?: LanguagePreference;
+  seenTips?: string[];
 }
 
 /** A phone nobody has used: nothing about a user, and the allergy questions not answered. */
@@ -62,6 +63,7 @@ export function createMockRepositories(seed: MockSeed = {}, options: MockOptions
   let onboarded = seed.onboarded ?? false;
   let themePreference: ThemePreference = seed.themePreference ?? 'system';
   let languagePreference: LanguagePreference = seed.languagePreference ?? 'system';
+  const seenTips = new Set(seed.seenTips ?? []);
   let shoppingList: ShoppingList = { id: 'list-demo', items: [], updatedAt: new Date().toISOString() };
 
   let idCounter = 1000;
@@ -138,6 +140,12 @@ export function createMockRepositories(seed: MockSeed = {}, options: MockOptions
       },
       async setThemePreference(preference) {
         themePreference = preference;
+      },
+      async getSeenTips() {
+        return [...seenTips];
+      },
+      async markTipSeen(id) {
+        seenTips.add(id);
       },
       async getLanguagePreference() {
         await delay(100);

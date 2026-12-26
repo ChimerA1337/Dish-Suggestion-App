@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { makeStyles, useTheme } from '../theme';
 import { localizeRecipe, useI18n, violationText } from '../i18n';
-import { CartButton, CheckFailed, WarningTag } from '../components';
+import { CartButton, CheckFailed, FirstRunTip, WarningTag } from '../components';
 import { RootStackParamList } from '../navigation';
 import { formatSek } from '../utils';
 import { useCartViewModel, useRecipeListViewModel } from '../viewmodels';
@@ -44,6 +44,7 @@ export function RecipeListScreen({ navigation }: Props) {
         <CartButton count={cart.count} onPress={() => navigation.navigate('ShoppingList')} />
       </View>
       <Text style={styles.subtitle}>{t.allRecipes}</Text>
+      <FirstRunTip tip="tipRecipes" />
       {vm.checkFailed ? (
         <CheckFailed onRetry={vm.reload} />
       ) : vm.loading ? (
@@ -73,6 +74,7 @@ export function RecipeListScreen({ navigation }: Props) {
             </TouchableOpacity>
           )}
           contentContainerStyle={styles.list}
+          ListEmptyComponent={<Text style={styles.empty}>{t.recipesEmpty}</Text>}
         />
       )}
     </View>
@@ -84,6 +86,7 @@ const useStyles = makeStyles((c) => ({
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 16 },
   header: { fontSize: 28, fontWeight: '800', color: c.text },
   subtitle: { fontSize: 14, color: c.textMuted, marginTop: 2, marginBottom: 12 },
+  empty: { textAlign: 'center', color: c.textMuted, marginTop: 40 },
   loader: { marginTop: 60 },
   list: { paddingBottom: 24 },
   row: {

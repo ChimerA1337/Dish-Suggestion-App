@@ -10,7 +10,7 @@ import {
 import { RootStackParamList } from '../navigation';
 import { makeStyles, useTheme } from '../theme';
 import { LANGUAGE_HEADING, useI18n } from '../i18n';
-import { AccountSection, AllergyNote, MilkNote, ChipGroup, LanguagePicker, Slider } from '../components';
+import { AccountSection, AllergyNote, FirstRunTip, MilkNote, ChipGroup, LanguagePicker, Slider } from '../components';
 import { ALLERGIES, CUISINES, DIETARY, DISLIKES } from '../models/preferences';
 import { TRANSPORT_MODES } from '../models/transport';
 import { THEME_PREFERENCES } from '../models/types';
@@ -45,6 +45,7 @@ export function ProfileScreen() {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.header}>{t.tabs.Profil}</Text>
+      <FirstRunTip tip="tipProfile" />
       <Text style={styles.name}>{user.name}</Text>
       <Text style={styles.location}>{user.location.address}</Text>
 

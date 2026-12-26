@@ -3,6 +3,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import React from 'react';
 import { ActivityIndicator, Alert, FlatList, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { localizeRecipe, useI18n } from '../i18n';
+import { FirstRunTip } from '../components';
 import { PANTRY_CATEGORIES } from '../models/pantry';
 import { formatDate } from '../utils';
 import { RootStackParamList } from '../navigation';
@@ -119,6 +120,7 @@ export function ShoppingListScreen({ navigation }: Props) {
 
   return (
     <View style={styles.container}>
+      <FirstRunTip tip="tipList" />
       <View style={styles.addRow}>
         <TextInput
           style={styles.input}

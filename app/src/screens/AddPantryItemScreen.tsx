@@ -228,6 +228,7 @@ export function AddPantryItemScreen({ navigation }: Props) {
               </TouchableOpacity>
             </View>
           </View>
+          <Text style={styles.hint}>{t.expiryDateHelp}</Text>
           {/* Nothing below is true of a date the user read off the package. */}
           {!vm.ownDate && (
             <>

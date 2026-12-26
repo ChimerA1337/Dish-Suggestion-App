@@ -15,6 +15,7 @@ import {
   StoreService,
   SuggestionService,
   ThemeService,
+  TipService,
 } from './types';
 
 export function createSuggestionService(repos: Repositories): SuggestionService {
@@ -162,6 +163,15 @@ export function createLanguageService(repos: Repositories): LanguageService {
   };
 }
 
+export function createTipService(repos: Repositories): TipService {
+  return {
+    async isSeen(id) {
+      return (await repos.user.getSeenTips()).includes(id);
+    },
+    markSeen: (id) => repos.user.markTipSeen(id),
+  };
+}
+
 /** What the app needs when it has a login. */
 export interface Account {
   auth: AuthService;
@@ -173,9 +183,10 @@ export interface Account {
 export function createServices(
   repos: Repositories,
   account?: Account | null,
-  device: Pick<Services, 'theme' | 'language'> = {
+  device: Pick<Services, 'theme' | 'language' | 'tips'> = {
     theme: createThemeService(repos),
     language: createLanguageService(repos),
+    tips: createTipService(repos),
   },
 ): Services {
   return {
@@ -189,5 +200,6 @@ export function createServices(
     profile: createProfileService(repos),
     theme: device.theme,
     language: device.language,
+    tips: device.tips,
   };
 }

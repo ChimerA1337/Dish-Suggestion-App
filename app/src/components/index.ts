@@ -10,5 +10,6 @@ export { WarningTag } from './WarningTag';
 export { RennetNote } from './RennetNote';
 export { LanguagePicker } from './LanguagePicker';
 export { CartButton } from './CartButton';
+export { FirstRunTip } from './FirstRunTip';
 export { CheckFailed } from './CheckFailed';
 export { AccountSection } from './AccountSection';

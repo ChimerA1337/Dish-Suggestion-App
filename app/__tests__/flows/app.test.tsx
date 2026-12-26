@@ -63,7 +63,7 @@ it('opens a recipe from a suggestion and adds it to the shopping list', async ()
 it('adds a pantry item and shows it in Skafferi', async () => {
   await renderApp({ onboarded: true, pantry: [] });
   await fireEvent.press(await screen.findByText('Skafferi'));
-  expect(await screen.findByText('Skafferiet är tomt. Lägg till din första vara!')).toBeTruthy();
+  expect(await screen.findByText(sv.pantryEmpty)).toBeTruthy();
 
   await fireEvent.press(screen.getByLabelText('Lägg till vara'));
   await fireEvent.changeText(await screen.findByPlaceholderText('t.ex. Mjölk 3%'), 'Surströmming');
@@ -112,7 +112,7 @@ it('switches the colours from the Tema chips without losing other choices', asyn
   const { services } = await renderApp({ onboarded: true });
   await fireEvent.press(await screen.findByText('Profil'));
   await screen.findByText('Tema');
-  expect(selected('Systemets')).toBeTruthy();
+  expect(selected('Som telefonen')).toBeTruthy();
   expect(titleColor()).toBe(PALETTES.light.text);
   await fireEvent.press(screen.getByText('Cykel'));
 
@@ -130,7 +130,7 @@ it('switches the colours from the Tema chips without losing other choices', asyn
   );
 });
 
-it('follows the device when the theme is Systemets', async () => {
+it('follows the device when the theme is Som telefonen', async () => {
   mockSystemScheme = 'dark';
   await renderApp({ onboarded: true });
   await fireEvent.press(await screen.findByText('Profil'));
@@ -140,7 +140,7 @@ it('follows the device when the theme is Systemets', async () => {
   await fireEvent.press(screen.getByText('Ljust'));
   expect(titleColor()).toBe(PALETTES.light.text);
 
-  await fireEvent.press(screen.getAllByText('Systemets')[0]);
+  await fireEvent.press(screen.getAllByText('Som telefonen')[0]);
   expect(titleColor()).toBe(PALETTES.dark.text);
 });
 

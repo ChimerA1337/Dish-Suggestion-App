@@ -5,19 +5,20 @@ import { Suggestion } from '../models/types';
 import { useCheckedLoad } from './useCheckedLoad';
 
 export function useIdagViewModel(today: Date = new Date()) {
-  const { suggestions: suggestionService, shoppingList, profile } = useServices();
+  const { suggestions: suggestionService, shoppingList, profile, pantry } = useServices();
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
-    const [suggestions, { preferences }] = await Promise.all([
+    const [suggestions, { preferences }, pantryItems] = await Promise.all([
       suggestionService.getSuggestions(),
       profile.getProfile(),
+      pantry.list(),
     ]);
     const restrictions = [
       ...new Set([...preferences.allergies, ...preferences.dietary.filter((d) => d !== NO_DIET)]),
     ];
-    return { suggestions, restrictions };
-  }, [suggestionService, profile]);
+    return { suggestions, restrictions, pantryEmpty: pantryItems.length === 0 };
+  }, [suggestionService, profile, pantry]);
   const { data, checkFailed, loading, reload } = useCheckedLoad(load);
 
   const refresh = useCallback(async () => {
@@ -36,6 +37,7 @@ export function useIdagViewModel(today: Date = new Date()) {
     return {
     suggestions: data?.suggestions ?? [],
     restrictions: data?.restrictions ?? [],
+    pantryEmpty: data?.pantryEmpty ?? false,
     loading,
     checkFailed,
     refreshing,

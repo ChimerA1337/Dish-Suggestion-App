@@ -54,8 +54,8 @@ it('lets the user override the phone and go back to it, keeping other choices', 
   expect(screen.getByText('English')).toBeTruthy();
   expect(await services.language.getPreference()).toBe('sv');
 
-  // Theme's "Systemets" comes first, then the language one.
-  await fireEvent.press(screen.getAllByText('Systemets')[1]);
+  // Theme's "Som telefonen" comes first, then the language one.
+  await fireEvent.press(screen.getAllByText('Som telefonen')[1]);
   expect(screen.getByText('Favourite cuisines')).toBeTruthy();
 
   expect((await services.profile.getProfile()).preferences.cuisines).toContain('Indiskt');
@@ -236,7 +236,7 @@ it('shows no Swedish on any tab, pushed screen or alert', async () => {
   expectEnglish();
 
   await fireEvent.press(screen.getByText('Pantry'));
-  await screen.findByText('Sorted by expiry date');
+  await screen.findByText(en.pantrySorted);
   expectEnglish();
   await fireEvent.press(screen.getByLabelText('Add item'));
   await screen.findByText('Save item');

@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { makeStyles, useTheme } from '../theme';
 import { useI18n } from '../i18n';
-import { CartButton, CheckFailed, SuggestionCard } from '../components';
+import { CartButton, CheckFailed, FirstRunTip, SuggestionCard } from '../components';
 import { RootStackParamList } from '../navigation';
 import { formatDay } from '../utils';
 import { useCartViewModel, useIdagViewModel } from '../viewmodels';
@@ -45,6 +45,7 @@ export function IdagScreen({ navigation }: Props) {
         <CartButton count={cart.count} onPress={() => navigation.navigate('ShoppingList')} />
       </View>
       <Text style={styles.date}>{formatDay(vm.today, language)}</Text>
+      <FirstRunTip tip="tipToday" />
       {vm.checkFailed ? (
         <CheckFailed onRetry={vm.reload} />
       ) : vm.loading ? (
@@ -68,6 +69,9 @@ export function IdagScreen({ navigation }: Props) {
             />
           )}
           contentContainerStyle={styles.list}
+          ListHeaderComponent={
+            vm.pantryEmpty && vm.suggestions.length > 0 ? <Text style={styles.note}>{t.todayPantryEmpty}</Text> : undefined
+          }
           refreshControl={
             <RefreshControl refreshing={vm.refreshing} onRefresh={vm.refresh} tintColor={colors.accent} colors={[colors.accent]} progressBackgroundColor={colors.surface} />
           }
@@ -101,4 +105,5 @@ const useStyles = makeStyles((c) => ({
   list: { paddingBottom: 24 },
   emptyTitle: { textAlign: 'center', color: c.text, fontSize: 18, fontWeight: '700', marginTop: 40 },
   empty: { textAlign: 'center', color: c.textMuted, marginTop: 8 },
+  note: { color: c.textSecondary, fontSize: 13, lineHeight: 18, marginBottom: 10 },
 }));

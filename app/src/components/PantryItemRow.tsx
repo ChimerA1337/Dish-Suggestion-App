@@ -26,6 +26,7 @@ export function PantryItemRow({ item }: Props) {
         <Text style={styles.meta}>
           {formatNumber(item.quantity, language)} {t.units[item.unit] ?? item.unit} · {t.categories[item.category]}
         </Text>
+        {daysUntil(item.expiresAt) < 0 && <Text style={styles.hint}>{t.expiredHint}</Text>}
       </View>
       <ExpiryBadge expiresAt={item.expiresAt} />
     </View>
@@ -56,5 +57,6 @@ const useStyles = makeStyles((c) => ({
   },
   info: { flex: 1 },
   name: { fontSize: 16, fontWeight: '600', color: c.text },
+  hint: { fontSize: 12, lineHeight: 16, color: c.textMuted, marginTop: 4 },
   meta: { fontSize: 13, color: c.textMuted, marginTop: 2 },
 }));

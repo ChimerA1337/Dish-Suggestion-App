@@ -1,4 +1,5 @@
 export * from './useAddPantryItemViewModel';
+export * from './useFirstRunTip';
 export * from './useAppViewModel';
 export * from './useIdagViewModel';
 export * from './useOnboardingViewModel';
