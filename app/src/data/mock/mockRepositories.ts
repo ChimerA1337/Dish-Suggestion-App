@@ -85,7 +85,9 @@ export function createMockRepositories(seed: MockSeed = {}, options: MockOptions
       },
       async add(item) {
         await delay(300);
-        const created: PantryItem = { ...item, id: nextId('pan'), addedAt: new Date().toISOString() };
+        const existing = item.id ? pantry.find((p) => p.id === item.id) : undefined;
+        if (existing) return existing;
+        const created: PantryItem = { ...item, id: item.id ?? nextId('pan'), addedAt: new Date().toISOString() };
         pantry = [...pantry, created];
         return created;
       },

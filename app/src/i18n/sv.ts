@@ -122,6 +122,8 @@ export const sv = {
   pantryChooseCategory: 'Välj kategori för att få ett förslag på datum',
   suggestedDate: (date: string) => `Föreslaget datum: ${date}`,
   saveToPantry: (count: number) => `Lägg ${count} ${count === 1 ? 'vara' : 'varor'} i skafferiet`,
+  saveFailedTitle: 'Kunde inte spara',
+  dateFollowedCategory: 'Datumet ändrades när kategorin ändrades.',
   pantrySaveFailed: 'Allt kunde inte sparas. Det som inte sparades ligger kvar på listan.',
   gotIt: 'Uppfattat',
   tipToday:

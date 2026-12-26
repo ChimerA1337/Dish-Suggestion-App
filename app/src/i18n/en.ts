@@ -133,6 +133,8 @@ export const en: Messages = {
   pantryChooseCategory: 'Choose a category to get a suggested date',
   suggestedDate: (date) => `Suggested date: ${date}`,
   saveToPantry: (count) => `Put ${count} ${count === 1 ? 'item' : 'items'} in the pantry`,
+  saveFailedTitle: 'Could not save',
+  dateFollowedCategory: 'The date changed because the category changed.',
   pantrySaveFailed: 'Not everything could be saved. What was not saved is still on the list.',
   gotIt: 'Got it',
   tipToday:

@@ -230,6 +230,7 @@ export function AddPantryItemScreen({ navigation }: Props) {
           </View>
           <Text style={styles.hint}>{t.expiryDateHelp}</Text>
           {/* Nothing below is true of a date the user read off the package. */}
+          {vm.dateFollowedCategory && <Text style={styles.hint}>{t.dateFollowedCategory}</Text>}
           {!vm.ownDate && (
             <>
               <Text style={styles.hint}>{t.smartDefault(t.categories[category], vm.smartDefaultDays)}</Text>

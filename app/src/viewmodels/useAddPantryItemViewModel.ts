@@ -17,11 +17,20 @@ export function useAddPantryItemViewModel() {
   const [unit, setUnit] = useState('st');
   // No category until the user picks one: a preset would give typed or scanned meat its date.
   const [category, setCategory] = useState<PantryCategory | null>(null);
-  const [expiresAt, setExpiresAt] = useState<string | null>(null);
+  const [expiresAt, setExpiresState] = useState<string | null>(null);
+  const dateRef = useRef<string | null>(null);
+  const setExpiresAt = (value: string | null) => {
+    dateRef.current = value;
+    setExpiresState(value);
+  };
   // Read off the package: a change of category must not replace it with a suggestion.
   const [ownDate, setOwnDate] = useState(false);
-  // A date moved by hand, with the buttons or the calendar, is never replaced by a suggestion.
-  const dateEdited = useRef(false);
+  const ownDateRef = useRef(false);
+  // Days the buttons moved the suggestion by: kept when the category, and so the suggestion, changes.
+  const offset = useRef(0);
+  // True when the date was just recalculated because the category changed.
+  const [dateFollowedCategory, setDateFollowedCategory] = useState(false);
+  const suggestedDate = (category: PantryCategory) => daysFromNow(SMART_DEFAULT_DAYS[category] + offset.current);
   // Where the category came from: only one that was suggested from the name may be replaced.
   const [categoryFrom, setCategoryFrom] = useState<'name' | 'user' | null>(null);
   const from = useRef<'name' | 'user' | null>(null);
@@ -32,6 +41,12 @@ export function useAddPantryItemViewModel() {
   const [saving, setSaving] = useState(false);
 
   /** Byter kategori och sätter smart förvalt utgångsdatum. */
+  /** A new suggestion: when it replaces a date already there, the person is told. */
+  const replaceDate = (next: string) => {
+    if (dateRef.current && dateRef.current !== next) setDateFollowedCategory(true);
+    setExpiresAt(next);
+  };
+
   /** A category and date that follow from the name, unless the user has chosen. */
   const suggestFor = useCallback((nextName: string) => {
     if (from.current === 'user') return;
@@ -39,12 +54,15 @@ export function useAddPantryItemViewModel() {
     if (found) {
       setCategory(found);
       setFrom('name');
-      if (!dateEdited.current) setExpiresAt(daysFromNow(SMART_DEFAULT_DAYS[found]));
+      if (!ownDateRef.current) replaceDate(suggestedDate(found));
     } else if (from.current === 'name') {
       // The name changed to something unknown: what it suggested no longer applies.
       setCategory(null);
       setFrom(null);
-      if (!dateEdited.current) setExpiresAt(null);
+      if (!ownDateRef.current) {
+        offset.current = 0;
+        setExpiresAt(null);
+      }
     }
   }, []);
 
@@ -60,25 +78,26 @@ export function useAddPantryItemViewModel() {
     (c: PantryCategory) => {
       setFrom('user');
       setCategory(c);
-      if (!dateEdited.current) setExpiresAt(daysFromNow(SMART_DEFAULT_DAYS[c]));
+      // Only a date read off the package stays. One moved with the buttons follows the category.
+      if (!ownDateRef.current) replaceDate(suggestedDate(c));
     },
     [],
   );
 
   const pickDate = useCallback((date: Date) => {
-    dateEdited.current = true;
+    ownDateRef.current = true;
+    setDateFollowedCategory(false);
     setExpiresAt(isoDate(date));
     setOwnDate(true);
   }, []);
 
   const shiftDays = useCallback((d: number) => {
-    dateEdited.current = true;
-    setExpiresAt((current) => {
-      if (!current) return current;
-      const base = parseDate(current);
-      base.setDate(base.getDate() + d);
-      return isoDate(base);
-    });
+    setDateFollowedCategory(false);
+    if (!dateRef.current) return;
+    if (!ownDateRef.current) offset.current += d;
+    const base = parseDate(dateRef.current);
+    base.setDate(base.getDate() + d);
+    setExpiresAt(isoDate(base));
   }, []);
 
   const [unknownBarcode, setUnknownBarcode] = useState<string | null>(null);
@@ -96,7 +115,9 @@ export function useAddPantryItemViewModel() {
       setCategory(null);
       setExpiresAt(null);
       setOwnDate(false);
-      dateEdited.current = false;
+      ownDateRef.current = false;
+      offset.current = 0;
+      setDateFollowedCategory(false);
       setFrom(null);
       suggestFor(nextName);
     },
@@ -115,9 +136,14 @@ export function useAddPantryItemViewModel() {
       return { ok: false, title: 'noCategoryTitle', message: 'noCategory' };
     }
     setSaving(true);
-    await pantry.add({ name: name.trim(), quantity: qty, unit, category, expiresAt });
-    setSaving(false);
-    return { ok: true };
+    try {
+      await pantry.add({ name: name.trim(), quantity: qty, unit, category, expiresAt });
+      return { ok: true };
+    } catch {
+      return { ok: false, title: 'saveFailedTitle', message: 'saveFailed' };
+    } finally {
+      setSaving(false);
+    }
   }, [pantry, name, quantity, unit, category, expiresAt]);
 
   return {
@@ -135,6 +161,8 @@ export function useAddPantryItemViewModel() {
     shiftDays,
     pickDate,
     ownDate,
+    /** The date was recalculated when the category changed: say so. */
+    dateFollowedCategory,
     datePassed: expiresAt !== null && daysUntil(expiresAt) < 0,
     smartDefaultDays: category && SMART_DEFAULT_DAYS[category],
     saving,

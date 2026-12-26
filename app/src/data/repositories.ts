@@ -16,7 +16,11 @@ import {
 // Swap the mock implementations for HTTP ones (EXPO_PUBLIC_API_URL) without
 // touching services, view models or views.
 
-export type NewPantryItem = Omit<PantryItem, 'id' | 'addedAt'>;
+/**
+ * An optional `id` is the caller's own: adding the same id again changes nothing and returns
+ * what is already stored, so a repeated add after a lost answer cannot make a second item.
+ */
+export type NewPantryItem = Omit<PantryItem, 'id' | 'addedAt'> & { id?: string };
 
 export interface PantryRepository {
   list(): Promise<PantryItem[]>;

@@ -56,9 +56,11 @@ export interface ShoppingListService {
   clearChecked(): Promise<ShoppingList>;
   /**
    * Saves each entry to the pantry and takes its list item off the list only once that has
-   * worked. Stops at the first failure: what is left is still on the list.
+   * worked. Stops at the first failure: what is left is still on the list. Every entry gets an id
+   * made from its list item, so doing it again after a failure never adds a second one. `list` is
+   * null when the list itself could not be read afterwards (then `failed` is true too).
    */
-  moveToPantry(entries: PantryEntry[]): Promise<{ list: ShoppingList; failed: boolean }>;
+  moveToPantry(entries: PantryEntry[]): Promise<{ list: ShoppingList | null; failed: boolean }>;
 }
 
 export interface OnboardingInput {

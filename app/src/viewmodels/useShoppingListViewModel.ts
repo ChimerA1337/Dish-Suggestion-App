@@ -116,11 +116,14 @@ export function useShoppingListViewModel() {
           expiresAt: expiresAt!,
         })),
       );
+      if (!list) return { ok: false }; // not known what is left: keep the review, try again
       show(list);
       setRemoved(null);
       // What did not get saved stays on the list and in the review, to try again.
       setReview(failed ? (drafts) => drafts && drafts.filter((d) => list.items.some((i) => i.id === d.item.id)) : null);
       return { ok: !failed };
+    } catch {
+      return { ok: false };
     } finally {
       savingNow.current = false;
       setSaving(false);

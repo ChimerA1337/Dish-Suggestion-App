@@ -92,16 +92,25 @@ export function createShoppingListService(repos: Repositories): ShoppingListServ
     clearChecked: () => list.update((items) => items.filter((i) => !i.checked)),
     async moveToPantry(entries) {
       let failed = false;
-      for (const { listItemId, ...item } of entries) {
-        try {
-          await repos.pantry.add(item);
-          await list.update((items) => items.filter((i) => i.id !== listItemId));
-        } catch {
-          failed = true;
-          break;
+      try {
+        for (const { listItemId, ...item } of entries) {
+          try {
+            // The same list item always gives the same pantry id: a repeat is a no-op.
+            await repos.pantry.add({ ...item, id: `from-list-${listItemId}` });
+            await list.update((items) => items.filter((i) => i.id !== listItemId));
+          } catch {
+            failed = true;
+            break;
+          }
         }
+      } catch {
+        failed = true;
       }
-      return { list: await list.get(), failed };
+      try {
+        return { list: await list.get(), failed };
+      } catch {
+        return { list: null, failed: true };
+      }
     },
   };
 }
