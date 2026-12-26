@@ -73,7 +73,10 @@ Response: `{"ranked": [{"recipe_id", "score", "breakdown", "missing",
    - `budget_fit` = `0` if `cost_per_serving > 1.5 * budget` (hard zero), else
      `clamp(1 - max(0, cost_per_serving - budget) / budget, 0, 1)`.
      `cost_per_serving = total_cost_sek / servings`, `total_cost_sek` = sum of
-     prices of missing (non-optional, not-in-pantry) ingredients.
+     prices of missing (non-optional, not-in-pantry) ingredients. If one of them has no
+     known price (no offer, or an offer without a price), `budget_fit` is `0`, its
+     `price_sek` and both totals are `null`: unknown is never taken as free.
+     `tests/price_cases.json` holds the cases, which the backend's fallback runs too.
    - `taste_match` = cosine(recipe tags, user cuisine scores)
      − `0.5 * (# disliked ingredients present)`, clamped to 0..1.
    - `accessibility` = `clamp(1 - t_chosen / t_max, 0, 1)` where the chosen store
@@ -171,6 +174,6 @@ length 4, so `koriander` matches `korianderblad`).
 - Pantry coverage is name-level; `quantity`/`unit` of pantry items are not
   compared against recipe amounts (units like g vs l vs st are not comparable).
 - Missing-ingredient price = cheapest offer, preferring the chosen store when
-  in stock, then any in-stock offer, then any offer.
+  in stock, then any in-stock offer, then any offer. Offers without a price come last.
 - Optional ingredients are never counted as missing and never affect costs.
 - All prices SEK; store chains limited to ICA/Hemköp/Coop/Willys (+Lidl).

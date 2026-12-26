@@ -38,6 +38,8 @@ DEFAULT_WEIGHTS = {
 
 # cost_per_serving above BUDGET_HARD_LIMIT * budget -> budget_fit = 0 (hard zero)
 BUDGET_HARD_LIMIT = 1.5
+# budget_fit when something missing has no known price: the lowest, as for a recipe far over budget.
+UNKNOWN_PRICE_BUDGET_FIT = 0.0
 
 # Expiry sigmoid: ~1.0 at <= 2 days, smoothly -> 0 at 7+ days.
 _EXPIRY_CENTER = 4.5
@@ -225,7 +227,8 @@ def resolve_missing(
     stores: list[Mapping[str, Any]],
 ) -> tuple[list[dict[str, Any]], Optional[Mapping[str, Any]]]:
     """Non-optional ingredients not covered by the pantry, each priced at the
-    best offer (chosen store in stock > any store in stock > cheapest offer)."""
+    best offer (chosen store in stock > any store in stock > cheapest offer).
+    The price is None when no offer has one: unknown, never free."""
     chosen = choose_store(stores)
     offers = list(recipe.get("offers", []))
     missing: list[dict[str, Any]] = []
@@ -236,20 +239,24 @@ def resolve_missing(
             o for o in offers if names_match(o.get("ingredient", ""), ing.get("name", ""))
         ]
 
-        def sort_key(o: Mapping[str, Any]) -> tuple[int, float]:
+        def sort_key(o: Mapping[str, Any]) -> tuple[bool, int, float]:
+            price = o.get("price_sek")
             at_chosen = chosen is not None and o.get("store_id") == chosen.get("id")
             if at_chosen and o.get("in_stock"):
-                return (0, o.get("price_sek", 0.0))
-            if o.get("in_stock"):
-                return (1, o.get("price_sek", 0.0))
-            return (2, o.get("price_sek", 0.0))
+                place = 0
+            elif o.get("in_stock"):
+                place = 1
+            else:
+                place = 2
+            return (price is None, place, price if price is not None else 0.0)
 
         if candidates:
             best = min(candidates, key=sort_key)
+            price = best.get("price_sek")
             missing.append(
                 {
                     "name": ing.get("name", ""),
-                    "price_sek": float(best.get("price_sek", 0.0)),
+                    "price_sek": float(price) if price is not None else None,
                     "store_id": best.get(
                         "store_id", chosen.get("id", "") if chosen else ""
                     ),
@@ -259,7 +266,7 @@ def resolve_missing(
             missing.append(
                 {
                     "name": ing.get("name", ""),
-                    "price_sek": 0.0,
+                    "price_sek": None,
                     "store_id": chosen.get("id", "") if chosen else "",
                 }
             )
@@ -344,14 +351,20 @@ def score_recipe(recipe: Mapping[str, Any], request: Mapping[str, Any]) -> dict[
     budget = float(request.get("budget_per_meal_sek", 0.0))
 
     missing, chosen = resolve_missing(recipe, pantry, stores)
-    total_cost = sum(m["price_sek"] for m in missing)
     servings = float(recipe.get("servings", 1) or 1)
-    cost_per_serving = total_cost / max(servings, 1e-9)
+    if all(m["price_sek"] is not None for m in missing):
+        total_cost: Optional[float] = sum(m["price_sek"] for m in missing)
+        cost_per_serving: Optional[float] = total_cost / max(servings, 1e-9)
+        fit = budget_fit(cost_per_serving, budget)
+    else:
+        # An unknown price could be any price, so it must not score better than a known one.
+        total_cost = cost_per_serving = None
+        fit = UNKNOWN_PRICE_BUDGET_FIT
 
     breakdown = {
         "pantry_coverage": pantry_coverage(recipe, pantry),
         "expiry_urgency": expiry_urgency(recipe, pantry),
-        "budget_fit": budget_fit(cost_per_serving, budget),
+        "budget_fit": fit,
         "taste_match": taste_match(recipe, taste),
         "accessibility": accessibility(stores, chosen),
         "availability": availability(missing, recipe, chosen),
@@ -360,9 +373,13 @@ def score_recipe(recipe: Mapping[str, Any], request: Mapping[str, Any]) -> dict[
         "recipe_id": recipe.get("recipe_id", ""),
         "breakdown": breakdown,
         "missing": missing,
-        "total_cost_sek": round(total_cost, 2),
-        "cost_per_serving_sek": round(cost_per_serving, 2),
+        "total_cost_sek": _rounded(total_cost),
+        "cost_per_serving_sek": _rounded(cost_per_serving),
     }
+
+
+def _rounded(sek: Optional[float]) -> Optional[float]:
+    return round(sek, 2) if sek is not None else None
 
 
 def rank(request: Mapping[str, Any]) -> dict[str, Any]:

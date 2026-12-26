@@ -158,6 +158,9 @@ ingredients, and per-store offers) and sends it to the matching engine at
 ```
 
 Expected response: `{"ranked": [{"recipe_id", "score", "breakdown", "missing", "total_cost_sek", "cost_per_serving_sek"}]}`.
+A missing ingredient without a known price has `price_sek: null`, and then both totals are null and
+`budget_fit` is 0, as far over budget: an unknown price is never taken as free. Both scorers run the
+same cases, `matching/tests/price_cases.json`.
 If the engine is unreachable, the backend computes the same response shape
 inline with a simple weighted fallback and returns `"fallback": true`.
 The fallback imports its allergy and diet rules from `matching/`, so deploy `matching/` next to

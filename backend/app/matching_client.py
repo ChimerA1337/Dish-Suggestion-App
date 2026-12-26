@@ -25,7 +25,7 @@ if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)
 
 from matching.restrictions import is_known_restriction  # noqa: E402, F401 (used by schemas.py)
-from matching.scorer import restriction_reason  # noqa: E402
+from matching.scorer import UNKNOWN_PRICE_BUDGET_FIT, budget_fit, restriction_reason  # noqa: E402
 
 
 class MatchingEngineError(Exception):
@@ -129,11 +129,10 @@ def fallback_score(payload: dict[str, Any]) -> dict[str, Any]:
                 )
         availability = found / len(required) if required else 1.0
 
-        budget_fit = (
-            1.0 if total <= budget else max(0.0, 1.0 - (total - budget) / budget)
-            if budget > 0
-            else 0.0
-        )
+        # As the engine does: per serving, and an unknown price is never taken as free.
+        servings = cand.get("servings") or 1
+        priced = all(m["price_sek"] is not None for m in missing)
+        fit = budget_fit(total / servings, budget) if priced else UNKNOWN_PRICE_BUDGET_FIT
 
         # Taste: best cuisine tag score, penalized by dislikes.
         tags = [str(t) for t in cand.get("tags") or []]
@@ -152,21 +151,20 @@ def fallback_score(payload: dict[str, Any]) -> dict[str, Any]:
         breakdown = {
             "pantry_coverage": pantry_coverage,
             "expiry_urgency": expiry_urgency,
-            "budget_fit": budget_fit,
+            "budget_fit": fit,
             "taste_match": taste_match,
             "accessibility": accessibility,
             "availability": availability,
         }
         score = sum(weights.get(k, 0.0) * v for k, v in breakdown.items())
-        servings = cand.get("servings") or 1
         ranked.append(
             {
                 "recipe_id": cand.get("recipe_id"),
                 "score": round(score, 4),
                 "breakdown": {k: round(v, 4) for k, v in breakdown.items()},
                 "missing": missing,
-                "total_cost_sek": round(total, 2),
-                "cost_per_serving_sek": round(total / servings, 2),
+                "total_cost_sek": round(total, 2) if priced else None,
+                "cost_per_serving_sek": round(total / servings, 2) if priced else None,
             }
         )
 

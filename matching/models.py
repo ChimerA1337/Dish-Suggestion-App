@@ -77,7 +77,7 @@ class ScoreRequest(BaseModel):
 
 class MissingIngredient(BaseModel):
     name: str
-    price_sek: float
+    price_sek: Optional[float]  # None: no known price
     store_id: str
 
 
@@ -86,8 +86,9 @@ class RankedRecipe(BaseModel):
     score: float
     breakdown: dict[str, float]
     missing: list[MissingIngredient]
-    total_cost_sek: float
-    cost_per_serving_sek: float
+    # None when something missing has no known price.
+    total_cost_sek: Optional[float]
+    cost_per_serving_sek: Optional[float]
 
 
 class ExcludedRecipe(BaseModel):

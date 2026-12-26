@@ -1,0 +1,32 @@
+{
+  "_about": "Run by both scorers: matching/tests/test_unknown_prices.py and backend/tests/test_fallback_prices.py. A price of null means the offer has no price; an ingredient without an offer has no price either. 'known_prices' are prices that the unknown one is tried at: the unknown price must never score better than any of them.",
+  "cases": [
+    {"name": "everything priced, within the budget", "servings": 2, "budget": 45, "pantry": [],
+     "ingredients": ["mjölk", "ägg"], "offers": {"mjölk": 20, "ägg": 30},
+     "budget_fit": 1.0, "total_cost_sek": 50, "cost_per_serving_sek": 25},
+    {"name": "a little over the budget", "servings": 1, "budget": 40, "pantry": [],
+     "ingredients": ["mjölk"], "offers": {"mjölk": 50},
+     "budget_fit": 0.75, "total_cost_sek": 50, "cost_per_serving_sek": 50},
+    {"name": "the budget is per serving, not for the whole basket", "servings": 4, "budget": 45,
+     "pantry": [], "ingredients": ["mjölk"], "offers": {"mjölk": 100},
+     "budget_fit": 1.0, "total_cost_sek": 100, "cost_per_serving_sek": 25},
+    {"name": "far over the budget", "servings": 1, "budget": 40, "pantry": [],
+     "ingredients": ["mjölk"], "offers": {"mjölk": 61},
+     "budget_fit": 0.0, "total_cost_sek": 61, "cost_per_serving_sek": 61},
+    {"name": "nothing to buy", "servings": 2, "budget": 45, "pantry": ["mjölk"],
+     "ingredients": ["mjölk"], "offers": {},
+     "budget_fit": 1.0, "total_cost_sek": 0, "cost_per_serving_sek": 0},
+    {"name": "an ingredient without an offer", "servings": 2, "budget": 45, "pantry": [],
+     "ingredients": ["mjölk", "ägg"], "offers": {"mjölk": 20}, "unknown": "ägg",
+     "budget_fit": 0.0, "total_cost_sek": null, "cost_per_serving_sek": null,
+     "known_prices": [0, 1, 20, 45, 90, 136, 1000]},
+    {"name": "an offer without a price", "servings": 2, "budget": 45, "pantry": [],
+     "ingredients": ["mjölk", "ägg"], "offers": {"mjölk": 20, "ägg": null}, "unknown": "ägg",
+     "budget_fit": 0.0, "total_cost_sek": null, "cost_per_serving_sek": null,
+     "known_prices": [0, 1, 20, 45, 90, 136, 1000]},
+    {"name": "only unknown prices", "servings": 1, "budget": 45, "pantry": [],
+     "ingredients": ["ägg"], "offers": {}, "unknown": "ägg",
+     "budget_fit": 0.0, "total_cost_sek": null, "cost_per_serving_sek": null,
+     "known_prices": [0, 45, 68, 1000]}
+  ]
+}

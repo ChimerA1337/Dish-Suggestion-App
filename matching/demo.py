@@ -17,6 +17,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from matching.scorer import DEFAULT_WEIGHTS, rank  # noqa: E402
 
 
+
+def _sek(price):
+    """Unknown prices are shown as "?"."""
+    return "?" if price is None else f"{price:.2f}"
+
 def sample_request() -> dict:
     return {
         "user_id": "demo-user",
@@ -141,10 +146,10 @@ def main() -> None:
             f"{i:>2} {titles.get(e['recipe_id'], e['recipe_id']):<28} {e['score']:>6.3f} "
             f"{b['pantry_coverage']:>6.2f} {b['expiry_urgency']:>7.2f} {b['budget_fit']:>6.2f} "
             f"{b['taste_match']:>6.2f} {b['accessibility']:>6.2f} {b['availability']:>6.2f} "
-            f"{e['total_cost_sek']:>7.2f} {e['cost_per_serving_sek']:>7.2f}"
+            f"{_sek(e['total_cost_sek']):>7} {_sek(e['cost_per_serving_sek']):>7}"
         )
         if e["missing"]:
-            saknas = ", ".join(f"{m['name']} ({m['price_sek']:.0f} kr @ {m['store_id']})" for m in e["missing"])
+            saknas = ", ".join(f"{m['name']} ({_sek(m['price_sek'])} kr @ {m['store_id']})" for m in e["missing"])
             print(f"   Saknas: {saknas}")
     if result["excluded"]:
         print()
