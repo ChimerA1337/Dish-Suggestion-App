@@ -483,7 +483,7 @@ def test_two_users_never_share_a_product_from_a_receipt(db):
 
 
 def test_bo_does_not_get_annas_receipt_price_by_sending_her_id(client, db, as_user):
-    db.add(Preference(user_id="bo", home_lat=59.33, home_lon=18.07))
+    db.add(Preference(user_id="bo", allergies=[], dietary=[], home_lat=59.33, home_lon=18.07))
     db.commit()
     import_prices(db, [row(store_id="w1")], DataSource.receipt, "anna")
     body = {"user_id": "anna", "max_travel_min": 30}
@@ -500,7 +500,7 @@ def test_bo_does_not_get_annas_receipt_price_by_sending_her_id(client, db, as_us
 def client(db, as_user):
     from fastapi.testclient import TestClient
 
-    db.add(Preference(user_id="anna", home_lat=59.33, home_lon=18.07))
+    db.add(Preference(user_id="anna", allergies=[], dietary=[], home_lat=59.33, home_lon=18.07))
     db.commit()
     app = create_app()
     app.dependency_overrides[get_db] = lambda: db

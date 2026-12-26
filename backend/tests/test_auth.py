@@ -73,7 +73,7 @@ def people(db_session):
         row = ShoppingListItem(name=f"ost {name}")
         lst = ShoppingList(user_id=user.id, name=f"lista {name}", items=[row])
         db.add_all([
-            item, lst, Preference(user_id=user.id, allergies=["Gluten"]),
+            item, lst, Preference(user_id=user.id, allergies=["Gluten"], dietary=[]),
             Price(product_id=product.id, user_id=user.id, source=DataSource.receipt,
                   store_id="willys-sodermalm", price_sek=Decimal("10"),
                   observed_on=date(2026, 12, 18)),
@@ -381,11 +381,11 @@ def test_database_errors_do_not_contain_the_values(db_session):
         ("POST", "/api/pantry", {"name": "x", "source": "okänd"}),
         ("PUT", "/api/shopping-lists/{list}", {"name": None}),
         *[("PUT", "/api/shopping-lists/{list}/items/{row}", {k: None})
-          for k in ("name", "quantity", "checked")],
+          for k in ("name", "recipe_ids", "checked", "position")],
         *[("PUT", "/api/preferences", {k: None})
-          for k in ("allergies", "dislikes", "dietary", "cuisine_scores", "budget_per_meal_sek",
-                    "budget_per_week_sek", "transport_mode")],
-        ("PUT", "/api/preferences", {"transport_mode": "okänd"}),
+          for k in ("allergies", "dislikes", "dietary", "cuisines", "budget_per_meal_sek",
+                    "budget_per_week_sek", "transport_modes")],
+        ("PUT", "/api/preferences", {"transport_modes": ["okänd"]}),
         ("POST", "/api/pantry", {"name": "x", "unit": "x" * 33}),
         ("PUT", "/api/pantry/{item}", {"ean": "1" * 33}),
     ],

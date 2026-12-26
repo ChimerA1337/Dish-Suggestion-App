@@ -299,12 +299,13 @@ def seed_demo_user(db: Session) -> User:
                 allergies=["nötter"],
                 dislikes=["koriander"],
                 dietary=[],
-                cuisine_scores={"svensk": 0.9, "italiensk": 0.6},
+                onboarded=True,
+                cuisines=["Svenskt", "Italienskt"],
                 budget_per_meal_sek=45.0,
                 budget_per_week_sek=800.0,
                 home_lat=59.3293,
                 home_lon=18.0686,
-                transport_mode=TransportMode.walk,
+                transport_modes=[TransportMode.walk.value],
             )
         )
     today = date.today()

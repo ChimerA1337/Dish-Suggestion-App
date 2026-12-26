@@ -1,5 +1,5 @@
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from fastapi import APIRouter, Depends, HTTPException, Response
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..auth import CurrentUser
@@ -13,6 +13,7 @@ from ..schemas import (
     ShoppingListOut,
     ShoppingListUpdate,
 )
+from ..services.saving import IdInUse, add_once, get_or_create, save_changes
 from .products import require_product
 
 router = APIRouter(prefix="/api/shopping-lists", tags=["shopping-lists"])
@@ -48,6 +49,14 @@ def create_shopping_list(
     db.add(lst)
     db.commit()
     db.refresh(lst)
+    return ShoppingListOut.model_validate(lst)
+
+
+@router.get("/current", response_model=ShoppingListOut)
+def get_current_list(user: CurrentUser, db: Session = Depends(get_db)) -> ShoppingListOut:
+    """The one list the app shows. Made on first use."""
+    find = select(ShoppingList).where(ShoppingList.user_id == user.id, ShoppingList.is_current)
+    lst = get_or_create(db, find, ShoppingList(user_id=user.id, is_current=True))
     return ShoppingListOut.model_validate(lst)
 
 
@@ -88,20 +97,28 @@ def add_item(
     list_id: str,
     payload: ShoppingListItemCreate,
     user: CurrentUser,
+    response: Response,
     db: Session = Depends(get_db),
 ) -> ShoppingListItemOut:
-    lst = _own_list(db, user, list_id)
+    """201, or 200 with the saved item when the app sends the same id again."""
+    _own_list(db, user, list_id)
     require_product(db, user, payload.product_id)
-    item = ShoppingListItem(
-        shopping_list_id=lst.id,
-        name=payload.name,
-        product_id=payload.product_id,
-        quantity=payload.quantity,
-        unit=payload.unit,
+    new = ShoppingListItem(
+        id=str(payload.id) if payload.id else None,
+        shopping_list_id=list_id,
+        **payload.model_dump(exclude={"id"}),
     )
-    db.add(item)
-    db.commit()
-    db.refresh(item)
+    if new.position is None:
+        last = select(func.max(ShoppingListItem.position)).where(
+            ShoppingListItem.shopping_list_id == list_id
+        )
+        new.position = (db.scalar(last) or 0) + 1
+    try:
+        item, created = add_once(db, new, owner="shopping_list_id")
+    except IdInUse:
+        raise HTTPException(status_code=409, detail="id already in use") from None
+    if not created:
+        response.status_code = 200
     return ShoppingListItemOut.model_validate(item)
 
 
@@ -118,11 +135,8 @@ def update_item(
     if item is None or item.shopping_list_id != list_id:
         raise HTTPException(status_code=404, detail="item not found")
     require_product(db, user, payload.product_id)
-    data = payload.model_dump(exclude_unset=True)
-    for key, value in data.items():
-        setattr(item, key, value)
-    db.commit()
-    db.refresh(item)
+    if not save_changes(db, item, payload.model_dump(exclude_unset=True)):
+        raise HTTPException(status_code=404, detail="item not found")
     return ShoppingListItemOut.model_validate(item)
 
 

@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Any, ClassVar, Optional, Self
+from typing import Annotated, Any, ClassVar, Optional, Self
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from .models import PantrySource, TransportMode
+from .models import PantryCategory, PantrySource, TransportMode
+
+ShortText = Annotated[str, Field(min_length=1, max_length=255)]
 
 
 class RequestBody(BaseModel):
@@ -92,23 +95,26 @@ class ProductOut(BaseModel):
 # Pantry
 # --------------------------------------------------------------------------- #
 class PantryItemCreate(RequestBody):
+    id: Optional[UUID] = None  # chosen by the app, so that a retry does not add the item twice
     name: str = Field(min_length=1, max_length=255)
     product_id: Optional[str] = None
     ean: Optional[str] = Field(default=None, max_length=32)
     quantity: float = Field(default=1.0, gt=0)
     unit: Optional[str] = Field(default=None, max_length=32)
+    category: Optional[PantryCategory] = None
     expiry_date: Optional[date] = None
     source: PantrySource = PantrySource.manual
 
 
 class PantryItemUpdate(UpdateBody):
-    may_be_null = {"product_id", "ean", "unit", "expiry_date"}
+    may_be_null = {"product_id", "ean", "unit", "category", "expiry_date"}
 
     name: Optional[str] = Field(default=None, min_length=1, max_length=255)
     product_id: Optional[str] = None
     ean: Optional[str] = Field(default=None, max_length=32)
     quantity: Optional[float] = Field(default=None, gt=0)
     unit: Optional[str] = Field(default=None, max_length=32)
+    category: Optional[PantryCategory] = None
     expiry_date: Optional[date] = None
     source: Optional[PantrySource] = None
 
@@ -123,6 +129,7 @@ class PantryItemOut(BaseModel):
     ean: Optional[str] = None
     quantity: float
     unit: Optional[str] = None
+    category: Optional[PantryCategory] = None
     expiry_date: Optional[date] = None
     added_at: datetime
     source: str
@@ -134,15 +141,23 @@ class PantryItemOut(BaseModel):
 class PreferenceUpdate(UpdateBody):
     may_be_null = {"home_lat", "home_lon"}
 
+    onboarded: Optional[bool] = None
     allergies: Optional[list[str]] = None
-    dislikes: Optional[list[str]] = None
     dietary: Optional[list[str]] = None
-    cuisine_scores: Optional[dict[str, float]] = None
+    dislikes: Optional[list[ShortText]] = None
+    cuisines: Optional[list[ShortText]] = None
+    household_size: Optional[int] = Field(default=None, ge=1, le=8)
     budget_per_meal_sek: Optional[float] = Field(default=None, ge=0)
     budget_per_week_sek: Optional[float] = Field(default=None, ge=0)
     home_lat: Optional[float] = Field(default=None, ge=-90, le=90)
     home_lon: Optional[float] = Field(default=None, ge=-180, le=180)
-    transport_mode: Optional[TransportMode] = None
+    transport_modes: Optional[list[TransportMode]] = Field(default=None, min_length=1)
+
+    @model_validator(mode="after")
+    def _onboarding_has_the_allergy_answers(self) -> Self:
+        if self.onboarded and (self.allergies is None or self.dietary is None):
+            raise ValueError("onboarded needs allergies and dietary in the same request")
+        return self
 
     @field_validator("allergies", "dietary")
     @classmethod
@@ -161,19 +176,24 @@ class PreferenceUpdate(UpdateBody):
 
 
 class PreferenceOut(BaseModel):
+    """The defaults are for a user who has saved nothing, and the same as in models.py."""
+
     model_config = ConfigDict(from_attributes=True)
 
     user_id: str
-    allergies: list[str]
-    dislikes: list[str]
-    dietary: list[str]
-    cuisine_scores: dict[str, float]
-    budget_per_meal_sek: float
-    budget_per_week_sek: float
-    home_lat: Optional[float]
-    home_lon: Optional[float]
-    transport_mode: str
-    updated_at: datetime
+    onboarded: bool = False
+    # Null: not asked yet. Never treat that as "none".
+    allergies: Optional[list[str]] = None
+    dietary: Optional[list[str]] = None
+    dislikes: list[str] = []
+    cuisines: list[str] = []
+    household_size: int = 1
+    transport_modes: list[TransportMode] = [TransportMode.walk]
+    budget_per_meal_sek: float = 45.0
+    budget_per_week_sek: float = 800.0
+    home_lat: Optional[float] = None
+    home_lon: Optional[float] = None
+    updated_at: Optional[datetime] = None
 
 
 # --------------------------------------------------------------------------- #
@@ -232,20 +252,26 @@ class ShoppingListUpdate(UpdateBody):
 
 
 class ShoppingListItemCreate(RequestBody):
+    id: Optional[UUID] = None  # chosen by the app, so that a retry does not add the item twice
     name: str = Field(min_length=1, max_length=255)
     product_id: Optional[str] = None
-    quantity: float = Field(default=1.0, gt=0)
+    quantity: Optional[float] = Field(default=None, gt=0)
     unit: Optional[str] = Field(default=None, max_length=32)
+    recipe_ids: list[ShortText] = []
+    checked: bool = False
+    position: Optional[float] = None  # last, when not given
 
 
 class ShoppingListItemUpdate(UpdateBody):
-    may_be_null = {"product_id", "unit"}
+    may_be_null = {"product_id", "quantity", "unit"}
 
     name: Optional[str] = Field(default=None, min_length=1, max_length=255)
     product_id: Optional[str] = None
     quantity: Optional[float] = Field(default=None, gt=0)
     unit: Optional[str] = Field(default=None, max_length=32)
+    recipe_ids: Optional[list[ShortText]] = None
     checked: Optional[bool] = None
+    position: Optional[float] = None
 
 
 class ShoppingListItemOut(BaseModel):
@@ -254,9 +280,11 @@ class ShoppingListItemOut(BaseModel):
     id: str
     name: str
     product_id: Optional[str] = None
-    quantity: float
+    quantity: Optional[float] = None
     unit: Optional[str] = None
+    recipe_ids: list[str]
     checked: bool
+    position: float
 
 
 class ShoppingListOut(BaseModel):

@@ -112,15 +112,27 @@ to that user. `tests/test_auth.py` fails if a route answers without a token and 
 | POST | `/api/account` | Call after every login: creates the account or updates its email |
 | GET | `/api/account/export` | Everything we store about the user |
 | DELETE | `/api/account` | Delete all of it; needs a login from the last 10 minutes |
-| GET/POST | `/api/pantry` | List / add pantry items |
+| GET/POST | `/api/pantry` | List / add pantry items; `category` is one of the app's, or null |
 | GET | `/api/pantry/expiring?days=3` | Items expiring within N days |
 | PUT/DELETE | `/api/pantry/{id}` | Update / delete pantry item |
-| GET/PUT | `/api/preferences` | Read / upsert preferences (allergies, dislikes, dietary, cuisine_scores, budgets in SEK, home location, transport) |
-| POST | `/api/suggestions` | Build the matching payload and score it (see below) |
+| GET/PUT | `/api/preferences` | Read / change preferences: onboarded, allergies, dietary, dislikes, cuisines, household size, ways to travel, budgets in SEK, home location |
+| POST | `/api/suggestions` | Build the matching payload and score it (see below); 409 until the allergy questions are answered |
+| GET | `/api/shopping-lists/current` | The one list the app shows, made on first use |
 | GET/POST | `/api/shopping-lists` | Lists |
 | GET/PUT/DELETE | `/api/shopping-lists/{id}` | One list with items |
 | POST | `/api/shopping-lists/{id}/items` | Add item |
 | PUT/DELETE | `/api/shopping-lists/{id}/items/{item_id}` | Check off / remove item |
+
+What the app relies on (`tests/test_app_contract.py`):
+
+- **`allergies` and `dietary` are null until the user has answered them.** An empty list means "none".
+  They are different in the database too. `onboarded: true` must come with both.
+- **PUT changes only the fields that are sent**, so two quick changes to an item do not undo each other.
+- **The app may choose the `id` of a pantry or shopping item** (a UUID). Sending it again answers 200
+  with the saved item instead of 201, so a retry adds nothing. An id that somebody else has gives 409.
+- **Shopping items are sorted by `position`.** To undo a removal, the app sends the whole item again.
+  Typed items have no `quantity` or `unit`.
+- **The app adds up amounts.** If two phones change the amount of the same line at once, the last wins.
 
 ## Matching engine contract
 
@@ -201,6 +213,7 @@ backend/
     jobs/              import_prices
     services/products.py which products and prices a user may see
     services/account.py  export and delete everything about a user
+    services/saving.py saving safely when requests arrive twice or at once
     routers/           health, account, stores, products, pantry, preferences, suggestions, shopping_list
     adapters/          base ChainAdapter, axfood (switched off), ica/coop (stubs), registry
   alembic/             migration env + versions/

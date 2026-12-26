@@ -15,6 +15,7 @@ from typing import Any, Optional
 from sqlalchemy import (
     JSON,
     Boolean,
+    CheckConstraint,
     Date,
     DateTime,
     Enum as SAEnum,
@@ -27,6 +28,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 from sqlalchemy.sql import func as sa_func
@@ -51,6 +53,19 @@ class PantrySource(str, enum.Enum):
     scan = "scan"
     receipt = "receipt"
     manual = "manual"
+
+
+class PantryCategory(str, enum.Enum):
+    """The values are the app's, and are what the database stores."""
+
+    dairy = "mejeri"
+    meat = "kött"
+    fish = "fisk"
+    vegetables = "grönsaker"
+    fruit = "frukt"
+    dry = "skafferi"
+    bread = "bröd"
+    other = "övrigt"
 
 
 class TransportMode(str, enum.Enum):
@@ -213,20 +228,29 @@ class Preference(Base):
     user_id: Mapped[str] = mapped_column(
         ForeignKey("users.id"), unique=True, index=True
     )
-    allergies: Mapped[list[str]] = mapped_column(JSON, default=list)
+    onboarded: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Null: the user has not been asked. An empty list: the user has none.
+    allergies: Mapped[Optional[list[str]]] = mapped_column(JSON(none_as_null=True))
+    dietary: Mapped[Optional[list[str]]] = mapped_column(JSON(none_as_null=True))
     dislikes: Mapped[list[str]] = mapped_column(JSON, default=list)
-    dietary: Mapped[list[str]] = mapped_column(JSON, default=list)
-    cuisine_scores: Mapped[dict[str, float]] = mapped_column(JSON, default=dict)
+    cuisines: Mapped[list[str]] = mapped_column(JSON, default=list)
+    household_size: Mapped[int] = mapped_column(Integer, default=1)
     budget_per_meal_sek: Mapped[float] = mapped_column(Float, default=45.0)
     budget_per_week_sek: Mapped[float] = mapped_column(Float, default=800.0)
     home_lat: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     home_lon: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
-    transport_mode: Mapped[TransportMode] = mapped_column(
-        SAEnum(TransportMode, native_enum=False, validate_strings=True),
-        default=TransportMode.walk,
+    transport_modes: Mapped[list[str]] = mapped_column(
+        JSON, default=lambda: [TransportMode.walk.value]
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+    __table_args__ = (
+        CheckConstraint(
+            "NOT onboarded OR (allergies IS NOT NULL AND dietary IS NOT NULL)",
+            name="ck_preferences_onboarded_has_answers",
+        ),
     )
 
     user: Mapped[User] = relationship(back_populates="preferences")
@@ -244,6 +268,15 @@ class PantryItem(Base):
     ean: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
     quantity: Mapped[float] = mapped_column(Float, default=1.0)
     unit: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+    category: Mapped[Optional[PantryCategory]] = mapped_column(
+        SAEnum(
+            PantryCategory,
+            native_enum=False,
+            validate_strings=True,
+            length=16,
+            values_callable=lambda categories: [c.value for c in categories],
+        )
+    )
     expiry_date: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
     added_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
@@ -430,9 +463,24 @@ class ShoppingList(Base):
         DateTime(timezone=True), server_default=func.now()
     )
 
+    # The list the app shows. At most one per user.
+    is_current: Mapped[bool] = mapped_column(Boolean, default=False)
+
+    __table_args__ = (
+        Index(
+            "uq_shopping_lists_current",
+            "user_id",
+            unique=True,
+            postgresql_where=text("is_current"),
+            sqlite_where=text("is_current"),
+        ),
+    )
+
     user: Mapped[User] = relationship(back_populates="shopping_lists")
     items: Mapped[list["ShoppingListItem"]] = relationship(
-        back_populates="shopping_list", cascade="all, delete-orphan"
+        back_populates="shopping_list",
+        cascade="all, delete-orphan",
+        order_by="(ShoppingListItem.position, ShoppingListItem.id)",
     )
 
 
@@ -447,9 +495,12 @@ class ShoppingListItem(Base):
     product_id: Mapped[Optional[str]] = mapped_column(
         ForeignKey("products.id"), nullable=True
     )
-    quantity: Mapped[float] = mapped_column(Float, default=1.0)
+    quantity: Mapped[Optional[float]] = mapped_column(Float)  # none for typed items
     unit: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+    recipe_ids: Mapped[list[str]] = mapped_column(JSON, default=list)
     checked: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Lists are shown in this order. An item that comes back after "undo" keeps its position.
+    position: Mapped[float] = mapped_column(Float, default=0.0)
 
     shopping_list: Mapped[ShoppingList] = relationship(back_populates="items")
     product: Mapped[Optional[Product]] = relationship()

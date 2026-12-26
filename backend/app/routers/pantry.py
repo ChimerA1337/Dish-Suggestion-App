@@ -1,6 +1,6 @@
 from datetime import date, timedelta
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -8,6 +8,7 @@ from ..auth import CurrentUser
 from ..db import get_db
 from ..models import PantryItem, User
 from ..schemas import PantryItemCreate, PantryItemOut, PantryItemUpdate
+from ..services.saving import IdInUse, add_once, save_changes
 from .products import require_product
 
 router = APIRouter(prefix="/api/pantry", tags=["pantry"])
@@ -58,22 +59,19 @@ def expiring_pantry(
 def create_pantry_item(
     payload: PantryItemCreate,
     user: CurrentUser,
+    response: Response,
     db: Session = Depends(get_db),
 ) -> PantryItemOut:
+    """201, or 200 with the saved item when the app sends the same id again."""
     require_product(db, user, payload.product_id)
-    item = PantryItem(
-        user_id=user.id,
-        name=payload.name,
-        product_id=payload.product_id,
-        ean=payload.ean,
-        quantity=payload.quantity,
-        unit=payload.unit,
-        expiry_date=payload.expiry_date,
-        source=payload.source,
-    )
-    db.add(item)
-    db.commit()
-    db.refresh(item)
+    item_id = str(payload.id) if payload.id else None
+    new = PantryItem(id=item_id, user_id=user.id, **payload.model_dump(exclude={"id"}))
+    try:
+        item, created = add_once(db, new, owner="user_id")
+    except IdInUse:
+        raise HTTPException(status_code=409, detail="id already in use") from None
+    if not created:
+        response.status_code = 200
     return PantryItemOut.model_validate(item)
 
 
@@ -86,11 +84,8 @@ def update_pantry_item(
 ) -> PantryItemOut:
     item = _own_item(db, user, item_id)
     require_product(db, user, payload.product_id)
-    data = payload.model_dump(exclude_unset=True)
-    for key, value in data.items():
-        setattr(item, key, value)
-    db.commit()
-    db.refresh(item)
+    if not save_changes(db, item, payload.model_dump(exclude_unset=True)):
+        raise HTTPException(status_code=404, detail="pantry item not found")
     return PantryItemOut.model_validate(item)
 
 

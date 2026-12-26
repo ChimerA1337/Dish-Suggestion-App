@@ -104,8 +104,9 @@ State of Tim's computer:
   only checkout on this computer; the old copy on the Desktop was migrated here and removed.
 - Python dependencies are in `.venv`, made with `uv`: run `.venv/bin/python -m pytest ...`.
 - `backend/.env` (gitignored) points at Tim's Supabase development database. It has the
-  seed data and all migrations **up to 0003**, so the backend runs without Docker, which is not
-  installed. **Every change to it, migration or data, needs Tim's OK for that step**; 0004 waits.
+  seed data and all migrations **up to 0003**. **Every change to it, migration or data, needs Tim's OK
+  for that step.** 0004 and 0005 wait, and until 0005 has run, the routes with user data fail there,
+  because their columns are missing. Docker is not installed.
 - The Android bundle builds and the dev server answered on the LAN; not yet confirmed on the phone.
 - pstack is installed for the user. Each of the six agents has its own T3 Code thread.
 - `git stash` holds a small `app/tsconfig.json` tweak from before the sync; Expo generates that

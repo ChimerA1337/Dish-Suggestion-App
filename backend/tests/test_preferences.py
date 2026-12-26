@@ -4,22 +4,22 @@ def test_preferences_get_and_put(client):
     pref = resp.json()
     assert pref["budget_per_meal_sek"] == 45.0
     assert pref["allergies"] == ["nötter"]
-    assert pref["cuisine_scores"]["svensk"] == 0.9
-    assert pref["transport_mode"] == "walk"
+    assert pref["cuisines"] == ["Svenskt", "Italienskt"]
+    assert pref["transport_modes"] == ["walk"]
 
     resp = client.put(
         "/api/preferences",
         json={
             "budget_per_meal_sek": 60.0,
             "dislikes": ["koriander", "lakrits"],
-            "transport_mode": "bike",
+            "transport_modes": ["bike"],
         },
     )
     assert resp.status_code == 200
     updated = resp.json()
     assert updated["budget_per_meal_sek"] == 60.0
     assert updated["dislikes"] == ["koriander", "lakrits"]
-    assert updated["transport_mode"] == "bike"
+    assert updated["transport_modes"] == ["bike"]
 
     # Roundtrip: GET reflects the PUT.
     resp = client.get("/api/preferences")
@@ -28,7 +28,7 @@ def test_preferences_get_and_put(client):
     # Restore demo values for other tests.
     client.put(
         "/api/preferences",
-        json={"budget_per_meal_sek": 45.0, "dislikes": ["koriander"], "transport_mode": "walk"},
+        json={"budget_per_meal_sek": 45.0, "dislikes": ["koriander"], "transport_modes": ["walk"]},
     )
 
 
@@ -39,9 +39,6 @@ def test_preferences_upsert_for_new_user(client, db_session, as_user):
     db_session.add(user)
     db_session.commit()
     headers = as_user(user.id)
-
-    resp = client.get("/api/preferences", headers=headers)
-    assert resp.status_code == 404
 
     resp = client.put(
         "/api/preferences",

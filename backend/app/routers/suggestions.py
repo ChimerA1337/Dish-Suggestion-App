@@ -6,7 +6,7 @@ scorer (response marked "fallback": true) when the engine is unreachable.
 
 from datetime import date
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
@@ -20,19 +20,26 @@ from ..schemas import (
     SuggestionRequest,
     SuggestionResponse,
 )
-from ..services.geo import find_stores_nearby
+from ..services.geo import TRANSPORT_SPEED_KMH, find_stores_nearby
 from ..services.prices import ingredient_lines, offers_for_recipes
 
 router = APIRouter(prefix="/api/suggestions", tags=["suggestions"])
 
 
+def _cuisine_tag(cuisine: str) -> str:
+    """The app says "Svenskt", recipes are tagged "svensk"."""
+    cuisine = cuisine.lower()
+    return cuisine.removesuffix("t") if cuisine.endswith("skt") else cuisine
+
+
 def _build_payload(
-    db: Session, user: User, pref: Preference | None, req: SuggestionRequest
+    db: Session, user: User, pref: Preference, req: SuggestionRequest
 ) -> dict:
-    transport = pref.transport_mode.value if pref else "walk"
+    # Travel times are estimated from the speed, so the fastest mode is the same for every store.
+    transport = max(pref.transport_modes, key=TRANSPORT_SPEED_KMH.__getitem__)
 
     # Nearby stores from the user's home location.
-    if pref and pref.home_lat is not None and pref.home_lon is not None:
+    if pref.home_lat is not None and pref.home_lon is not None:
         stores = find_stores_nearby(
             db,
             lat=pref.home_lat,
@@ -103,13 +110,13 @@ def _build_payload(
 
     return {
         "user_id": user.id,
-        "budget_per_meal_sek": float(pref.budget_per_meal_sek) if pref else 45.0,
+        "budget_per_meal_sek": float(pref.budget_per_meal_sek),
         "weights": req.weights or DEFAULT_WEIGHTS,
         "taste_vector": {
-            "cuisines": pref.cuisine_scores if pref else {},
-            "dislikes": pref.dislikes if pref else [],
-            "allergies": pref.allergies if pref else [],
-            "dietary": pref.dietary if pref else [],
+            "cuisines": {_cuisine_tag(cuisine): 1.0 for cuisine in pref.cuisines},
+            "dislikes": pref.dislikes,
+            "allergies": pref.allergies,
+            "dietary": pref.dietary,
         },
         "pantry": pantry,
         "stores": [
@@ -153,7 +160,10 @@ def _label_prices(ranked: list[RankedSuggestion], candidates: list[dict]) -> Non
 async def create_suggestions(
     req: SuggestionRequest, user: CurrentUser, db: Session = Depends(get_db)
 ) -> SuggestionResponse:
-    pref = db.query(Preference).filter_by(user_id=user.id).first()
+    pref = db.scalar(select(Preference).where(Preference.user_id == user.id))
+    # Not the same as "no allergies": nothing can be called safe before the user has answered.
+    if pref is None or pref.allergies is None or pref.dietary is None:
+        raise HTTPException(status_code=409, detail="allergy questions not answered")
 
     payload = _build_payload(db, user, pref, req)
 
