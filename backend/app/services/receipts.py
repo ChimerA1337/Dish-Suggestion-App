@@ -7,14 +7,18 @@ printed on the receipt is ever logged; the logs get model names, stop reasons an
 from __future__ import annotations
 
 import base64
+import io
 import json
 import logging
+import time
 import unicodedata
+import warnings
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Annotated, Any, Literal
 
+from PIL import Image
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, ValidationError
 
 from ..ingredients import match_ingredient
@@ -24,6 +28,8 @@ log = logging.getLogger(__name__)
 FIRST_MODEL = "claude-haiku-5-5"
 FALLBACK_MODEL = "claude-sonnet-5-5"  # only when the first answer fails validation
 MAX_TOKENS = 8192
+DEADLINE_S = 45.0  # for both models together, so that one request cannot hang for minutes
+MIN_CALL_S = 5.0  # less time than this left: do not start another call
 
 # Cash is rounded to whole kronor (öresavrundning), so the lines may differ from the total by this.
 TOLERANCE_SEK = Decimal("0.50")
@@ -36,6 +42,10 @@ OLDEST = timedelta(days=365)  # an older date is misread, or the prices are of n
 CENT = Decimal("0.01")
 
 
+MAX_SIDE_PX = 8000  # Anthropic refuses larger images
+_FORMATS = {"image/jpeg": "JPEG", "image/png": "PNG", "image/webp": "WEBP"}
+
+
 def image_type(data: bytes | bytearray) -> str | None:
     """What the bytes are, whatever the request says they are."""
     if data[:3] == b"\xff\xd8\xff":
@@ -44,6 +54,25 @@ def image_type(data: bytes | bytearray) -> str | None:
         return "image/png"
     if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
         return "image/webp"
+    return None
+
+
+def image_problem(data: bytes | bytearray, media_type: str) -> str | None:
+    """Whether the bytes really are a whole image of that type, decoded before any model call.
+
+    Pillow's copies of the image are freed when this returns.
+    """
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", Image.DecompressionBombWarning)
+            with Image.open(io.BytesIO(data), formats=[_FORMATS[media_type]]) as image:
+                if max(image.size) > MAX_SIDE_PX:
+                    return "image_too_large"
+                image.draft("RGB", (image.width // 8 or 1, image.height // 8 or 1))  # JPEG only
+                image.load()
+    except (OSError, SyntaxError, ValueError, KeyError, Image.DecompressionBombError,
+            Image.DecompressionBombWarning):  # fmt: skip
+        return "image_unreadable"
     return None
 
 
@@ -148,11 +177,15 @@ class ReceiptError(Exception):
         self.reason = reason
 
 
-def read_receipt(client: Any, image: bytes | bytearray, media_type: str) -> ReadReceipt:
-    """Ask the first model, and the fallback model when the answer cannot be used.
+def read_receipt(
+    client: Any, image: bytes | bytearray, media_type: str, deadline_s: float = DEADLINE_S
+) -> ReadReceipt:
+    """Ask the first model, and the fallback model when the answer cannot be used, all within
+    `deadline_s`.
 
-    `client` is an `anthropic.Anthropic`, or a fake one in tests.
+    `client` is an `anthropic.Anthropic` without retries of its own, or a fake one in tests.
     """
+    started = time.monotonic()
     request = {
         "max_tokens": MAX_TOKENS,
         "system": PROMPT,
@@ -167,8 +200,12 @@ def read_receipt(client: Any, image: bytes | bytearray, media_type: str) -> Read
         "output_config": {"format": {"type": "json_schema", "schema": SCHEMA}},
     }  # fmt: skip
     for model in (FIRST_MODEL, FALLBACK_MODEL):
+        left = deadline_s - (time.monotonic() - started)
+        if left < MIN_CALL_S:
+            log.info("receipt: no time left to ask %s", model)
+            break
         try:
-            response = client.messages.create(model=model, **request)
+            response = client.messages.create(model=model, timeout=left, **request)
         except Exception as exc:  # noqa: BLE001 - any SDK error; never pass on its text
             log.warning("receipt: %s did not answer (%s)", model, type(exc).__name__)
             raise ReceiptError("receipts_unavailable") from None

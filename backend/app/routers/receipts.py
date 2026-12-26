@@ -5,12 +5,17 @@ The image is only ever held in this process's memory: it is never written to dis
 database, and the buffer is wiped when the request ends, whether it succeeded or not. What can
 be trusted is saved as private receipt prices through the price import; the rest comes back for
 the user to confirm, and POST /api/receipts/confirm saves what they approved.
+
+Readings cost money and take time: each user has a limit (services/receipt_limit.py), each
+reading a deadline, and each server only a few readings at once, so that slow model calls never
+take all the threads the rest of the API runs on.
 """
 
 from __future__ import annotations
 
 import logging
 import re
+import threading
 import unicodedata
 from collections.abc import AsyncIterator
 from datetime import date
@@ -19,6 +24,7 @@ from functools import lru_cache
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -28,7 +34,9 @@ from ..config import get_settings
 from ..db import get_db
 from ..jobs.import_prices import import_prices
 from ..models import DataSource, Store
+from ..services.receipt_limit import LimitReached, check_new_names, reserve
 from ..services.receipts import (
+    DEADLINE_S,
     CheckedReceipt,
     PlainText,
     ReadReceipt,
@@ -36,6 +44,7 @@ from ..services.receipts import (
     check_receipt,
     date_problem,
     hold,
+    image_problem,
     image_type,
     price_problem,
     read_receipt,
@@ -46,6 +55,8 @@ log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/receipts", tags=["receipts"])
 
 MEDIA_TYPES = {"image/jpeg", "image/png", "image/webp"}
+_slots = threading.BoundedSemaphore(get_settings().receipt_parallel)
+BUSY_RETRY_S = 30
 
 
 # --------------------------------------------------------------------------- #
@@ -57,7 +68,8 @@ def _client(key: str) -> Any:
 
     # The SDK's DEBUG log prints every request, image included (ANTHROPIC_LOG=debug turns it on).
     logging.getLogger("anthropic").setLevel(logging.INFO)
-    return anthropic.Anthropic(api_key=key, timeout=60, max_retries=2)
+    # No retries of its own: read_receipt keeps to one deadline for both models.
+    return anthropic.Anthropic(api_key=key, timeout=DEADLINE_S, max_retries=0)
 
 
 def receipt_reader() -> Any:
@@ -87,6 +99,8 @@ async def receipt_image(request: Request) -> AsyncIterator[bytearray]:
             raise HTTPException(422, "no_image")
         if image_type(image) != declared:
             raise HTTPException(415, "image_type")
+        if problem := await run_in_threadpool(image_problem, image, declared):
+            raise HTTPException(413 if problem == "image_too_large" else 422, problem)
         yield image
     finally:
         image[:] = bytes(len(image))
@@ -196,6 +210,10 @@ def _row(
             "price_unit": unit, "store_id": store.id, "campaign": campaign}  # fmt: skip
 
 
+def _too_many(detail: str, limit: LimitReached) -> HTTPException:
+    return HTTPException(429, detail, headers={"Retry-After": str(limit.retry_after)})
+
+
 def _out(checked: CheckedReceipt, store: Store | None, saved: int) -> ReceiptOut:
     receipt = checked.receipt
     status = {"save": "saved", "confirm": "confirm", "ignore": "ignored"}
@@ -227,10 +245,18 @@ def read(
     store_id: Annotated[str | None, Query(max_length=64)] = None,
 ) -> ReceiptOut:
     """Read a receipt photo. `store_id`: the store the user says it is from, if they chose one."""
+    if not _slots.acquire(blocking=False):
+        raise HTTPException(503, "receipts_busy", headers={"Retry-After": str(BUSY_RETRY_S)})
     try:
+        try:
+            reserve(db, user.id)  # counts even if the reading fails: the model costs the same
+        except LimitReached as limit:
+            raise _too_many("receipt_limit", limit) from None
         receipt = read_receipt(reader, image, image_type(image) or "")
     except ReceiptError as error:
         raise HTTPException(503 if error.reason == "receipts_unavailable" else 422, error.reason)
+    finally:
+        _slots.release()
 
     checked = check_receipt(receipt, date.today())
     store, problem = _find_store(db, store_id, receipt)
@@ -243,7 +269,12 @@ def read(
     if to_save and store is not None and receipt.purchased_on is not None:
         rows = [_row(store, receipt.purchased_on, c.line.name, c.price_sek, c.price_unit,
                      c.campaign) for c in to_save]  # fmt: skip
-        failed = _save(db, user.id, rows)
+        try:
+            check_new_names(db, user.id, [row["name"] for row in rows])
+            failed = _save(db, user.id, rows)
+        except LimitReached:
+            failed = set(range(len(rows)))
+            checked.problems.append("names_limit")
         for position, line in enumerate(to_save):
             if position in failed:
                 line.status = "confirm"
@@ -264,6 +295,14 @@ def confirm(user: CurrentUser, db: Db, body: ReceiptConfirm) -> ConfirmOut:
         raise HTTPException(422, problem)
     if any(price_problem(line.price_sek, line.price_unit) for line in body.lines):
         raise HTTPException(422, "price_out_of_range")
+    try:
+        check_new_names(db, user.id, [line.name for line in body.lines])
+    except LimitReached as limit:
+        raise _too_many("receipt_names_limit", limit) from None
+    try:
+        reserve(db, user.id, "confirm")
+    except LimitReached as limit:
+        raise _too_many("receipt_limit", limit) from None
     rows = [_row(store, body.purchased_on, line.name, line.price_sek, line.price_unit,
                  line.campaign) for line in body.lines]  # fmt: skip
     failed = _save(db, user.id, rows)

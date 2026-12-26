@@ -4,29 +4,45 @@ from __future__ import annotations
 
 import base64
 import inspect
+import io
 import json
 import logging
+import threading
+import time
 import uuid
-from datetime import date, timedelta
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from types import SimpleNamespace
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image
 from sqlalchemy import select
 
 from app.config import Settings
 from app.db import SessionLocal
 from app.main import create_app
-from app.models import DataSource, Price, Product, User
+from app.models import DataSource, Price, Product, ReceiptAttempt, User
 from app.routers import receipts as router
-from app.services import receipts
+from app.services import receipt_limit, receipts
 from app.services.account import delete_account, export_account
 from app.services.receipts import ReadReceipt, check_receipt
 
-IMAGE = b"\xff\xd8\xff\xe0" + b"BILDBYTES-1337 " * 64
-PNG = b"\x89PNG\r\n\x1a\n" + b"BILDBYTES-1337 " * 64
+
+
+def photo(kind: str, size: tuple[int, int] = (120, 90), **options: Any) -> bytes:
+    """A real image with some noise in it, so that it does not compress to nothing."""
+    image = Image.effect_noise(size, 60).convert("RGB")
+    out = io.BytesIO()
+    image.save(out, kind, **options)
+    return out.getvalue()
+
+
+IMAGE = photo("JPEG", comment=b"BILDBYTES-1337")  # the marker must never reach a log
+PNG = photo("PNG")
+WEBP = photo("WEBP")
 YESTERDAY = date.today() - timedelta(days=1)
 # Printed on the receipt: none of it may reach a log.
 PRINTED = ["SMÖR 500G", "BANANER", "MELLANMJÖLK", "KVARG VANILJ", "DISKMEDEL", "BONUSCHECK",
@@ -171,7 +187,8 @@ def test_only_the_image_is_sent(api, fake, user_id):
     fake.answers = [text(answer())]
     post(api)
     (request,) = fake.calls
-    assert set(request) == {"model", "max_tokens", "system", "messages", "output_config"}
+    assert set(request) == {"model", "max_tokens", "system", "messages", "output_config", "timeout"}
+    assert request["timeout"] == pytest.approx(receipts.DEADLINE_S, abs=1)
     (message,) = request["messages"]
     assert message["role"] == "user"
     assert message["content"] == [{"type": "image", "source": {
@@ -198,7 +215,8 @@ def test_the_sdk_never_logs_the_request(monkeypatch):
                         anthropic_api_key="sk-ant-test-not-a-key"))  # fmt: skip
     router._client.cache_clear()
     try:
-        assert router.receipt_reader() is not None
+        client = router.receipt_reader()
+        assert client.max_retries == 0 and client.timeout == receipts.DEADLINE_S
         assert logging.getLogger("anthropic._base_client").getEffectiveLevel() >= logging.INFO
     finally:
         router._client.cache_clear()
@@ -273,6 +291,11 @@ def test_an_api_error_is_passed_on_without_its_text(api, fake, caplog):
         (b"GIF89a" + IMAGE, "image/gif", 415),
         (b"", "image/jpeg", 422),
         (IMAGE[:3] + bytes(5_000_000), "image/jpeg", 413),
+        (IMAGE[:300], "image/jpeg", 422),  # cut off
+        (b"\xff\xd8\xff\xe0" + b"x" * 500, "image/jpeg", 422),  # only the first bytes are JPEG
+        (PNG[:60], "image/png", 422),
+        (b"RIFF\x00\x00\x00\x00WEBP" + b"x" * 100, "image/webp", 422),
+        (photo("PNG", (8001, 2)), "image/png", 413),  # wider than Anthropic takes
     ],
 )
 def test_only_images_of_a_sensible_size(api, fake, image, kind, status):
@@ -281,8 +304,7 @@ def test_only_images_of_a_sensible_size(api, fake, image, kind, status):
 
 
 def test_png_and_webp_are_read(api, fake):
-    webp = b"RIFF\x00\x00\x00\x00WEBP" + b"x" * 100
-    for image, kind in [(PNG, "image/png"), (webp, "image/webp")]:
+    for image, kind in [(PNG, "image/png"), (WEBP, "image/webp")]:
         fake.answers = [text(answer())]
         assert post(api, image, kind).status_code == 200
         assert fake.calls[-1]["messages"][0]["content"][0]["source"]["media_type"] == kind
@@ -515,6 +537,209 @@ def test_receipt_prices_are_private_exported_and_deleted(api, fake, user_id, as_
         assert exported is not None
         assert {(p["product_name"], p["source"]) for p in exported["prices"]} == {
             ("SMÖR 500G", "receipt"), ("BANANER", "receipt"), ("MELLANMJÖLK", "receipt")}
+        (attempt,) = exported["receipt_attempts"]
+        assert set(attempt) == {"id", "user_id", "kind", "at"}  # who, when and which
         assert delete_account(db, user_id)
         assert db.scalars(select(Price).where(Price.user_id == user_id)).all() == []
+        assert db.scalars(select(ReceiptAttempt).where(ReceiptAttempt.user_id == user_id)).all() == []
         assert db.scalars(select(Product).where(Product.id.in_(mine))).all() == []
+
+
+# --- the limit ----------------------------------------------------------------- #
+
+
+def attempts(user_id: str) -> list[datetime]:
+    with SessionLocal() as db:
+        return list(db.scalars(select(ReceiptAttempt.at).where(ReceiptAttempt.user_id == user_id)))
+
+
+def test_the_sixth_receipt_in_ten_minutes_waits(api, fake, user_id):
+    fake.answers = [text(answer()) for _ in range(6)]
+    assert [post(api).status_code for _ in range(5)] == [200] * 5
+    response = post(api)
+    assert (response.status_code, response.json()["detail"]) == (429, "receipt_limit")
+    assert 590 <= int(response.headers["Retry-After"]) <= 600
+    assert len(fake.calls) == 5 and len(attempts(user_id)) == 5
+
+
+def test_failed_readings_count_too(api, fake, user_id):
+    fake.answers = [Unread("refusal"), text("{"), Unread("max_tokens"), RuntimeError("down"),
+                    Unread("refusal"), Unread("refusal")]  # fmt: skip
+    assert [post(api).status_code for _ in range(5)] == [422, 422, 503, 422, 422]
+    assert post(api).status_code == 429
+    assert len(attempts(user_id)) == 5
+
+
+def test_uploads_that_never_reach_the_model_do_not_count(api, fake, user_id):
+    for _ in range(6):
+        assert post(api, PNG, "image/jpeg").status_code == 415
+    fake.answers = [text(answer())]
+    assert post(api).status_code == 200
+    assert len(attempts(user_id)) == 1
+
+
+def test_the_limit_is_per_user(api, fake, user_id, db_session, as_user):
+    other = f"receipt-{uuid.uuid4().hex[:8]}"
+    db_session.add(User(id=other, email=f"{other}@example.com", name="Annan"))
+    db_session.commit()
+    with SessionLocal() as db:
+        for _ in range(5):
+            receipt_limit.reserve(db, other)
+    fake.answers = [text(answer())]
+    assert post(api).status_code == 200
+
+
+def reserve_at(user_id: str, *moments: datetime) -> None:
+    with SessionLocal() as db:
+        for moment in moments:
+            receipt_limit.reserve(db, user_id, now=moment)
+
+
+def test_twenty_a_day(user_id):
+    now = datetime.now(UTC)
+    first = now - timedelta(hours=23)
+    reserve_at(user_id, *(first + timedelta(minutes=30 * i) for i in range(20)))
+    with SessionLocal() as db, pytest.raises(receipt_limit.LimitReached) as limit:
+        receipt_limit.reserve(db, user_id, now=now)
+    assert limit.value.retry_after == 3600  # when the first of the twenty is a day old
+    reserve_at(user_id, first + timedelta(days=1, seconds=1))  # one is free again
+
+
+def test_attempts_older_than_a_day_are_deleted(user_id):
+    now = datetime.now(UTC)
+    reserve_at(user_id, now - timedelta(hours=30), now - timedelta(hours=2), now)
+    assert len(attempts(user_id)) == 2
+
+
+def test_the_limits_are_settings(api, fake, user_id, monkeypatch):
+    settings = Settings(_env_file=None, receipts_per_burst=2, receipt_burst_minutes=1)
+    monkeypatch.setattr(receipt_limit, "get_settings", lambda: settings)
+    fake.answers = [text(answer()) for _ in range(2)]
+    assert [post(api).status_code for _ in range(3)] == [200, 200, 429]
+    assert 50 <= int(post(api).headers["Retry-After"]) <= 60
+    with pytest.raises(ValueError):
+        Settings(_env_file=None, receipts_per_day=0)
+
+
+def test_parallel_requests_cannot_pass_the_limit(user_id, monkeypatch):
+    check = receipt_limit._wait
+
+    def slow_check(*args: Any) -> Any:  # wide open for a race between counting and adding
+        time.sleep(0.02)
+        return check(*args)
+
+    monkeypatch.setattr(receipt_limit, "_wait", slow_check)
+
+    def one(_: int) -> bool:
+        with SessionLocal() as db:
+            try:
+                receipt_limit.reserve(db, user_id)
+            except receipt_limit.LimitReached:
+                return False
+            return True
+
+    with ThreadPoolExecutor(12) as pool:
+        results = list(pool.map(one, range(12)))
+    assert results.count(True) == 5 and len(attempts(user_id)) == 5
+
+
+def test_confirming_has_its_own_limit(api, fake, user_id):
+    assert [confirm(api).status_code for _ in range(5)] == [200] * 5
+    response = confirm(api)
+    assert (response.status_code, response.json()["detail"]) == (429, "receipt_limit")
+    assert int(response.headers["Retry-After"]) > 0
+    fake.answers = [text(answer())]
+    assert post(api).status_code == 200  # reading is counted apart
+
+
+@pytest.fixture
+def two_names_a_day(monkeypatch):
+    settings = Settings(_env_file=None, receipt_names_per_day=2)
+    monkeypatch.setattr(receipt_limit, "get_settings", lambda: settings)
+
+
+def test_new_product_names_are_limited_when_confirming(api, user_id, two_names_a_day):
+    three = [{"name": name, "price_sek": "10"} for name in ("Smör", "Mjölk", "Ägg")]
+    response = confirm(api, lines=three)
+    assert (response.status_code, response.json()["detail"]) == (429, "receipt_names_limit")
+    assert int(response.headers["Retry-After"]) == 24 * 3600
+    assert confirm(api, lines=three[:2]).json()["saved"] == 2
+    assert confirm(api, lines=three[:2]).json()["saved"] == 2  # not new any more
+    response = confirm(api, lines=three[2:])
+    assert response.status_code == 429 and 0 < int(response.headers["Retry-After"]) <= 24 * 3600
+    assert len(prices(user_id)) == 2
+
+
+def test_new_product_names_are_limited_when_reading(api, fake, user_id, two_names_a_day):
+    fake.answers = [text(answer())]  # three lines it is sure of
+    body = post(api).json()
+    assert body["saved"] == 0 and body["problems"] == ["names_limit"]
+    held_back = {r["name"]: (r["status"], r["reasons"]) for r in body["lines"]}
+    for name in ("SMÖR 500G", "BANANER", "MELLANMJÖLK"):
+        assert held_back[name] == ("confirm", ["not_saved"])
+    assert prices(user_id) == {}
+
+
+# --- time and threads ---------------------------------------------------------- #
+
+
+class Clock:
+    def __init__(self) -> None:
+        self.now = 1000.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+@pytest.mark.parametrize(("first_takes", "asks_sonnet"), [(30, True), (42, False)])
+def test_both_models_together_keep_to_one_deadline(fake, monkeypatch, first_takes, asks_sonnet):
+    clock = Clock()
+    monkeypatch.setattr(receipts.time, "monotonic", clock)
+    slow = fake.create
+
+    def create(**request: Any) -> Any:
+        clock.now += first_takes if not fake.calls else 1
+        return slow(**request)
+
+    fake.answers = [text("{"), text(answer())]
+    monkeypatch.setattr(fake, "create", create)
+    if asks_sonnet:
+        receipts.read_receipt(fake, IMAGE, "image/jpeg")
+        assert [c["timeout"] for c in fake.calls] == [45, 45 - first_takes]
+    else:
+        with pytest.raises(receipts.ReceiptError, match="receipt_unreadable"):
+            receipts.read_receipt(fake, IMAGE, "image/jpeg")
+        assert fake.models == ["claude-haiku-5-5"]
+
+
+def test_a_busy_server_answers_503_and_counts_nothing(api, fake, user_id, monkeypatch):
+    slots = threading.BoundedSemaphore(1)
+    monkeypatch.setattr(router, "_slots", slots)
+    slots.acquire()  # somebody else's reading
+    response = post(api)
+    assert (response.status_code, response.json()["detail"]) == (503, "receipts_busy")
+    assert response.headers["Retry-After"] == "30"
+    assert fake.calls == [] and attempts(user_id) == []
+    slots.release()
+    fake.answers = [Unread("refusal"), text(answer())]
+    assert [post(api).status_code for _ in range(2)] == [422, 200]  # a failure frees its slot
+
+
+def test_a_slow_reading_takes_one_slot_and_leaves_the_rest_of_the_api(api, fake, user_id,
+                                                                       monkeypatch):
+    monkeypatch.setattr(router, "_slots", threading.BoundedSemaphore(1))
+    started, finish = threading.Event(), threading.Event()
+
+    def slow(**request: Any) -> Any:
+        started.set()
+        assert finish.wait(10)
+        return text(answer())
+
+    monkeypatch.setattr(fake, "create", slow)
+    with ThreadPoolExecutor(1) as pool:
+        first = pool.submit(post, api)
+        assert started.wait(10)
+        assert post(api).status_code == 503  # the second reading waits for nobody
+        assert api.get("/api/health").status_code == 200
+        finish.set()
+        assert first.result().status_code == 200

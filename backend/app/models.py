@@ -504,3 +504,17 @@ class ShoppingListItem(Base):
 
     shopping_list: Mapped[ShoppingList] = relationship(back_populates="items")
     product: Mapped[Optional[Product]] = relationship()
+
+
+class ReceiptAttempt(Base):
+    """One receipt sent to the model, or one confirmed: who, when and which, nothing else. Kept
+    for a day, to limit what one user can cost (services/receipt_limit.py)."""
+
+    __tablename__ = "receipt_attempts"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    kind: Mapped[str] = mapped_column(String(8), default="read")  # read | confirm
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

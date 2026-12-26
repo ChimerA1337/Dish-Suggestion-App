@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import date
+from datetime import UTC, date, datetime
 from decimal import Decimal
 
 import pytest
@@ -22,6 +22,7 @@ from app.models import (
     Preference,
     Price,
     Product,
+    ReceiptAttempt,
     Recipe,
     ShoppingList,
     ShoppingListItem,
@@ -39,6 +40,7 @@ USER_TABLES = {
     "suggestions",
     "shopping_lists",
     "shopping_list_items",
+    "receipt_attempts",
 }
 
 
@@ -70,6 +72,7 @@ def db(tmp_path):
                 PantryItem(user_id=uid, name="smör", product_id=f"only-{uid}"),
                 Suggestion(user_id=uid, recipe_id="r", score=0.5, store_id="w1"),
                 ShoppingList(user_id=uid, items=[ShoppingListItem(name="mjölk")]),
+                ReceiptAttempt(user_id=uid, at=datetime(2026, 12, 18, tzinfo=UTC)),
                 *(Price(product_id=p, store_id="w1", source=DataSource.receipt, user_id=uid,
                         price_sek=Decimal("59.90"), observed_on=date(2026, 12, 18))
                   for p in ("shared", f"only-{uid}")),

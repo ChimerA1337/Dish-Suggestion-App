@@ -171,8 +171,9 @@ Top suggestions are persisted to the `suggestions` table either way.
 ## Receipts (`app/routers/receipts.py`, `app/services/receipts.py`)
 
 `POST /api/receipts?store_id=` takes the photo as the request body (`Content-Type: image/jpeg`,
-`image/png` or `image/webp`, at most `RECEIPT_MAX_BYTES`; from Expo, `FileSystem.uploadAsync` with
-`BINARY_CONTENT`). `store_id` is optional: the store the user chose. The image is held in memory
+`image/png` or `image/webp`, at most `RECEIPT_MAX_BYTES` and 8 000 px a side; from Expo,
+`FileSystem.uploadAsync` with `BINARY_CONTENT`). The image must decode (Pillow) before it goes to
+the model: a cut-off or fake image gives 422 `image_unreadable`. `store_id` is optional: the store the user chose. The image is held in memory
 only and wiped when the request ends, whatever happened; it is never stored or logged, and nothing
 but the image goes to Anthropic. `claude-haiku-5-5` reads it with structured output. When that
 answer is cut off or fails validation, `claude-sonnet-5-5` gets one try. A refusal is not retried
@@ -192,6 +193,22 @@ Checks before anything is saved, in `check_receipt`:
   out of every name.
 - The rest are saved through `import_prices` as private receipt prices: per pack, or per kg for
   weighed goods, after the discount, with `campaign` when there was one.
+
+Limits, because every reading costs money (`app/services/receipt_limit.py`):
+
+- Per user, `RECEIPTS_PER_DAY` (20) readings a day and `RECEIPTS_PER_BURST` (5) within
+  `RECEIPT_BURST_MINUTES` (10). Every attempt that reaches the model counts, failed ones too;
+  uploads refused before it do not. Beyond that: 429 `receipt_limit` with `Retry-After` in seconds.
+  `/confirm` has the same limits, counted apart.
+- At most `RECEIPT_NAMES_PER_DAY` (300) new products a day from one user's receipts: 429
+  `receipt_names_limit` from `/confirm`; from a reading, the lines come back with `names_limit`.
+- The attempts are rows in `receipt_attempts` (user, time, read or confirm; nothing else), kept a
+  day, in account export and delete. A database and not memory, because a restarted or second
+  server would start counting from zero. A process lock and `FOR UPDATE` on the user's row keep
+  parallel requests from passing the limit.
+- One deadline of 45 s for both models together, and no SDK retries. Each server reads at most
+  `RECEIPT_PARALLEL` (4) receipts at once; more get 503 `receipts_busy` with `Retry-After: 30`, so
+  slow model calls never take all the threads the rest of the API runs on.
 
 Reasons and problems are message keys for the app. `POST /api/receipts/confirm` saves the lines
 the user approved: `{store_id, purchased_on, lines: [{name, price_sek, price_unit, campaign}]}`
@@ -227,6 +244,9 @@ only personal use, and Willys' are unread (`docs/sweden-data-sources.md`, sectio
 | `AXFOOD_STORE_ID` | empty | default Axfood store id |
 | `ANTHROPIC_API_KEY` | empty | for reading receipts; without it `POST /api/receipts` answers 503 |
 | `RECEIPT_MAX_BYTES` | `5000000` | largest receipt photo |
+| `RECEIPTS_PER_DAY`, `RECEIPTS_PER_BURST`, `RECEIPT_BURST_MINUTES` | `20`, `5`, `10` | readings per user a day, and within a few minutes |
+| `RECEIPT_NAMES_PER_DAY` | `300` | new products a day from one user's receipts |
+| `RECEIPT_PARALLEL` | `4` | readings at once per server; more get 503 |
 | `CORS_ORIGINS` | `*` | comma-separated origins |
 | `DEFAULT_MAX_TRAVEL_MIN` | `20` | default for `/api/stores/nearby` |
 

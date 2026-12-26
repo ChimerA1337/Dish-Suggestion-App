@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import Annotated
 
-from pydantic import BeforeValidator, SecretStr
+from pydantic import BeforeValidator, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict, NoDecode
 
 
@@ -56,6 +56,12 @@ class Settings(BaseSettings):
     # Receipt parsing (routers/receipts.py). The key is only ever sent to Anthropic.
     anthropic_api_key: SecretStr = SecretStr("")
     receipt_max_bytes: int = 5_000_000  # Anthropic's limit for one image
+    # Every reading costs money: at most this many per user a day, and in a short while.
+    receipts_per_day: int = Field(default=20, ge=1)
+    receipts_per_burst: int = Field(default=5, ge=1)
+    receipt_burst_minutes: int = Field(default=10, ge=1)
+    receipt_names_per_day: int = Field(default=300, ge=1)  # new products from receipts
+    receipt_parallel: int = Field(default=4, ge=1)  # readings at once per server; more get 503
 
     cors_origins: CommaSeparated = ["*"]
     default_max_travel_min: int = 20
