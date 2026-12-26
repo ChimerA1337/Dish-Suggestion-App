@@ -9,7 +9,7 @@ import {
   ThemePreference,
   User,
 } from '../../models/types';
-import { DeviceDataHandle, UserDataHandle } from '../local/localStorage';
+import { DeviceDataHandle, StorageStatus, UserDataHandle } from '../local/localStorage';
 import { Repositories } from '../repositories';
 import {
   DEMO_PANTRY,
@@ -49,7 +49,12 @@ export interface MockOptions {
    * saved. Saved data that cannot be read is dropped and the phone starts empty, with the
    * allergy questions not answered.
    */
-  persist?: { user: UserDataHandle; device: DeviceDataHandle; startOver?: boolean };
+  persist?: {
+    user: UserDataHandle;
+    device: DeviceDataHandle;
+    /** Told when saving stops working or is switched off, and when it works again. */
+    onStatus?: (status: StorageStatus) => void;
+  };
 }
 
 /**
@@ -183,10 +188,14 @@ export function createMockRepositories(seed: MockSeed = {}, options: MockOptions
 
   const persist = options.persist;
   if (!persist) return repos;
+  const owner = persist.user.owner;
+  // What the person gets when nothing of theirs is saved: the demo only on a phone nobody has used.
+  const demoAllowed = owner === 'device' || owner === 'trial';
 
   const snapshotUser = () =>
     JSON.stringify({
-      version: 1,
+      version: 2,
+      owner,
       pantry,
       user,
       preferences,
@@ -198,55 +207,77 @@ export function createMockRepositories(seed: MockSeed = {}, options: MockOptions
     JSON.stringify({ version: 1, theme: themePreference, language: languagePreference, seenTips: [...seenTips] });
   let savedUser = '';
   let savedDevice = '';
+  // False when what is on the disk could not be read, or is newer than this app: it is left as it is.
+  let userWritable = owner !== null;
+  let deviceWritable = true;
+  let userFailures = 0;
+  let deviceFailures = 0;
+  const report = () =>
+    persist.onStatus?.(
+      owner !== null && !userWritable ? 'readOnly' : userFailures >= 2 || deviceFailures >= 2 ? 'writeFailing' : 'ok',
+    );
+
+  const startEmpty = () => {
+    pantry = [];
+    user = { ...EMPTY_SEED.user! };
+    preferences = { ...EMPTY_SEED.preferences! };
+    onboarded = false;
+    shoppingList = { id: 'list-demo', items: [], updatedAt: new Date().toISOString() };
+  };
 
   const ready = (async () => {
-    const [u, d] = await Promise.all([
-      // Someone new: what was saved for the last person is never read, and is written over.
-      persist.startOver ? Promise.resolve({ kind: 'damaged' as const }) : persist.user.load(),
-      persist.device.load(),
-    ]);
+    const [u, d] = await Promise.all([persist.user.load(), persist.device.load()]);
     if (u.kind === 'saved') {
       ({ pantry, user, preferences, onboarded, shoppingList, idCounter } = u.data);
-    } else if (u.kind === 'damaged') {
-      pantry = [];
-      user = { ...EMPTY_SEED.user! };
-      preferences = { ...EMPTY_SEED.preferences! };
-      onboarded = false;
-      shoppingList = { id: 'list-demo', items: [], updatedAt: new Date().toISOString() };
+    } else if (u.kind === 'none') {
+      // Nothing saved: the first start. Only a phone with no account may show the demo.
+      if (!demoAllowed) startEmpty();
+    } else {
+      // Not usable: someone else's, damaged, newer, or unread. Allergies count as not answered.
+      startEmpty();
+      if (u.kind === 'damaged') await persist.user.keepDamaged(u.raw).catch(() => {});
+      if (u.kind === 'newer' || u.kind === 'unreadable') userWritable = false;
     }
     if (d.kind === 'saved') {
       themePreference = d.data.theme;
       languagePreference = d.data.language;
       seenTips.clear();
       d.data.seenTips.forEach((id) => seenTips.add(id));
-    } else if (d.kind === 'damaged') {
+    } else if (d.kind === 'damaged' || d.kind === 'foreign') {
       themePreference = 'system';
       languagePreference = 'system';
       seenTips.clear();
     }
+    deviceWritable = d.kind !== 'newer' && d.kind !== 'unreadable';
+    report();
     await save();
   })();
 
-  /** Writes what changed; a failed write is tried again with the next change. */
+  /** Writes what changed. A failed write is tried again with the next change; twice in a row is reported. */
   async function save() {
     const userText = snapshotUser();
     const deviceText = snapshotDevice();
-    try {
-      if (userText !== savedUser) {
+    if (userWritable && userText !== savedUser) {
+      try {
         savedUser = userText;
         await persist!.user.save(JSON.parse(userText));
+        userFailures = 0;
+      } catch {
+        savedUser = '';
+        userFailures++;
       }
-    } catch {
-      savedUser = '';
     }
-    try {
-      if (deviceText !== savedDevice) {
+    if (deviceWritable && deviceText !== savedDevice) {
+      try {
         savedDevice = deviceText;
         await persist!.device.save(JSON.parse(deviceText));
+        deviceFailures = 0;
+      } catch {
+        savedDevice = '';
+        deviceFailures++;
       }
-    } catch {
-      savedDevice = '';
     }
+    report();
   }
 
   // Every call waits for the saved data, and saves what it changed before it answers.

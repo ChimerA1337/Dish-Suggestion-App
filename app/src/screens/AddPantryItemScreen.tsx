@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import { makeStyles, useTheme } from '../theme';
 import { useI18n } from '../i18n';
+import { ChipGroup } from '../components';
 import { PANTRY_CATEGORIES, PANTRY_UNITS } from '../models/pantry';
 import { RootStackParamList } from '../navigation';
 import { formatDate, parseDate } from '../utils';
@@ -73,6 +74,7 @@ export function AddPantryItemScreen({ navigation }: Props) {
   const save = async () => {
     const result = await vm.save();
     if (!result.ok) {
+      if ('busy' in result) return;
       Alert.alert(t[result.title], t[result.message]);
       return;
     }
@@ -109,11 +111,11 @@ export function AddPantryItemScreen({ navigation }: Props) {
       <Text style={styles.header}>{t.addItemTitle}</Text>
 
       <View style={styles.cameraButtonsRow}>
-        <TouchableOpacity style={styles.cameraButton} onPress={() => openCamera('barcode')}>
+        <TouchableOpacity style={styles.cameraButton} onPress={() => openCamera('barcode')} accessibilityRole="button">
           <Ionicons name="barcode-outline" size={20} color={colors.accent} />
           <Text style={styles.cameraButtonText}>{t.scanBarcode}</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.cameraButton} onPress={() => openCamera('receipt')}>
+        <TouchableOpacity style={styles.cameraButton} onPress={() => openCamera('receipt')} accessibilityRole="button">
           <Ionicons name="receipt-outline" size={20} color={colors.accent} />
           <Text style={styles.cameraButtonText}>{t.snapReceipt}</Text>
         </TouchableOpacity>
@@ -124,6 +126,7 @@ export function AddPantryItemScreen({ navigation }: Props) {
         style={styles.input}
         value={name}
         onChangeText={setName}
+        accessibilityLabel={t.name}
         placeholder={t.namePlaceholder}
         placeholderTextColor={colors.textMuted}
       />
@@ -137,6 +140,7 @@ export function AddPantryItemScreen({ navigation }: Props) {
             value={quantity}
             onChangeText={setQuantity}
             keyboardType="decimal-pad"
+            accessibilityLabel={t.amount}
             placeholder="1"
             placeholderTextColor={colors.textMuted}
           />
@@ -149,6 +153,8 @@ export function AddPantryItemScreen({ navigation }: Props) {
                 key={u}
                 style={[styles.miniChip, unit === u && styles.miniChipSelected]}
                 onPress={() => setUnit(u)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: unit === u }}
               >
                 <Text style={[styles.miniChipText, unit === u && styles.miniChipTextSelected]}>{t.units[u] ?? u}</Text>
               </TouchableOpacity>
@@ -160,6 +166,8 @@ export function AddPantryItemScreen({ navigation }: Props) {
                 key={u}
                 style={[styles.miniChip, unit === u && styles.miniChipSelected]}
                 onPress={() => setUnit(u)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: unit === u }}
               >
                 <Text style={[styles.miniChipText, unit === u && styles.miniChipTextSelected]}>{t.units[u] ?? u}</Text>
               </TouchableOpacity>
@@ -170,17 +178,12 @@ export function AddPantryItemScreen({ navigation }: Props) {
 
       <Text style={styles.label}>{t.category}</Text>
       <View style={styles.chipWrap}>
-        {CATEGORIES.map((c) => (
-          <TouchableOpacity
-            key={c}
-            style={[styles.chip, category === c && styles.chipSelected]}
-            onPress={() => changeCategory(c)}
-          >
-            <Text style={[styles.chipText, category === c && styles.chipTextSelected]}>
-              {t.categories[c]}
-            </Text>
-          </TouchableOpacity>
-        ))}
+        <ChipGroup
+          options={CATEGORIES}
+          selected={category ? [category] : []}
+          onPress={changeCategory}
+          label={(c) => t.categories[c]}
+        />
       </View>
 
       {vm.categorySuggested && <Text style={styles.hint}>{t.categorySuggested}</Text>}
@@ -192,6 +195,7 @@ export function AddPantryItemScreen({ navigation }: Props) {
             <TouchableOpacity
               style={styles.dateValueRow}
               accessibilityRole="button"
+              accessibilityLabel={`${t.expiryDate}: ${formatDate(vm.expiresAt, language)}`}
               accessibilityHint={t.changeDate}
               onPress={() => chooseDate(vm.expiresAt!)}
             >
@@ -199,6 +203,7 @@ export function AddPantryItemScreen({ navigation }: Props) {
               <Text style={styles.dateValue}>{formatDate(vm.expiresAt, language)}</Text>
             </TouchableOpacity>
             {vm.datePassed && <Text style={styles.datePassed}>{t.datePassed}</Text>}
+            {vm.dateFarAhead && <Text style={styles.hint}>{t.dateFarAhead}</Text>}
             {calendarOpen && Platform.OS !== 'android' && (
               <>
                 <DateTimePicker
@@ -211,19 +216,19 @@ export function AddPantryItemScreen({ navigation }: Props) {
                   accentColor={colors.accent}
                   onValueChange={(_, date) => vm.pickDate(date)}
                 />
-                <TouchableOpacity style={styles.dateButton} onPress={() => setCalendarOpen(false)}>
+                <TouchableOpacity style={styles.dateButton} onPress={() => setCalendarOpen(false)} accessibilityRole="button">
                   <Text style={[styles.dateButtonText, styles.centered]}>{t.dateDone}</Text>
                 </TouchableOpacity>
               </>
             )}
             <View style={styles.dateButtons}>
-              <TouchableOpacity style={styles.dateButton} onPress={() => shiftDays(-1)}>
+              <TouchableOpacity style={styles.dateButton} onPress={() => shiftDays(-1)} accessibilityRole="button">
                 <Text style={styles.dateButtonText}>{t.minusDay}</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={styles.dateButton} onPress={() => shiftDays(1)}>
+              <TouchableOpacity style={styles.dateButton} onPress={() => shiftDays(1)} accessibilityRole="button">
                 <Text style={styles.dateButtonText}>{t.plusDay}</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={styles.dateButton} onPress={() => shiftDays(7)}>
+              <TouchableOpacity style={styles.dateButton} onPress={() => shiftDays(7)} accessibilityRole="button">
                 <Text style={styles.dateButtonText}>{t.plusWeek}</Text>
               </TouchableOpacity>
             </View>
@@ -243,7 +248,13 @@ export function AddPantryItemScreen({ navigation }: Props) {
         <Text style={styles.hint}>{t.chooseCategoryForDate}</Text>
       )}
 
-      <TouchableOpacity style={styles.saveButton} onPress={save} disabled={vm.saving}>
+      <TouchableOpacity
+        style={styles.saveButton}
+        onPress={save}
+        disabled={vm.saving}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: vm.saving, busy: vm.saving }}
+      >
         <Text style={styles.saveButtonText}>{vm.saving ? t.saving : t.saveItem}</Text>
       </TouchableOpacity>
     </ScrollView>
@@ -292,17 +303,6 @@ const useStyles = makeStyles((c) => ({
   miniChipText: { fontSize: 12, color: c.text, fontWeight: '600' },
   miniChipTextSelected: { color: c.onPrimary },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: {
-    borderWidth: 1.5,
-    borderColor: c.border,
-    borderRadius: 18,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    backgroundColor: c.surface,
-  },
-  chipSelected: { backgroundColor: c.primary, borderColor: c.primary },
-  chipText: { fontSize: 13, color: c.text, fontWeight: '600' },
-  chipTextSelected: { color: c.onPrimary },
   dateBox: {
     backgroundColor: c.surface,
     borderWidth: 1,

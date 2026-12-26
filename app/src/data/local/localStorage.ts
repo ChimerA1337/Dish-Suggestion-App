@@ -11,7 +11,9 @@ export interface KeyValueStore {
 
 /** The person's data on this phone. One document, so that a write is all or nothing. */
 export interface UserData {
-  version: 1;
+  version: 2;
+  /** Whose it is: 'device' (no login in this build), 'trial', or 'account:<address>'. Data of someone else is never used. */
+  owner: string;
   pantry: PantryItem[];
   user: User;
   preferences: Preference;
@@ -29,12 +31,21 @@ export interface DeviceData {
   seenTips: string[];
 }
 
+/** 'readOnly': what is on the phone could not be read or is newer, so nothing is saved. 'writeFailing': saving fails. */
+export type StorageStatus = 'ok' | 'readOnly' | 'writeFailing';
+
 export type Loaded<T> =
   /** Never saved: the very first start. */
   | { kind: 'none' }
   | { kind: 'saved'; data: T }
-  /** There, but unreadable or from another version. Nothing of it is used. */
-  | { kind: 'damaged' };
+  /** There, but not readable as any version we know. Nothing of it is used; a copy is kept. */
+  | { kind: 'damaged'; raw: string }
+  /** Written by a newer version of the app: left exactly as it is. */
+  | { kind: 'newer' }
+  /** Someone else's: never used, and written over. */
+  | { kind: 'foreign' }
+  /** The phone would not give it to us (even after a retry). The disk is left as it is. */
+  | { kind: 'unreadable' };
 
 const USER_KEY = 'dish.userData';
 const DEVICE_KEY = 'dish.device';
@@ -121,7 +132,9 @@ export function parseUserData(raw: string): UserData | null {
     const data: unknown = JSON.parse(raw);
     if (
       isObject(data) &&
-      data.version === 1 &&
+      data.version === 2 &&
+      isString(data.owner) &&
+      data.owner.length > 0 &&
       Array.isArray(data.pantry) &&
       data.pantry.every(validPantryItem) &&
       validUser(data.user) &&
@@ -136,6 +149,16 @@ export function parseUserData(raw: string): UserData | null {
     // Not JSON.
   }
   return null;
+}
+
+/** True for a document some later version of the app wrote. */
+export function isNewerVersion(raw: string): boolean {
+  try {
+    const data: unknown = JSON.parse(raw);
+    return isObject(data) && isNumber(data.version) && data.version > 2;
+  } catch {
+    return false;
+  }
 }
 
 export function parseDeviceData(raw: string): DeviceData | null {
@@ -159,9 +182,13 @@ export function parseDeviceData(raw: string): DeviceData | null {
 // --- writing: one at a time, newest last ----------------------------------------------------
 
 export interface UserDataHandle {
+  /** Null for a session nobody has claimed yet: it reads nothing and saves nothing. */
+  owner: string | null;
   load(): Promise<Loaded<UserData>>;
   /** Queued behind earlier writes. Does nothing once another session has taken over. */
   save(data: UserData): Promise<void>;
+  /** Keeps what could not be read, under another key, before it is written over. */
+  keepDamaged(raw: string): Promise<void>;
 }
 
 export interface DeviceDataHandle {
@@ -178,17 +205,26 @@ export function createLocalStorage(kv: KeyValueStore) {
     queue = run.catch(() => {});
     return run;
   };
-  const read = async <T>(key: string, parse: (raw: string) => T | null): Promise<Loaded<T>> => {
+  const read = async <T>(
+    key: string,
+    parse: (raw: string) => T | null,
+    newer: (raw: string) => boolean = () => false,
+  ): Promise<Loaded<T>> => {
     await queue;
-    let raw: string | null;
-    try {
-      raw = await kv.getItem(key);
-    } catch {
-      return { kind: 'damaged' };
+    let raw: string | null | undefined;
+    // A read that fails is tried once more; after that the disk is left alone.
+    for (let attempt = 0; attempt < 2 && raw === undefined; attempt++) {
+      try {
+        raw = await kv.getItem(key);
+      } catch {
+        raw = undefined;
+      }
     }
+    if (raw === undefined) return { kind: 'unreadable' };
     if (raw === null) return { kind: 'none' };
     const data = parse(raw);
-    return data ? { kind: 'saved', data } : { kind: 'damaged' };
+    if (data) return { kind: 'saved', data };
+    return newer(raw) ? { kind: 'newer' } : { kind: 'damaged', raw };
   };
 
   let currentUser: object | null = null;
@@ -199,19 +235,33 @@ export function createLocalStorage(kv: KeyValueStore) {
      * still has on its way is dropped, so that the last person's data cannot come back
      * over the next person's.
      */
-    openUserData(): UserDataHandle {
+    openUserData(owner: string | null): UserDataHandle {
       const handle: UserDataHandle = {
-        load: () => read(USER_KEY, parseUserData),
+        owner,
+        load: async () => {
+          if (owner === null) return { kind: 'none' };
+          const loaded = await read(USER_KEY, parseUserData, isNewerVersion);
+          return loaded.kind === 'saved' && loaded.data.owner !== owner ? { kind: 'foreign' } : loaded;
+        },
         save: (data) => {
-          if (currentUser !== handle) return Promise.resolve();
+          if (currentUser !== handle || owner === null) return Promise.resolve();
           const text = JSON.stringify(data);
           return enqueue(async () => {
             if (currentUser === handle) await kv.setItem(USER_KEY, text);
           });
         },
+        keepDamaged: (raw) => enqueue(() => kv.setItem(USER_KEY + '.damaged', raw)),
       };
       currentUser = handle;
       return handle;
+    },
+    /** A sign-out or a delete: the stored user data goes, and nothing on its way can bring it back. */
+    clearUserData(): Promise<void> {
+      currentUser = {};
+      return enqueue(async () => {
+        await kv.removeItem(USER_KEY);
+        await kv.removeItem(USER_KEY + '.damaged');
+      });
     },
     deviceData(): DeviceDataHandle {
       return {

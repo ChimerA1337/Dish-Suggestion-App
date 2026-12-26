@@ -127,6 +127,13 @@ export interface AuthService {
   deleteAccount(code: string): Promise<void>;
 }
 
+export type StorageStatus = 'ok' | 'readOnly' | 'writeFailing';
+
+export interface StorageStatusSource {
+  get(): StorageStatus;
+  subscribe(listener: () => void): () => void;
+}
+
 export interface Services {
   /** Null when login is not configured: then the app shows no login at all. */
   auth: AuthService | null;
@@ -135,6 +142,12 @@ export interface Services {
    * the last user can reach them. Theme and language, which belong to the phone, stay.
    */
   forNextUser?: () => Services;
+  /** Whose data these services hold: 'device', 'trial', 'account:<address>', or null for nobody yet. */
+  owner: string | null;
+  /** Services for someone who has signed in or chosen to try the app: their saved data is read. */
+  forOwner?: (owner: string) => Services;
+  /** Whether saving on the phone works; absent when nothing is saved there. */
+  storageStatus?: StorageStatusSource;
   suggestions: SuggestionService;
   pantry: PantryService;
   stores: StoreService;

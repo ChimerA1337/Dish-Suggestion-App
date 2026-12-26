@@ -113,4 +113,25 @@ describe('adding to the pantry', () => {
     expect(result).toEqual({ ok: true });
     expect(await services.pantry.list()).toHaveLength(1);
   });
+
+  it('two taps in the same moment add one item', async () => {
+    const { hook, services } = await setup();
+    await act(async () => hook.result.current.setName('Lax'));
+    let results: unknown[] = [];
+    await act(async () => {
+      results = await Promise.all([hook.result.current.save(), hook.result.current.save()]);
+    });
+    expect(results).toContainEqual({ ok: true });
+    expect(results).toContainEqual({ ok: false, busy: true });
+    expect(await services.pantry.list()).toHaveLength(1);
+  });
+
+  it('a retry after a lost answer is the same item', async () => {
+    const { hook, control, services } = await setup();
+    await act(async () => hook.result.current.setName('Lax'));
+    control.fail('pantry.add', { afterRun: true });
+    await act(async () => void (await hook.result.current.save()));
+    await act(async () => void (await hook.result.current.save()));
+    expect(await services.pantry.list()).toHaveLength(1);
+  });
 });

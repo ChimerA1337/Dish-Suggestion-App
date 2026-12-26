@@ -96,6 +96,17 @@ Valet gäller direkt och nollställs vid omstart, precis som övrig data.
    Under **Tema** väljs Ljust, Mörkt eller Systemets (förval, följer telefonen).
    Allt nollställs vid omstart så länge appen använder minnesdata.
 
+## Sparat på telefonen
+
+Skafferi, inköpslista, profil, val, tema, språk och borttagna tips sparas med AsyncStorage
+(`src/data/local/localStorage.ts`), i ett versionerat dokument som skrivs helt eller inte alls.
+Varje dokument har en ägare (`device`, `trial` eller `account:<adress>`): någon annans data läses
+aldrig. Det som inte går att läsa ignoreras, och då räknas allergifrågorna som obesvarade. Ett
+dokument från en nyare version, eller ett som telefonen inte vill ge oss, lämnas orört och inget
+sparas över det. En skrivning som misslyckas provas igen vid nästa ändring; efter två misslyckanden
+i rad visar appen ett meddelande om att ändringar kanske inte sparas. Utloggning och borttagning
+rensar användardata (tema, språk och tips ligger kvar). Inloggningen ligger bara i SecureStore.
+
 ## Slå på inloggning
 
 Utan inställningar syns ingen inloggning alls. Med dem startar appen på en välkomstsida

@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useServices } from '../di/ServicesContext';
+import { useClaimOwner, useServices } from '../di/ServicesContext';
 import { useAuthState } from './useAuthState';
 
 export function useAppViewModel() {
-  const { profile, auth } = useServices();
+  const { profile, auth, owner } = useServices();
+  const claim = useClaimOwner();
   const session = useAuthState();
   // "Prova utan konto", until the next sign-in or sign-out.
-  const [demo, setDemo] = useState(false);
+  const [demoFlag, setDemo] = useState(false);
+  // Trying the app has its own saved data; the choice must outlast the reload that gives it.
+  const demo = demoFlag || owner === 'trial';
   const [ready, setReady] = useState(false);
   const [onboarded, setOnboarded] = useState(false);
 
@@ -29,7 +32,10 @@ export function useAppViewModel() {
 
   /** Only when login is configured; otherwise the app starts as it always has. */
   const welcome = session.configured && session.status === 'signedOut' && !demo;
-  const useDemo = useCallback(() => setDemo(true), []);
+  const useDemo = useCallback(() => {
+    if (claim) claim('trial');
+    else setDemo(true);
+  }, [claim]);
 
   return {
     ready: ready && !(session.configured && session.status === 'loading'),

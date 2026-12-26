@@ -29,7 +29,12 @@ async function renderApp(language: 'sv' | 'en' = 'sv', seed: MockSeed = { onboar
   (globalThis as { mockPhoneLanguage?: string }).mockPhoneLanguage = language;
   const ctx = fakeAuth();
   const repos = createMockRepositories(seed, { latency: 0 });
-  const services = createServices(repos, { auth: ctx.auth, emptyRepositories });
+  const services = createServices(repos, {
+    auth: ctx.auth,
+    // The seed is Anna's (and the trial's); anyone else, and nobody, gets nothing.
+    repositoriesFor: (owner) => (owner === 'trial' || owner === `account:${EMAIL}` ? repos : emptyRepositories()),
+    clearStored: async () => {},
+  });
   await render(<App services={services} />);
   return { ...ctx, repos, services };
 }
@@ -76,6 +81,8 @@ it('can be tried without an account, and logged in to from Profil', async () => 
   expect(server.calls).toEqual([]);
   await fireEvent.press(await screen.findByText(sv.logIn));
   await logIn(sv);
+  // Signing in starts the app over with the account's own data, on the first tab.
+  await fireEvent.press(await screen.findByText(sv.tabs.Profil));
   expect(await screen.findByText(sv.signedInAs(EMAIL))).toBeTruthy();
 });
 
