@@ -53,6 +53,10 @@ class Settings(BaseSettings):
     # otherwise get default-store prices.
     axfood_store_id: str | None = None
 
+    # Receipt parsing (routers/receipts.py). The key is only ever sent to Anthropic.
+    anthropic_api_key: SecretStr = SecretStr("")
+    receipt_max_bytes: int = 5_000_000  # Anthropic's limit for one image
+
     cors_origins: CommaSeparated = ["*"]
     default_max_travel_min: int = 20
 

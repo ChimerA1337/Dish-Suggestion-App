@@ -168,6 +168,36 @@ The fallback imports its allergy and diet rules from `matching/`, so deploy `mat
 Engines may ignore the last three fields of an offer; the backend adds them to `missing` afterwards.
 Top suggestions are persisted to the `suggestions` table either way.
 
+## Receipts (`app/routers/receipts.py`, `app/services/receipts.py`)
+
+`POST /api/receipts?store_id=` takes the photo as the request body (`Content-Type: image/jpeg`,
+`image/png` or `image/webp`, at most `RECEIPT_MAX_BYTES`; from Expo, `FileSystem.uploadAsync` with
+`BINARY_CONTENT`). `store_id` is optional: the store the user chose. The image is held in memory
+only and wiped when the request ends, whatever happened; it is never stored or logged, and nothing
+but the image goes to Anthropic. `claude-haiku-5-5` reads it with structured output. When that
+answer is cut off or fails validation, `claude-sonnet-5-5` gets one try. A refusal is not retried
+(422 `receipt_refused`), two bad answers give 422 `receipt_unreadable`, and no key or no answer
+gives 503 `receipts_unavailable`.
+
+Checks before anything is saved, in `check_receipt`:
+
+- The lines after their discounts, plus pant, minus discounts on the whole receipt, must add up to
+  the total within 0,50 kr (cash is rounded to whole kronor). The date must be known, not in the
+  future and at most a year back. The store must be known: `store_id`, or the one store of the
+  chain whose street address is printed. Otherwise `problems` says why, and no line is saved.
+- A line goes back to the user (`confirm`) when its price is under 1 kr or above 2 000 kr a pack
+  (5 000 kr/kg), its amounts disagree, its discount is larger than the line, it is part of a piece
+  or more than 50 pieces, it weighs under 0,05 or over 50 kg, or its ingredient match is unsure.
+  Lines that name no ingredient, pant and discounts are `ignored`. Control characters are taken
+  out of every name.
+- The rest are saved through `import_prices` as private receipt prices: per pack, or per kg for
+  weighed goods, after the discount, with `campaign` when there was one.
+
+Reasons and problems are message keys for the app. `POST /api/receipts/confirm` saves the lines
+the user approved: `{store_id, purchased_on, lines: [{name, price_sek, price_unit, campaign}]}`
+gives `{saved, not_saved}`. Both routes need a login. The prices are covered by account export and
+delete, like every receipt price. The tests use a fake Anthropic client only.
+
 ## Store chain adapters (`app/adapters/`)
 
 **Switched off.** `require_permission` in `base.py` refuses every request to a chain that is not
@@ -195,6 +225,8 @@ only personal use, and Willys' are unread (`docs/sweden-data-sources.md`, sectio
 | `AXFOOD_BASE_URL` | `https://www.willys.se` | Axfood API base (willys) |
 | `HEMKOP_BASE_URL` | `https://www.hemkop.se` | Axfood API base (hemkop) |
 | `AXFOOD_STORE_ID` | empty | default Axfood store id |
+| `ANTHROPIC_API_KEY` | empty | for reading receipts; without it `POST /api/receipts` answers 503 |
+| `RECEIPT_MAX_BYTES` | `5000000` | largest receipt photo |
 | `CORS_ORIGINS` | `*` | comma-separated origins |
 | `DEFAULT_MAX_TRAVEL_MIN` | `20` | default for `/api/stores/nearby` |
 

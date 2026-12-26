@@ -13,6 +13,7 @@ from .routers import (
     pantry,
     preferences,
     products,
+    receipts,
     shopping_list,
     stores,
     suggestions,
@@ -51,6 +52,7 @@ def create_app() -> FastAPI:
     app.include_router(preferences.router)
     app.include_router(suggestions.router)
     app.include_router(shopping_list.router)
+    app.include_router(receipts.router)
 
     @app.get("/")
     def root() -> dict:

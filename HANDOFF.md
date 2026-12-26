@@ -27,6 +27,13 @@ agent tool) without the Claude project this started in. Read this first, then `A
 - **Matching engine:** six weighted sub-scores, Swedish synonyms, allergy and diet filters; all tests pass.
 - **Prices:** tables and a CSV import for any source, each price with its source and date. Only demo
   prices so far, and those are hidden unless `SHOW_DEMO_PRICES=true`. See `backend/README.md`.
+- **Receipts (2026-12-26):** `POST /api/receipts` reads a receipt photo with Claude (Haiku 5.5,
+  Sonnet 5.5 when the answer is unusable) and saves the prices it is sure of as the user's private
+  receipt prices; the rest comes back for the user to confirm (`POST /api/receipts/confirm`). The
+  image is never stored or logged. Details in `backend/README.md`. **The receipt route has no rate
+  limit yet: don't expose it.** Untested: no real API call has been made (the tests use a fake
+  client), and SPEC F4's target (85 % of lines right on 30 Stockholm receipts) needs Tim's
+  Anthropic key (`ANTHROPIC_API_KEY`) and real receipts. The app has no confirm screen yet.
 - **Chain adapters:** switched off. Willys and Hemköp (Axfood) are written; Coop and ICA are stubs.
 - **CI:** GitHub Actions runs pytest for both Python parts and `tsc` + Jest for the app.
 - **Phase:** between phase 0 (cleanup) and phase 1 (pantry) of `docs/PLAN.md`.
