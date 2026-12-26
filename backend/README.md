@@ -115,6 +115,8 @@ to that user. `tests/test_auth.py` fails if a route answers without a token and 
 | GET/POST | `/api/pantry` | List / add pantry items; `category` is one of the app's, or null |
 | GET | `/api/pantry/expiring?days=3` | Items expiring within N days |
 | PUT/DELETE | `/api/pantry/{id}` | Update / delete pantry item |
+| POST | `/api/receipts?store_id=` | Read a receipt photo (image body); saves the prices it is sure of, returns the rest to confirm (see Receipts) |
+| POST | `/api/receipts/confirm` | Save the lines the user approved |
 | GET/PUT | `/api/preferences` | Read / change preferences: onboarded, allergies, dietary, dislikes, cuisines, household size, ways to travel, budgets in SEK, home location |
 | POST | `/api/suggestions` | Build the matching payload and score it (see below); 409 until the allergy questions are answered |
 | GET | `/api/shopping-lists/current` | The one list the app shows, made on first use |
@@ -251,6 +253,8 @@ only personal use, and Willys' are unread (`docs/sweden-data-sources.md`, sectio
 | `RECEIPTS_PER_DAY`, `RECEIPTS_PER_BURST`, `RECEIPT_BURST_MINUTES` | `20`, `5`, `10` | readings per user a day, and within a few minutes |
 | `RECEIPT_NAMES_PER_DAY` | `300` | new products a day from one user's receipts |
 | `RECEIPT_PARALLEL` | `4` | readings at once per server; more get 503 |
+| `APP_NAME` | `Dish Suggestion App` | title of the API docs and of `/` |
+| `ECHO_SQL` | `false` | log every SQL statement; only on your own computer |
 | `CORS_ORIGINS` | `*` | comma-separated origins |
 | `DEFAULT_MAX_TRAVEL_MIN` | `20` | default for `/api/stores/nearby` |
 
@@ -273,7 +277,7 @@ backend/
     services/products.py which products and prices a user may see
     services/account.py  export and delete everything about a user
     services/saving.py saving safely when requests arrive twice or at once
-    routers/           health, account, stores, products, pantry, preferences, suggestions, shopping_list
+    routers/           health, account, stores, products, pantry, preferences, suggestions, shopping_list, receipts
     adapters/          base ChainAdapter, axfood (switched off), ica/coop (stubs), registry
   alembic/             migration env + versions/
   seed/seed_sweden.py  Swedish demo data (python -m seed.seed_sweden)

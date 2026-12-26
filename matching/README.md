@@ -14,8 +14,9 @@ Dish Suggestion App. No I/O in `scorer.py`; FastAPI wrapper in `engine.py`.
 | `matching/categories.py` | Pantry category per food, for suggested expiry dates. Never used by the allergy rules. |
 | `matching/models.py` | Pydantic models for the `POST /score` contract. |
 | `matching/engine.py` | FastAPI app: `POST /score`, `GET /health`. |
-| `matching/tests/test_scorer.py`, `test_restrictions.py`, `test_ingredients.py` | pytest suite. |
+| `matching/tests/test_scorer.py`, `test_restrictions.py`, `test_ingredients.py`, `test_categories.py`, `test_export_restrictions.py`, `test_unknown_prices.py` | pytest suite. |
 | `matching/tests/restriction_cases.json` | Expected result per restriction and ingredient, shared by every scorer. |
+| `matching/tests/price_cases.json` | Expected totals and `budget_fit` for missing and unknown prices, shared by the engine and the backend fallback. |
 | `matching/demo.py` | Runnable demo with sample Swedish data. |
 
 ## Run
@@ -151,7 +152,8 @@ is out of date).
 ## Pantry categories
 
 An entry's optional `category` (kött, fisk, mejeri, grönsaker, frukt, bröd, skafferi) lets the app
-suggest an expiry date. The days per category are in `app/src/models/pantry.ts`. `category_not_for`
+suggest an expiry date. The app also has an eighth, `övrigt` (30 days); no entry here uses it, it is
+what the user can pick when nothing fits. The days per category are in `app/src/models/pantry.ts`. `category_not_for`
 lists names of the entry that keep differently: "Kokt ris" is not skafferi. Look up the exact name on
 the shopping list, never the entry it belongs to.
 
@@ -162,6 +164,9 @@ The category must never be longer than Livsmedelsverket's
 [storage advice](https://www.livsmedelsverket.se/matvanor-halsa--miljo/matsvinn/forvara-maten-ratt/).
 
 ## Fuzzy name matching
+
+This is what `scorer.py` does. The app no longer uses it: it matches a pantry item to an
+ingredient by the rules in `app/README.md` (flow, step 3).
 
 `canonical_tokens(name)`: lowercase → strip diacritics (NFKD) → tokenize →
 naive Swedish singular/plural (strip `-ar/-er/-or/-en/-n/-s` with stem >= 3)

@@ -18,12 +18,17 @@ agent tool) without the Claude project this started in. Read this first, then `A
 
 ## Current status
 
-- **App:** Expo SDK 58 (upgraded so the current Expo Go opens it), 8 screens, barcode scanning.
+- **App:** Expo SDK 58 (upgraded so the current Expo Go opens it), 10 screens (Login, Onboarding,
+  Idag, Skafferi, Lägg till vara, Butiker, Recept, Receptvy, Inköpslista, Profil), barcode scanning.
   MVVM structure (views → view-model hooks → service and repository interfaces; see `AGENTS.md`),
-  35 Jest tests (models, services, view models, tap-through flows). Runs entirely on mock data
-  (`app/src/data/mock/`); not yet wired to the backend.
-- **Backend:** FastAPI + PostGIS scaffold with pantry, preferences, products, stores, shopping
-  lists and suggestions routes; all tests pass. Seed data: about 15 products, 6 recipes.
+  about 500 Jest tests in 27 suites (models, services, view models, tap-through flows, login).
+  Login and account calls are real (`app/src/data/http/`); the data (pantry, list, choices,
+  recipes, stores) is still mock (`app/src/data/mock/`), kept on the phone between starts. No
+  repository uses `apiClient.ts` yet. Ticked list items can be put in Skafferi, with a pantry
+  category and a suggested date per item.
+- **Backend:** FastAPI + PostGIS with pantry, preferences, products, stores, shopping lists
+  (including `/api/shopping-lists/current`), suggestions, account and receipts routes
+  (`backend/app/routers/`); all tests pass. Seed data: 18 products, 6 recipes.
 - **Matching engine:** six weighted sub-scores, Swedish synonyms, allergy and diet filters; all tests pass.
 - **Prices:** tables and a CSV import for any source, each price with its source and date. Only demo
   prices so far, and those are hidden unless `SHOW_DEMO_PRICES=true`. See `backend/README.md`.
@@ -98,14 +103,14 @@ still unread. Adapters and probes refuse to run unless a chain is named in `ALLO
   Food Facts. Comparison and licence duties: `docs/sweden-data-sources.md`, section 0.
 - Still missing: a screen that shows "onlinepris" and the price date (the API sends `price_scope`,
   `price_source` and `price_date`), a way to review `unsure` products, and the OpenStreetMap
-  store import.
+  store import (not in `main` yet).
 
 Other gaps found while reading the code:
 
 - Three separate scorers (app, engine, backend fallback) can disagree on ranking. Aim for the
   engine only.
-- The shopping list shows no prices or store (no real prices yet), and ticked items cannot be moved
-  to Skafferi: the smart expiry date needs a pantry category per ingredient, which recipes lack.
+- The shopping list shows no prices or store (no real prices yet). Ticked items can be put in
+  Skafferi, but the check screen has no per-item date edit, and typed items count as 1 st.
 
 State of Tim's computer:
 
@@ -114,12 +119,11 @@ State of Tim's computer:
 - Python dependencies are in `.venv`, made with `uv`: run `.venv/bin/python -m pytest ...`.
 - `backend/.env` (gitignored) points at Tim's Supabase development database. It has the
   seed data and all migrations **up to 0003**. **Every change to it, migration or data, needs Tim's OK
-  for that step.** 0004 and 0005 wait, and until 0005 has run, the routes with user data fail there,
-  because their columns are missing. Docker is not installed.
+  for that step.** 0004 to 0006 (`0006_receipt_attempts`, the receipt limit) wait, and until 0005 has
+  run, the routes with user data fail there, because their columns are missing. Docker is not
+  installed.
 - The Android bundle builds and the dev server answered on the LAN; not yet confirmed on the phone.
 - pstack is installed for the user. Each of the six agents has its own T3 Code thread.
-- `git stash` holds a small `app/tsconfig.json` tweak from before the sync; Expo generates that
-  kind of edit itself, so it is probably safe to drop.
 
 ## Open work, in order
 
@@ -130,14 +134,14 @@ State of Tim's computer:
 2. **Done (2026-12-18): Coop keys moved to config** (`COOP_EXT_KEY`, `COOP_STORE_KEY`, see
    `backend/.env.example`). The old values are still in git history, which is low risk: they are
    coop.se's own public keys.
-3. **Recipes.** Only 6 exist; MVP needs about 150 everyday Swedish dishes, our own text, with
+3. **Recipes.** Only 7 exist in the app (`app/src/data/mock/recipes.ts`) and 6 in the backend seed; MVP needs about 150 everyday Swedish dishes, our own text, with
    canonical ingredient ids, servings, time and tags (SPEC F8). This is the biggest content job.
-4. **Phase 0 remainder:** fold `matching/` into the backend as a library, connect the app to the
-   real API, add Supabase Auth, add a `plan` field and entitlement checks (monetization prep).
-5. **Phase 1:** receipt parser endpoint (Claude Haiku 5.5, structured output, Sonnet 5.5
-   fallback), confirm screen, EAN lookup chain, ingredient taxonomy, shelf-life table, daily
-   local expiry digest with `expo-notifications`.
-6. Fix the docs' broken absolute links (`/home/chimera/...`) to relative links.
+4. **Phase 0 remainder:** fold `matching/` into the backend as a library, connect the app's data
+   to the real API (Supabase Auth and `apiClient.ts` exist, but no repository uses them yet), add a
+   `plan` field and entitlement checks (monetization prep).
+5. **Phase 1:** receipt confirm screen in the app (the receipt endpoints are built, see Current
+   status), EAN lookup chain, ingredient taxonomy, shelf-life table, daily local expiry digest
+   with `expo-notifications`.
 
 ## Run the app on the Pixel (GrapheneOS) with Expo Go
 
@@ -148,12 +152,13 @@ State of Tim's computer:
    `exp://<computer-ip>:8081` address under "Enter URL manually".
 4. If it will not connect (different networks, firewall): `npm run start:tunnel`.
 5. First load takes about 30 seconds. Everything is demo data until the app is wired to the
-   backend; changes reset on reload.
+   backend. It is kept on the phone and cleared at sign-out.
 
 Backend locally, with the Supabase URL in `backend/.env`:
-`cd backend && ../.venv/bin/python -m uvicorn app.main:app --port 8000`.
+`cd backend && ../.venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8000`.
+`--host 0.0.0.0` is needed for the phone to reach it; without it the server answers only on this
+computer. Use the computer's LAN IP, not `localhost`, in `EXPO_PUBLIC_API_URL`.
 A new computer, or Docker instead of Supabase: see `backend/README.md`.
-For the phone to reach it, use the computer's LAN IP, not `localhost`.
 
 ## The agent team
 
