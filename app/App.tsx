@@ -4,7 +4,7 @@ import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
 import React from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import { ServicesProvider } from './src/di/ServicesContext';
 import { RootStackParamList, TabParamList } from './src/navigation';
 import {
@@ -22,7 +22,7 @@ import {
 import { Services } from './src/services/types';
 import { LanguageProvider, useI18n } from './src/i18n';
 import { makeStyles, ThemeProvider, useTheme } from './src/theme';
-import { useAppViewModel, useStorageStatus } from './src/viewmodels';
+import { useAppViewModel } from './src/viewmodels';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
@@ -64,7 +64,6 @@ function Root() {
   const { ready, onboarded, markOnboarded, welcome, useDemo: tryDemo } = useAppViewModel();
   const { colors, scheme } = useTheme();
   const styles = useStyles();
-  const storage = useStorageStatus();
   const baseTheme = scheme === 'dark' ? DarkTheme : DefaultTheme;
   const navigationTheme = {
     ...baseTheme,
@@ -89,12 +88,6 @@ function Root() {
   }
 
   return (
-    <View style={styles.root}>
-    {storage !== 'ok' && (
-      <Text style={styles.notice} accessibilityRole="alert" accessibilityLiveRegion="polite">
-        {storage === 'readOnly' ? t.storageReadOnly : t.storageWriteFailing}
-      </Text>
-    )}
     <NavigationContainer theme={navigationTheme}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack.Navigator screenOptions={{ headerShown: false }}>
@@ -133,7 +126,6 @@ function Root() {
         )}
       </Stack.Navigator>
     </NavigationContainer>
-    </View>
   );
 }
 
@@ -151,15 +143,5 @@ export default function App({ services }: { services?: Services }) {
 }
 
 const useStyles = makeStyles((c) => ({
-  root: { flex: 1, backgroundColor: c.background },
-  notice: {
-    backgroundColor: c.dangerTint,
-    color: c.danger,
-    paddingHorizontal: 16,
-    paddingTop: 44,
-    paddingBottom: 8,
-    fontSize: 14,
-    fontWeight: '600',
-  },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: c.background },
 }));

@@ -137,10 +137,6 @@ export const en: Messages = {
   dateFollowedCategory: 'The date changed because the category changed.',
   increase: 'Increase',
   decrease: 'Decrease',
-  warningWord: 'Warning',
-  dateFarAhead: 'That is a long time ahead for fresh meat or fish. Check the date on the package.',
-  storageReadOnly: 'The phone could not read what was saved, so changes are not saved right now.',
-  storageWriteFailing: 'Changes may not be saved on the phone right now.',
   pantrySaveFailed: 'Not everything could be saved. What was not saved is still on the list.',
   gotIt: 'Got it',
   tipToday:

@@ -1,3 +1,4 @@
+import moreRecipes from '../../src/data/mock/moreRecipes.json';
 import { DEMO_PANTRY, DEMO_PREFERENCES, PRODUCTS, RECIPES, STORES } from '../../src/data/mock/mockData';
 import {
   ingredientKey,
@@ -16,6 +17,8 @@ import { sv } from '../../src/i18n/sv';
 import rules from '../../src/models/restrictionRules.json';
 import { PantryItem, Preference } from '../../src/models/types';
 import { daysFromNow } from '../../src/utils';
+
+const MORE_RECIPE_IDS = new Set(moreRecipes.map((r) => r.id));
 
 const ctx = (prefs: Partial<Preference> = {}, pantry: PantryItem[] = DEMO_PANTRY): ScoringContext => ({
   pantry,
@@ -317,7 +320,8 @@ describe('ingredientMatchesPantry', () => {
   });
 
   it('has a hand-worked case for every demo recipe', () => {
-    expect(RECIPES).toHaveLength(7);
+    // The 25 later recipes (moreRecipes.json) have no hand-worked pantry case.
+    expect(RECIPES.filter((r) => !MORE_RECIPE_IDS.has(r.id))).toHaveLength(7);
   });
 });
 
@@ -339,7 +343,9 @@ describe('rankSuggestions', () => {
   });
 
   it('keeps only vegan recipes for vegans', () => {
-    const result = rankSuggestions(RECIPES, ctx({ dietary: ['Veganskt'] }), 100);
+    // Of the seven hand-written demo recipes; the later ones are counted in recipeCoverage.test.ts.
+    const demo = RECIPES.filter((r) => !MORE_RECIPE_IDS.has(r.id));
+    const result = rankSuggestions(demo, ctx({ dietary: ['Veganskt'] }), 100);
     expect(result.map((s) => s.recipe.id)).toEqual(['r-pasta-aglio']);
   });
 

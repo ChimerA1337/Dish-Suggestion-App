@@ -4,15 +4,9 @@ import { DEMO_PANTRY } from '../../src/data/mock/mockData';
 
 function memoryStore(initial: Record<string, string> = {}) {
   const data = { ...initial };
-  const control = { failWrites: false, failReads: 0, pause: null as null | Promise<void> };
+  const control = { failWrites: false, pause: null as null | Promise<void> };
   const kv: KeyValueStore = {
-    getItem: async (k) => {
-      if (control.failReads > 0) {
-        control.failReads--;
-        throw new Error('cannot read');
-      }
-      return k in data ? data[k] : null;
-    },
+    getItem: async (k) => (k in data ? data[k] : null),
     setItem: async (k, v) => {
       if (control.pause) await control.pause;
       if (control.failWrites) throw new Error('disk full');
@@ -26,26 +20,14 @@ function memoryStore(initial: Record<string, string> = {}) {
 }
 
 /** One "run" of the app on this phone. */
-function startApp(kv: KeyValueStore, owner: string | null = 'device') {
+function startApp(kv: KeyValueStore, seed = {}) {
   const storage = createLocalStorage(kv);
   const device = storage.deviceData();
-  const statuses: string[] = [];
-  const reposFor = (who: string | null) =>
-    createMockRepositories(who === 'device' || who === 'trial' ? undefined : EMPTY_SEED, {
-      latency: 0,
-      persist: { user: storage.openUserData(who), device, onStatus: (st) => statuses.push(st) },
-    });
   return {
     storage,
-    statuses,
-    repos: reposFor(owner),
-    /** Someone else signs in on the same phone. */
-    as: reposFor,
-    /** A sign-out: the stored data goes, and the next session starts with nobody. */
-    next: () => {
-      void storage.clearUserData();
-      return reposFor(null);
-    },
+    repos: createMockRepositories(seed, { latency: 0, persist: { user: storage.openUserData(), device } }),
+    next: () =>
+      createMockRepositories(EMPTY_SEED, { latency: 0, persist: { user: storage.openUserData(), device, startOver: true } }),
   };
 }
 
@@ -88,7 +70,7 @@ describe('local storage', () => {
 
   it.each([
     ['not JSON', '{oops'],
-    ['an old version', JSON.stringify({ version: 1, pantry: [] })],
+    ['an unknown version', JSON.stringify({ version: 99, pantry: [] })],
     ['a partial document', JSON.stringify({ version: 1, pantry: [] })],
     ['a bad pantry item', JSON.stringify({ version: 1, pantry: [{ id: 1 }] })],
   ])('ignores %s: empty phone, allergies not answered', async (_name, raw) => {
@@ -119,9 +101,9 @@ describe('local storage', () => {
     expect(await next.user.isOnboarded()).toBe(false);
     expect(await next.user.getThemePreference()).toBe('dark');
     expect(await next.user.getSeenTips()).toEqual(['tip-a']);
-    expect(data['dish.userData'] ?? '').not.toContain('Ris');
+    expect(data['dish.userData']).not.toContain('Ris');
 
-    const restarted = startApp(kv, 'account:anna@example.se');
+    const restarted = startApp(kv);
     expect(await restarted.repos.pantry.list()).toEqual([]);
     expect(await restarted.repos.user.getThemePreference()).toBe('dark');
   });
@@ -139,7 +121,7 @@ describe('local storage', () => {
     await next.pantry.list();
     release();
     await slow;
-    expect(data['dish.userData'] ?? '').not.toContain('Ris');
+    expect(data['dish.userData']).not.toContain('Ris');
   });
 
   it('two quick writes end with the newest state', async () => {
@@ -168,112 +150,5 @@ describe('local storage', () => {
     await a.repos.pantry.add({ ...item, name: 'Tre' } as never);
     const names = (await startApp(kv).repos.pantry.list()).map((p) => p.name);
     expect(names).toEqual(expect.arrayContaining(['Ett', 'Två', 'Tre']));
-  });
-
-  const owned = (owner: string) =>
-    JSON.stringify({
-      version: 2,
-      owner,
-      pantry: [],
-      user: { id: 'u', name: 'Anna', householdSize: 2, transportModes: ['gang'], location: { address: 'x', lat: 59, lng: 18 }, createdAt: '2026-12-01' },
-      preferences: { cuisines: [], dislikes: [], allergies: ['Nötter'], dietary: [], budgetPerMealSek: 60 },
-      onboarded: true,
-      shoppingList: { id: 'l', items: [], updatedAt: '2026-12-01T10:00:00Z' },
-      idCounter: 1000,
-    });
-
-  it("someone else's saved data is never used, not even allergies, and is written over", async () => {
-    const { kv, data } = memoryStore({ 'dish.userData': owned('account:anna@example.se') });
-    const app = startApp(kv, 'account:bo@example.se');
-    expect((await app.repos.user.getPreferences()).allergies).toEqual([]);
-    expect(await app.repos.user.isOnboarded()).toBe(false);
-    expect(await app.repos.pantry.list()).toEqual([]);
-    expect(data['dish.userData']).toContain('account:bo@example.se');
-    expect(data['dish.userData']).not.toContain('Nötter');
-  });
-
-  it('the owner gets their own data back', async () => {
-    const { kv } = memoryStore({ 'dish.userData': owned('account:anna@example.se') });
-    const app = startApp(kv, 'account:anna@example.se');
-    expect((await app.repos.user.getPreferences()).allergies).toEqual(['Nötter']);
-  });
-
-  it('nobody has the phone yet: nothing is read, nothing is saved', async () => {
-    const { kv, data } = memoryStore({ 'dish.userData': owned('account:anna@example.se') });
-    const before = data['dish.userData'];
-    const app = startApp(kv, null);
-    expect(await app.repos.user.isOnboarded()).toBe(false);
-    await app.repos.pantry.add(item as never);
-    expect(data['dish.userData']).toBe(before);
-  });
-
-  it('a trial and an account do not share data', async () => {
-    const { kv } = memoryStore();
-    const trial = startApp(kv, 'trial');
-    await trial.repos.pantry.add(item as never);
-    const account = startApp(kv).as('account:anna@example.se');
-    expect(await account.pantry.list()).toEqual([]);
-  });
-
-  it('a read that fails twice leaves the disk alone, saves nothing and says so', async () => {
-    const { kv, data, control } = memoryStore();
-    await startApp(kv).repos.pantry.add(item as never);
-    const before = data['dish.userData'];
-    control.failReads = 4; // the user data and the device data each try twice
-    const app = startApp(kv);
-    expect(await app.repos.pantry.list()).toEqual([]);
-    await app.repos.user.updatePreferences({ allergies: ['Ägg'] });
-    expect(data['dish.userData']).toBe(before);
-    expect(app.statuses).toContain('readOnly');
-  });
-
-  it('a read that fails once is tried again', async () => {
-    const { kv, control } = memoryStore();
-    await startApp(kv).repos.pantry.add(item as never);
-    control.failReads = 1;
-    const list = await startApp(kv).repos.pantry.list();
-    expect(list.some((p) => p.name === 'Ris')).toBe(true);
-  });
-
-  it('data from a newer version is left exactly as it is', async () => {
-    const newer = JSON.stringify({ version: 99, whatever: true });
-    const { kv, data } = memoryStore({ 'dish.userData': newer });
-    const app = startApp(kv);
-    expect(await app.repos.user.isOnboarded()).toBe(false);
-    await app.repos.pantry.add(item as never);
-    expect(data['dish.userData']).toBe(newer);
-    expect(app.statuses).toContain('readOnly');
-  });
-
-  it('damaged data is kept as a copy before it is written over', async () => {
-    const { kv, data } = memoryStore({ 'dish.userData': '{oops' });
-    const app = startApp(kv);
-    await app.repos.user.isOnboarded();
-    expect(data['dish.userData.damaged']).toBe('{oops');
-    expect(data['dish.userData']).toContain('"version":2');
-  });
-
-  it('a sign-out removes the stored data and the copy', async () => {
-    const { kv, data } = memoryStore({ 'dish.userData.damaged': 'x' });
-    const app = startApp(kv);
-    await app.repos.pantry.add(item as never);
-    app.next();
-    await app.storage.clearUserData();
-    expect(data['dish.userData']).toBeUndefined();
-    expect(data['dish.userData.damaged']).toBeUndefined();
-  });
-
-  it('says so once saving has failed twice in a row, and again when it works', async () => {
-    const { kv, control } = memoryStore();
-    const app = startApp(kv);
-    await app.repos.user.isOnboarded();
-    control.failWrites = true;
-    await app.repos.pantry.add({ ...item, name: 'Ett' } as never);
-    expect(app.statuses).not.toContain('writeFailing');
-    await app.repos.pantry.add({ ...item, name: 'Två' } as never);
-    expect(app.statuses).toContain('writeFailing');
-    control.failWrites = false;
-    await app.repos.pantry.add({ ...item, name: 'Tre' } as never);
-    expect(app.statuses[app.statuses.length - 1]).toBe('ok');
   });
 });

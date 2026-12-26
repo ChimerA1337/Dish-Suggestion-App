@@ -1,5 +1,6 @@
 import { Recipe } from '../../models/types';
 import { RECIPE_TRANSLATIONS_EN } from './recipeTranslations';
+import moreRecipes from './moreRecipes.json';
 
 // ---------------------------------------------------------------------------
 // Recept (svenska klassiker)
@@ -198,7 +199,14 @@ const SWEDISH_RECIPES: Recipe[] = [
   },
 ];
 
-export const RECIPES: Recipe[] = SWEDISH_RECIPES.map((recipe) => ({
-  ...recipe,
-  translations: { en: RECIPE_TRANSLATIONS_EN[recipe.id] },
-}));
+// 25 everyday dishes, each with its own English in `translations`. No nutrition: it has not
+// been worked out, and the app shows none rather than a guess.
+const MORE_RECIPES = moreRecipes as unknown as Recipe[];
+
+export const RECIPES: Recipe[] = [
+  ...SWEDISH_RECIPES.map((recipe) => ({
+    ...recipe,
+    translations: { en: RECIPE_TRANSLATIONS_EN[recipe.id] },
+  })),
+  ...MORE_RECIPES,
+];

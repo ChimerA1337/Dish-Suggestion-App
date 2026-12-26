@@ -178,10 +178,12 @@ it('never suggests a recipe with vetemjöl after onboarding with a gluten allerg
 it('says why Idag is empty when no recipe passes the filter', async () => {
   await renderApp({
     onboarded: true,
-    preferences: { ...DEMO_PREFERENCES, allergies: ['Gluten'], dietary: ['Veganskt'] },
+    // An allergy the table does not know rules out every recipe. Real choices such as Gluten and
+    // Veganskt leave 10 of the 32 recipes, so they cannot be used for an empty list.
+    preferences: { ...DEMO_PREFERENCES, allergies: ['Soja'], dietary: ['Veganskt'] },
   });
   expect(await screen.findByText('Inga recept passar dina allergier och din kost')).toBeTruthy();
-  expect(screen.getByText('Vi har inget recept som passar: Gluten, Veganskt. Du kan ändra det i Profil.')).toBeTruthy();
+  expect(screen.getByText('Vi har inget recept som passar: Soja, Veganskt. Du kan ändra det i Profil.')).toBeTruthy();
 });
 
 it('lets a gluten allergy be added in Profil and marks the recipes it rules out', async () => {

@@ -52,6 +52,8 @@ export function RecipeListScreen({ navigation }: Props) {
       ) : (
         <FlatList
           data={vm.items}
+          // All of today's 32 recipes at once, so every row can be reached in the flow tests. Lower it when the list grows.
+          initialNumToRender={40}
           keyExtractor={(item) => item.recipe.id}
           renderItem={({ item: { recipe, costPerServingSek, violations } }) => (
             <TouchableOpacity

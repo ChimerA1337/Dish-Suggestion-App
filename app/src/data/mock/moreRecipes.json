@@ -1,0 +1,3711 @@
+[
+  {
+    "id": "r-linssoppa-kokos",
+    "title": "Röd linssoppa med kokos",
+    "description": "Mustig och billig soppa med ingefära, spiskummin och citron.",
+    "imageColor": "#d35400",
+    "servings": 4,
+    "timeMinutes": 35,
+    "difficulty": "lätt",
+    "cuisines": [
+      "Indiskt"
+    ],
+    "dietary": [
+      "veganskt",
+      "glutenfritt",
+      "laktosfritt"
+    ],
+    "ingredients": [
+      {
+        "name": "Linser",
+        "amount": 3,
+        "unit": "dl",
+        "estimatedPriceSek": 10.0
+      },
+      {
+        "name": "Lök",
+        "amount": 2,
+        "unit": "st",
+        "estimatedPriceSek": 5.0
+      },
+      {
+        "name": "Vitlök",
+        "amount": 3,
+        "unit": "klyftor",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Ingefära",
+        "amount": 1,
+        "unit": "msk",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Olja",
+        "amount": 2,
+        "unit": "msk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Spiskummin",
+        "amount": 2,
+        "unit": "tsk",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Malen koriander",
+        "amount": 1,
+        "unit": "tsk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Gurkmeja",
+        "amount": 1,
+        "unit": "tsk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Chiliflakes",
+        "amount": 0.5,
+        "unit": "tsk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Tomatpuré",
+        "amount": 2,
+        "unit": "msk",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Krossade tomater",
+        "amount": 400,
+        "unit": "g",
+        "estimatedPriceSek": 10.0
+      },
+      {
+        "name": "Kokosmjölk",
+        "amount": 4,
+        "unit": "dl",
+        "estimatedPriceSek": 20.0
+      },
+      {
+        "name": "Citron",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 6.0
+      }
+    ],
+    "instructions": [
+      "Hacka lök och vitlök och riv ingefäran. Fräs dem i oljan i en kastrull på medelvärme i 5 minuter, tills löken är mjuk.",
+      "Rör ner spiskummin, malen koriander, gurkmeja, chiliflakes och tomatpuré och fräs 1 minut till.",
+      "Skölj de röda linserna. Häll ner dem med tomaterna, kokosmjölken, 8 dl vatten och 1½ tsk salt.",
+      "Koka upp och låt sjuda under lock i 20 minuter, tills linserna är helt mjuka och har börjat falla sönder. Rör då och då så att inget bränner fast.",
+      "Smaka av med citronsaft, salt och peppar. Späd med lite vatten om soppan blir för tjock."
+    ],
+    "translations": {
+      "en": {
+        "title": "Red lentil and coconut soup",
+        "description": "A hearty, cheap soup with ginger, cumin and lemon.",
+        "ingredients": {
+          "Linser": {
+            "name": "Lentils",
+            "unit": "dl"
+          },
+          "Lök": {
+            "name": "onions",
+            "unit": ""
+          },
+          "Vitlök": {
+            "name": "garlic",
+            "unit": "cloves"
+          },
+          "Ingefära": {
+            "name": "Ginger",
+            "unit": "tbsp"
+          },
+          "Olja": {
+            "name": "cooking oil",
+            "unit": "tbsp"
+          },
+          "Spiskummin": {
+            "name": "Cumin",
+            "unit": "tsp"
+          },
+          "Malen koriander": {
+            "name": "ground coriander",
+            "unit": "tsp"
+          },
+          "Gurkmeja": {
+            "name": "turmeric",
+            "unit": "tsp"
+          },
+          "Chiliflakes": {
+            "name": "chilli flakes",
+            "unit": "tsp"
+          },
+          "Tomatpuré": {
+            "name": "tomato purée",
+            "unit": "tbsp"
+          },
+          "Krossade tomater": {
+            "name": "crushed tomatoes",
+            "unit": "g"
+          },
+          "Kokosmjölk": {
+            "name": "coconut milk",
+            "unit": "dl"
+          },
+          "Citron": {
+            "name": "lemon",
+            "unit": ""
+          }
+        },
+        "instructions": [
+          "Chop the onions and garlic and grate the ginger. Fry them in the oil in a saucepan over a medium heat for 5 minutes, until the onions are soft.",
+          "Stir in the cumin, ground coriander, turmeric, chilli flakes and tomato purée and fry for 1 more minute.",
+          "Rinse the red lentils. Add them with the tomatoes, coconut milk, 8 dl water and 1½ tsp salt.",
+          "Bring to the boil, then simmer with a lid on for 20 minutes, until the lentils are completely soft and starting to fall apart. Stir now and then so nothing sticks.",
+          "Season with lemon juice, salt and pepper. Add a little water if the soup is too thick."
+        ]
+      }
+    }
+  },
+  {
+    "id": "r-kikartsgryta",
+    "title": "Kikärtsgryta med spenat och ris",
+    "description": "Krämig tomatgryta med kokos och varma kryddor.",
+    "imageColor": "#b9770e",
+    "servings": 4,
+    "timeMinutes": 35,
+    "difficulty": "lätt",
+    "cuisines": [
+      "Indiskt"
+    ],
+    "dietary": [
+      "veganskt",
+      "glutenfritt",
+      "laktosfritt"
+    ],
+    "ingredients": [
+      {
+        "name": "Ris",
+        "amount": 3,
+        "unit": "dl",
+        "estimatedPriceSek": 6.0
+      },
+      {
+        "name": "Kikärter",
+        "amount": 2,
+        "unit": "burk",
+        "estimatedPriceSek": 22.0
+      },
+      {
+        "name": "Lök",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Vitlök",
+        "amount": 3,
+        "unit": "klyftor",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Ingefära",
+        "amount": 1,
+        "unit": "msk",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Olja",
+        "amount": 2,
+        "unit": "msk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Malen koriander",
+        "amount": 2,
+        "unit": "tsk",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Spiskummin",
+        "amount": 1,
+        "unit": "tsk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Gurkmeja",
+        "amount": 1,
+        "unit": "tsk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Chiliflakes",
+        "amount": 0.5,
+        "unit": "tsk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Krossade tomater",
+        "amount": 400,
+        "unit": "g",
+        "estimatedPriceSek": 10.0
+      },
+      {
+        "name": "Kokosmjölk",
+        "amount": 4,
+        "unit": "dl",
+        "estimatedPriceSek": 20.0
+      },
+      {
+        "name": "Spenat",
+        "amount": 200,
+        "unit": "g",
+        "estimatedPriceSek": 18.0
+      },
+      {
+        "name": "Citron",
+        "amount": 0.5,
+        "unit": "st",
+        "estimatedPriceSek": 3.0
+      }
+    ],
+    "instructions": [
+      "Koka riset enligt anvisningen på förpackningen.",
+      "Hacka lök och vitlök och riv ingefäran. Fräs dem mjuka i oljan i 5 minuter. Rör ner malen koriander, spiskummin, gurkmeja och chiliflakes och fräs 1 minut till.",
+      "Häll av och skölj kikärterna från burkarna. Tillsätt dem med tomaterna, kokosmjölken och 1 tsk salt och låt sjuda 15 minuter.",
+      "Rör ner spenaten och låt sjuda tills den har sjunkit ihop och grytan är het igen. Smaka av med citronsaft, salt och peppar och servera med riset."
+    ],
+    "translations": {
+      "en": {
+        "title": "Chickpea and spinach stew with rice",
+        "description": "A creamy tomato stew with coconut and warm spices.",
+        "ingredients": {
+          "Ris": {
+            "name": "rice",
+            "unit": "dl"
+          },
+          "Kikärter": {
+            "name": "chickpeas",
+            "unit": "tins"
+          },
+          "Lök": {
+            "name": "onion",
+            "unit": ""
+          },
+          "Vitlök": {
+            "name": "garlic",
+            "unit": "cloves"
+          },
+          "Ingefära": {
+            "name": "Ginger",
+            "unit": "tbsp"
+          },
+          "Olja": {
+            "name": "cooking oil",
+            "unit": "tbsp"
+          },
+          "Malen koriander": {
+            "name": "ground coriander",
+            "unit": "tsp"
+          },
+          "Spiskummin": {
+            "name": "Cumin",
+            "unit": "tsp"
+          },
+          "Gurkmeja": {
+            "name": "turmeric",
+            "unit": "tsp"
+          },
+          "Chiliflakes": {
+            "name": "chilli flakes",
+            "unit": "tsp"
+          },
+          "Krossade tomater": {
+            "name": "crushed tomatoes",
+            "unit": "g"
+          },
+          "Kokosmjölk": {
+            "name": "coconut milk",
+            "unit": "dl"
+          },
+          "Spenat": {
+            "name": "spinach",
+            "unit": "g"
+          },
+          "Citron": {
+            "name": "lemon",
+            "unit": ""
+          }
+        },
+        "instructions": [
+          "Cook the rice as the packet says.",
+          "Chop the onion and garlic and grate the ginger. Fry them in the oil for 5 minutes until soft. Stir in the ground coriander, cumin, turmeric and chilli flakes and fry for 1 more minute.",
+          "Drain and rinse the tinned chickpeas. Add them with the tomatoes, coconut milk and 1 tsp salt and simmer for 15 minutes.",
+          "Stir in the spinach and simmer until it has wilted and the stew is hot again. Season with lemon juice, salt and pepper and serve with the rice."
+        ]
+      }
+    }
+  },
+  {
+    "id": "r-chili-sin-carne",
+    "title": "Chili sin carne",
+    "description": "Mustig bönchili som blir ännu godare i matlådan dagen efter.",
+    "imageColor": "#a93226",
+    "servings": 4,
+    "timeMinutes": 40,
+    "difficulty": "lätt",
+    "cuisines": [
+      "Mexikanskt"
+    ],
+    "dietary": [
+      "veganskt",
+      "glutenfritt",
+      "laktosfritt"
+    ],
+    "ingredients": [
+      {
+        "name": "Ris",
+        "amount": 3,
+        "unit": "dl",
+        "estimatedPriceSek": 6.0
+      },
+      {
+        "name": "Lök",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Vitlök",
+        "amount": 3,
+        "unit": "klyftor",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Paprika",
+        "amount": 2,
+        "unit": "st",
+        "estimatedPriceSek": 20.0
+      },
+      {
+        "name": "Olja",
+        "amount": 2,
+        "unit": "msk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Chilipulver",
+        "amount": 1,
+        "unit": "tsk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Spiskummin",
+        "amount": 2,
+        "unit": "tsk",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Paprikapulver",
+        "amount": 1,
+        "unit": "msk",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Oregano",
+        "amount": 1,
+        "unit": "tsk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Kakao",
+        "amount": 1,
+        "unit": "msk",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Tomatpuré",
+        "amount": 2,
+        "unit": "msk",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Krossade tomater",
+        "amount": 800,
+        "unit": "g",
+        "estimatedPriceSek": 20.0
+      },
+      {
+        "name": "Kidneybönor",
+        "amount": 1,
+        "unit": "burk",
+        "estimatedPriceSek": 11.0
+      },
+      {
+        "name": "Svarta bönor",
+        "amount": 1,
+        "unit": "burk",
+        "estimatedPriceSek": 11.0
+      },
+      {
+        "name": "Majs",
+        "amount": 150,
+        "unit": "g",
+        "estimatedPriceSek": 8.0
+      },
+      {
+        "name": "Lime",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 5.0
+      }
+    ],
+    "instructions": [
+      "Koka riset enligt anvisningen på förpackningen.",
+      "Hacka lök, vitlök och paprika. Fräs dem i oljan i en stor kastrull i 5 minuter. Rör ner chilipulver, spiskummin, paprikapulver (gärna rökt), oregano, kakao och tomatpuré och fräs 1 minut till.",
+      "Häll i tomaterna och 1 tsk salt och låt sjuda 10 minuter.",
+      "Häll av och skölj bönorna från burkarna. Det ska vara kokta bönor på burk: torkade kidneybönor måste blötläggas och koka länge först. Tillsätt bönor och majs och låt sjuda 10 minuter till. Rör då och då.",
+      "Smaka av med limesaft och salt, och med mer chilipulver om du vill ha den starkare. Servera med riset.",
+      "Spara rester: kyl in chili och ris inom 2 timmar och värm tills allt är rykande hett."
+    ],
+    "translations": {
+      "en": {
+        "title": "Chilli sin carne",
+        "description": "A rich bean chilli that is even better in the next day's lunch box.",
+        "ingredients": {
+          "Ris": {
+            "name": "rice",
+            "unit": "dl"
+          },
+          "Lök": {
+            "name": "onion",
+            "unit": ""
+          },
+          "Vitlök": {
+            "name": "garlic",
+            "unit": "cloves"
+          },
+          "Paprika": {
+            "name": "bell peppers",
+            "unit": ""
+          },
+          "Olja": {
+            "name": "cooking oil",
+            "unit": "tbsp"
+          },
+          "Chilipulver": {
+            "name": "chilli powder",
+            "unit": "tsp"
+          },
+          "Spiskummin": {
+            "name": "Cumin",
+            "unit": "tsp"
+          },
+          "Paprikapulver": {
+            "name": "Paprika powder",
+            "unit": "tbsp"
+          },
+          "Oregano": {
+            "name": "Oregano",
+            "unit": "tsp"
+          },
+          "Kakao": {
+            "name": "cocoa powder",
+            "unit": "tbsp"
+          },
+          "Tomatpuré": {
+            "name": "tomato purée",
+            "unit": "tbsp"
+          },
+          "Krossade tomater": {
+            "name": "crushed tomatoes",
+            "unit": "g"
+          },
+          "Kidneybönor": {
+            "name": "kidney beans",
+            "unit": "tin"
+          },
+          "Svarta bönor": {
+            "name": "black beans",
+            "unit": "tin"
+          },
+          "Majs": {
+            "name": "sweetcorn",
+            "unit": "g"
+          },
+          "Lime": {
+            "name": "lime",
+            "unit": ""
+          }
+        },
+        "instructions": [
+          "Cook the rice as the packet says.",
+          "Chop the onion, garlic and peppers. Fry them in the oil in a large saucepan for 5 minutes. Stir in the chilli powder, cumin, paprika (smoked if you have it), oregano, cocoa and tomato purée and fry for 1 more minute.",
+          "Add the tomatoes and 1 tsp salt and simmer for 10 minutes.",
+          "Drain and rinse the beans. They must be cooked beans from a tin: dried kidney beans need soaking and long boiling first. Add the beans and sweetcorn and simmer for another 10 minutes, stirring now and then.",
+          "Season with lime juice and salt, and with more chilli powder if you like it hotter. Serve with the rice.",
+          "To keep leftovers: chill the chilli and rice within 2 hours and reheat until everything is steaming hot."
+        ]
+      }
+    }
+  },
+  {
+    "id": "r-burritoskal",
+    "title": "Burritoskål med svarta bönor",
+    "description": "Ris, kryddiga bönor, salsa och avokado i samma skål.",
+    "imageColor": "#1e8449",
+    "servings": 4,
+    "timeMinutes": 30,
+    "difficulty": "lätt",
+    "cuisines": [
+      "Mexikanskt"
+    ],
+    "dietary": [
+      "veganskt",
+      "glutenfritt",
+      "laktosfritt"
+    ],
+    "ingredients": [
+      {
+        "name": "Ris",
+        "amount": 3,
+        "unit": "dl",
+        "estimatedPriceSek": 6.0
+      },
+      {
+        "name": "Svarta bönor",
+        "amount": 2,
+        "unit": "burk",
+        "estimatedPriceSek": 22.0
+      },
+      {
+        "name": "Olja",
+        "amount": 1,
+        "unit": "msk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Vitlök",
+        "amount": 2,
+        "unit": "klyftor",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Spiskummin",
+        "amount": 2,
+        "unit": "tsk",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Paprikapulver",
+        "amount": 1,
+        "unit": "tsk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Majs",
+        "amount": 150,
+        "unit": "g",
+        "estimatedPriceSek": 8.0
+      },
+      {
+        "name": "Tomat",
+        "amount": 3,
+        "unit": "st",
+        "estimatedPriceSek": 12.0
+      },
+      {
+        "name": "Rödlök",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 4.0
+      },
+      {
+        "name": "Avokado",
+        "amount": 2,
+        "unit": "st",
+        "estimatedPriceSek": 24.0
+      },
+      {
+        "name": "Lime",
+        "amount": 2,
+        "unit": "st",
+        "estimatedPriceSek": 10.0
+      },
+      {
+        "name": "Koriander",
+        "amount": 1,
+        "unit": "knippe",
+        "estimatedPriceSek": 18.0
+      }
+    ],
+    "instructions": [
+      "Koka riset enligt anvisningen på förpackningen.",
+      "Häll av och skölj bönorna från burkarna. Fräs pressad vitlök, spiskummin och paprikapulver i oljan i en halv minut. Tillsätt bönor, majs, 1 dl vatten och ½ tsk salt och låt sjuda 5 minuter, tills allt är genomvarmt. Mosa en del av bönorna lätt med en gaffel.",
+      "Tärna tomaterna och finhacka rödlöken. Blanda dem med saften av 1 lime, hackad koriander och salt till en salsa.",
+      "Tärna avokadon och pressa över lite limesaft. Fördela ris, bönor, salsa och avokado i skålar och servera med limeklyftor."
+    ],
+    "translations": {
+      "en": {
+        "title": "Black bean burrito bowl",
+        "description": "Rice, spiced beans, salsa and avocado in one bowl.",
+        "ingredients": {
+          "Ris": {
+            "name": "rice",
+            "unit": "dl"
+          },
+          "Svarta bönor": {
+            "name": "black beans",
+            "unit": "tins"
+          },
+          "Olja": {
+            "name": "cooking oil",
+            "unit": "tbsp"
+          },
+          "Vitlök": {
+            "name": "garlic",
+            "unit": "cloves"
+          },
+          "Spiskummin": {
+            "name": "Cumin",
+            "unit": "tsp"
+          },
+          "Paprikapulver": {
+            "name": "Paprika powder",
+            "unit": "tsp"
+          },
+          "Majs": {
+            "name": "sweetcorn",
+            "unit": "g"
+          },
+          "Tomat": {
+            "name": "tomatoes",
+            "unit": ""
+          },
+          "Rödlök": {
+            "name": "red onion",
+            "unit": ""
+          },
+          "Avokado": {
+            "name": "avocados",
+            "unit": ""
+          },
+          "Lime": {
+            "name": "limes",
+            "unit": ""
+          },
+          "Koriander": {
+            "name": "Coriander",
+            "unit": "bunch"
+          }
+        },
+        "instructions": [
+          "Cook the rice as the packet says.",
+          "Drain and rinse the beans. Fry the crushed garlic, cumin and paprika in the oil for half a minute. Add the beans, sweetcorn, 1 dl water and ½ tsp salt and simmer for 5 minutes until heated through. Lightly mash some of the beans with a fork.",
+          "Dice the tomatoes and finely chop the red onion. Mix them with the juice of 1 lime, chopped coriander and salt to make a salsa.",
+          "Dice the avocados and squeeze over a little lime juice. Divide the rice, beans, salsa and avocado between bowls and serve with lime wedges."
+        ]
+      }
+    }
+  },
+  {
+    "id": "r-linsbolognese",
+    "title": "Spaghetti med linsbolognese",
+    "description": "Vegansk version av klassikern, med röda linser och mycket tomat.",
+    "imageColor": "#922b21",
+    "servings": 4,
+    "timeMinutes": 40,
+    "difficulty": "lätt",
+    "cuisines": [
+      "Italienskt"
+    ],
+    "dietary": [
+      "veganskt",
+      "laktosfritt"
+    ],
+    "ingredients": [
+      {
+        "name": "Spaghetti",
+        "amount": 400,
+        "unit": "g",
+        "estimatedPriceSek": 12.0
+      },
+      {
+        "name": "Linser",
+        "amount": 2,
+        "unit": "dl",
+        "estimatedPriceSek": 7.0
+      },
+      {
+        "name": "Lök",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Morot",
+        "amount": 2,
+        "unit": "st",
+        "estimatedPriceSek": 4.0
+      },
+      {
+        "name": "Vitlök",
+        "amount": 3,
+        "unit": "klyftor",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Olivolja",
+        "amount": 3,
+        "unit": "msk",
+        "estimatedPriceSek": 4.0
+      },
+      {
+        "name": "Tomatpuré",
+        "amount": 3,
+        "unit": "msk",
+        "estimatedPriceSek": 4.0
+      },
+      {
+        "name": "Krossade tomater",
+        "amount": 800,
+        "unit": "g",
+        "estimatedPriceSek": 20.0
+      },
+      {
+        "name": "Oregano",
+        "amount": 2,
+        "unit": "tsk",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Lagerblad",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Balsamvinäger",
+        "amount": 1,
+        "unit": "msk",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Socker",
+        "amount": 1,
+        "unit": "tsk",
+        "estimatedPriceSek": 0.5
+      }
+    ],
+    "instructions": [
+      "Hacka löken, riv morötterna och hacka vitlöken. Fräs allt i 2 msk av oljan i en stor kastrull i 5 minuter.",
+      "Rör ner tomatpurén och fräs 1 minut. Tillsätt de sköljda röda linserna, tomaterna, 4 dl vatten, oregano, lagerblad och 1 tsk salt.",
+      "Låt sjuda under lock i 25 minuter, tills linserna är mjuka. Rör ofta så att det inte bränner fast, och späd med lite vatten om det blir för tjockt.",
+      "Koka spaghettin enligt anvisningen på förpackningen under tiden.",
+      "Ta upp lagerbladet. Smaka av såsen med balsamvinäger, socker, salt och peppar och rör ner resten av oljan. Servera med spaghettin."
+    ],
+    "translations": {
+      "en": {
+        "title": "Spaghetti with lentil bolognese",
+        "description": "A vegan take on the classic, with red lentils and plenty of tomato.",
+        "ingredients": {
+          "Spaghetti": {
+            "name": "spaghetti",
+            "unit": "g"
+          },
+          "Linser": {
+            "name": "Lentils",
+            "unit": "dl"
+          },
+          "Lök": {
+            "name": "onion",
+            "unit": ""
+          },
+          "Morot": {
+            "name": "carrots",
+            "unit": ""
+          },
+          "Vitlök": {
+            "name": "garlic",
+            "unit": "cloves"
+          },
+          "Olivolja": {
+            "name": "olive oil",
+            "unit": "tbsp"
+          },
+          "Tomatpuré": {
+            "name": "tomato purée",
+            "unit": "tbsp"
+          },
+          "Krossade tomater": {
+            "name": "crushed tomatoes",
+            "unit": "g"
+          },
+          "Oregano": {
+            "name": "Oregano",
+            "unit": "tsp"
+          },
+          "Lagerblad": {
+            "name": "bay leaf",
+            "unit": ""
+          },
+          "Balsamvinäger": {
+            "name": "balsamic vinegar",
+            "unit": "tbsp"
+          },
+          "Socker": {
+            "name": "sugar",
+            "unit": "tsp"
+          }
+        },
+        "instructions": [
+          "Chop the onion, grate the carrots and chop the garlic. Fry it all in 2 tbsp of the oil in a large saucepan for 5 minutes.",
+          "Stir in the tomato purée and fry for 1 minute. Add the rinsed red lentils, the tomatoes, 4 dl water, the oregano, bay leaf and 1 tsp salt.",
+          "Simmer with a lid on for 25 minutes until the lentils are soft. Stir often so it does not catch, and add a little water if it gets too thick.",
+          "Cook the spaghetti as the packet says in the meantime.",
+          "Take out the bay leaf. Season the sauce with the balsamic vinegar, sugar, salt and pepper and stir in the rest of the oil. Serve with the spaghetti."
+        ]
+      }
+    }
+  },
+  {
+    "id": "r-svamprisotto",
+    "title": "Svamprisotto med parmesan",
+    "description": "Krämig risotto med stekt svamp, timjan och citron.",
+    "imageColor": "#7d6608",
+    "servings": 4,
+    "timeMinutes": 45,
+    "difficulty": "medel",
+    "cuisines": [
+      "Italienskt"
+    ],
+    "dietary": [
+      "vegetariskt",
+      "glutenfritt"
+    ],
+    "ingredients": [
+      {
+        "name": "Risottoris",
+        "amount": 3,
+        "unit": "dl",
+        "estimatedPriceSek": 18.0
+      },
+      {
+        "name": "Svamp",
+        "amount": 400,
+        "unit": "g",
+        "estimatedPriceSek": 35.0
+      },
+      {
+        "name": "Lök",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Vitlök",
+        "amount": 2,
+        "unit": "klyftor",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Smör",
+        "amount": 50,
+        "unit": "g",
+        "estimatedPriceSek": 6.0
+      },
+      {
+        "name": "Timjan",
+        "amount": 1,
+        "unit": "tsk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Parmesan",
+        "amount": 80,
+        "unit": "g",
+        "estimatedPriceSek": 24.0
+      },
+      {
+        "name": "Citron",
+        "amount": 0.5,
+        "unit": "st",
+        "estimatedPriceSek": 3.0
+      }
+    ],
+    "instructions": [
+      "Koka upp 1 liter vatten med 1 tsk salt och håll det varmt på låg värme.",
+      "Skär svampen i skivor och stek den i hälften av smöret på hög värme, tills vätskan har kokat bort och svampen fått fin färg. Salta och lägg upp den.",
+      "Hacka lök och vitlök och fräs dem mjuka i resten av smöret i en vid kastrull. Rör ner riset och timjan och fräs 1 minut.",
+      "Häll på det varma vattnet lite i taget och rör om. Vänta tills riset har sugit upp det mesta innan du häller på mer. Efter 18–20 minuter ska riset vara mjukt men ha lite tuggmotstånd. Det är inte säkert att allt vatten går åt.",
+      "Ta kastrullen från värmen. Rör ner svampen och riven parmesan och låt stå 2 minuter. Smaka av med citronsaft, salt och peppar."
+    ],
+    "translations": {
+      "en": {
+        "title": "Mushroom risotto with parmesan",
+        "description": "A creamy risotto with fried mushrooms, thyme and lemon.",
+        "ingredients": {
+          "Risottoris": {
+            "name": "risotto rice",
+            "unit": "dl"
+          },
+          "Svamp": {
+            "name": "mushrooms",
+            "unit": "g"
+          },
+          "Lök": {
+            "name": "onion",
+            "unit": ""
+          },
+          "Vitlök": {
+            "name": "garlic",
+            "unit": "cloves"
+          },
+          "Smör": {
+            "name": "butter",
+            "unit": "g"
+          },
+          "Timjan": {
+            "name": "Thyme",
+            "unit": "tsp"
+          },
+          "Parmesan": {
+            "name": "parmesan",
+            "unit": "g"
+          },
+          "Citron": {
+            "name": "lemon",
+            "unit": ""
+          }
+        },
+        "instructions": [
+          "Bring 1 litre of water to the boil with 1 tsp salt and keep it hot over a low heat.",
+          "Slice the mushrooms and fry them in half the butter over a high heat until their liquid has cooked off and they are well browned. Season with salt and set aside.",
+          "Chop the onion and garlic and soften them in the rest of the butter in a wide saucepan. Stir in the rice and thyme and fry for 1 minute.",
+          "Add the hot water a little at a time, stirring. Wait until the rice has absorbed most of it before adding more. After 18–20 minutes the rice should be soft but still have some bite. You may not need all the water.",
+          "Take the pan off the heat. Stir in the mushrooms and grated parmesan and leave for 2 minutes. Season with lemon juice, salt and pepper."
+        ]
+      }
+    }
+  },
+  {
+    "id": "r-rostade-kikarter",
+    "title": "Rostad potatis och kikärter med tahinisås",
+    "description": "Allt på en plåt, med en frisk sås av tahini och citron.",
+    "imageColor": "#af601a",
+    "servings": 4,
+    "timeMinutes": 50,
+    "difficulty": "lätt",
+    "cuisines": [
+      "Mellanöstern"
+    ],
+    "dietary": [
+      "veganskt",
+      "glutenfritt",
+      "laktosfritt"
+    ],
+    "ingredients": [
+      {
+        "name": "Potatis",
+        "amount": 800,
+        "unit": "g",
+        "estimatedPriceSek": 12.0
+      },
+      {
+        "name": "Morot",
+        "amount": 3,
+        "unit": "st",
+        "estimatedPriceSek": 6.0
+      },
+      {
+        "name": "Rödlök",
+        "amount": 2,
+        "unit": "st",
+        "estimatedPriceSek": 8.0
+      },
+      {
+        "name": "Kikärter",
+        "amount": 2,
+        "unit": "burk",
+        "estimatedPriceSek": 22.0
+      },
+      {
+        "name": "Olja",
+        "amount": 4,
+        "unit": "msk",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Paprikapulver",
+        "amount": 2,
+        "unit": "tsk",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Spiskummin",
+        "amount": 1,
+        "unit": "tsk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Vitlök",
+        "amount": 3,
+        "unit": "klyftor",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Tahini",
+        "amount": 1,
+        "unit": "dl",
+        "estimatedPriceSek": 15.0
+      },
+      {
+        "name": "Citron",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 6.0
+      },
+      {
+        "name": "Persilja",
+        "amount": 1,
+        "unit": "knippe",
+        "estimatedPriceSek": 12.0
+      }
+    ],
+    "instructions": [
+      "Sätt ugnen på 225 °C. Skär potatis och morötter i 2 cm stora bitar och löken i klyftor.",
+      "Häll av och skölj kikärterna från burkarna och torka dem lätt. Vänd grönsaker och kikärter med oljan, paprikapulver, spiskummin och 1 tsk salt. Bred ut allt på en stor långpanna, eller på två plåtar så att inget ligger på varandra. Lägg de oskalade vitlöksklyftorna bland grönsakerna.",
+      "Rosta i 35–40 minuter, tills potatisen är mjuk och har fått fin färg. Rör om efter halva tiden och ta då ut vitlöken.",
+      "Kläm ut den mjuka vitlöken ur skalen. Vispa den med tahini, saften av citronen, 1 dl kallt vatten och ½ tsk salt till en slät sås. Späd med mer vatten om den blir för tjock.",
+      "Ringla såsen över och strö över hackad persilja."
+    ],
+    "translations": {
+      "en": {
+        "title": "Roast potatoes and chickpeas with tahini sauce",
+        "description": "A one-tray dinner with a zingy tahini and lemon sauce.",
+        "ingredients": {
+          "Potatis": {
+            "name": "potatoes",
+            "unit": "g"
+          },
+          "Morot": {
+            "name": "carrots",
+            "unit": ""
+          },
+          "Rödlök": {
+            "name": "red onions",
+            "unit": ""
+          },
+          "Kikärter": {
+            "name": "chickpeas",
+            "unit": "tins"
+          },
+          "Olja": {
+            "name": "cooking oil",
+            "unit": "tbsp"
+          },
+          "Paprikapulver": {
+            "name": "Paprika powder",
+            "unit": "tsp"
+          },
+          "Spiskummin": {
+            "name": "Cumin",
+            "unit": "tsp"
+          },
+          "Vitlök": {
+            "name": "garlic",
+            "unit": "cloves"
+          },
+          "Tahini": {
+            "name": "tahini",
+            "unit": "dl"
+          },
+          "Citron": {
+            "name": "lemon",
+            "unit": ""
+          },
+          "Persilja": {
+            "name": "parsley",
+            "unit": "bunch"
+          }
+        },
+        "instructions": [
+          "Heat the oven to 225 °C. Cut the potatoes and carrots into 2 cm pieces and the onions into wedges.",
+          "Drain and rinse the tinned chickpeas and pat them dry. Toss the vegetables and chickpeas with the oil, paprika, cumin and 1 tsp salt. Spread everything out on a large roasting tray, or on two trays so nothing is piled up. Tuck the unpeeled garlic cloves in among the vegetables.",
+          "Roast for 35–40 minutes until the potatoes are soft and golden. Stir halfway through and take out the garlic then.",
+          "Squeeze the soft garlic out of its skins. Whisk it with the tahini, the juice of the lemon, 1 dl cold water and ½ tsp salt into a smooth sauce. Add more water if it is too thick.",
+          "Drizzle over the sauce and scatter with chopped parsley."
+        ]
+      }
+    }
+  },
+  {
+    "id": "r-mujaddara",
+    "title": "Mujaddara – linser och ris med stekt lök",
+    "description": "Enkla råvaror, mycket smak: söt stekt lök på kryddiga linser och ris.",
+    "imageColor": "#6e2c00",
+    "servings": 4,
+    "timeMinutes": 50,
+    "difficulty": "lätt",
+    "cuisines": [
+      "Mellanöstern"
+    ],
+    "dietary": [
+      "veganskt",
+      "glutenfritt",
+      "laktosfritt"
+    ],
+    "ingredients": [
+      {
+        "name": "Linser",
+        "amount": 2,
+        "unit": "dl",
+        "estimatedPriceSek": 10.0
+      },
+      {
+        "name": "Ris",
+        "amount": 2,
+        "unit": "dl",
+        "estimatedPriceSek": 4.0
+      },
+      {
+        "name": "Lök",
+        "amount": 4,
+        "unit": "st",
+        "estimatedPriceSek": 10.0
+      },
+      {
+        "name": "Olja",
+        "amount": 5,
+        "unit": "msk",
+        "estimatedPriceSek": 4.0
+      },
+      {
+        "name": "Spiskummin",
+        "amount": 2,
+        "unit": "tsk",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Kanel",
+        "amount": 0.5,
+        "unit": "tsk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Kryddpeppar",
+        "amount": 0.5,
+        "unit": "tsk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Gurka",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 12.0
+      },
+      {
+        "name": "Citron",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 6.0
+      }
+    ],
+    "instructions": [
+      "Skölj de gröna linserna. Koka upp dem i 9 dl vatten och låt koka under lock i 15 minuter.",
+      "Skiva under tiden löken tunt. Stek den i oljan i en stor stekpanna på medelvärme i 25–30 minuter, tills den är mjuk och djupt gyllenbrun. Rör ofta mot slutet och sänk värmen om den börjar bli svart i kanterna.",
+      "Skölj riset och rör ner det i linserna med spiskummin, kanel, kryddpeppar och 1½ tsk salt. Sjud under lock på låg värme i 15–18 minuter, tills vattnet har sugits upp och både ris och linser är helt mjuka. Häll på lite kokande vatten om det blir torrt innan de är klara.",
+      "Ta grytan från värmen och låt stå med lock i 5 minuter. Vänd ner 2 msk av stekoljan och hälften av löken.",
+      "Lägg resten av löken ovanpå. Servera med skivad gurka och citronklyftor."
+    ],
+    "translations": {
+      "en": {
+        "title": "Mujaddara: lentils and rice with fried onions",
+        "description": "Simple ingredients, lots of flavour: sweet fried onions on spiced lentils and rice.",
+        "ingredients": {
+          "Linser": {
+            "name": "Lentils",
+            "unit": "dl"
+          },
+          "Ris": {
+            "name": "rice",
+            "unit": "dl"
+          },
+          "Lök": {
+            "name": "onions",
+            "unit": ""
+          },
+          "Olja": {
+            "name": "cooking oil",
+            "unit": "tbsp"
+          },
+          "Spiskummin": {
+            "name": "Cumin",
+            "unit": "tsp"
+          },
+          "Kanel": {
+            "name": "Cinnamon",
+            "unit": "tsp"
+          },
+          "Kryddpeppar": {
+            "name": "Allspice",
+            "unit": "tsp"
+          },
+          "Gurka": {
+            "name": "cucumber",
+            "unit": ""
+          },
+          "Citron": {
+            "name": "lemon",
+            "unit": ""
+          }
+        },
+        "instructions": [
+          "Rinse the green lentils. Bring them to the boil in 9 dl water and cook with a lid on for 15 minutes.",
+          "Meanwhile, thinly slice the onions. Fry them in the oil in a large frying pan over a medium heat for 25–30 minutes until soft and deep golden brown. Stir often towards the end and lower the heat if the edges start to blacken.",
+          "Rinse the rice and stir it into the lentils with the cumin, cinnamon, allspice and 1½ tsp salt. Simmer with a lid on over a low heat for 15–18 minutes, until the water is absorbed and both the rice and lentils are completely soft. Add a little boiling water if it dries out before they are done.",
+          "Take the pan off the heat and leave it covered for 5 minutes. Fold in 2 tbsp of the frying oil and half the onions.",
+          "Pile the rest of the onions on top. Serve with sliced cucumber and lemon wedges."
+        ]
+      }
+    }
+  },
+  {
+    "id": "r-shakshuka",
+    "title": "Shakshuka med kikärter",
+    "description": "Ägg som sjuder klart i en kryddig tomatsås med kikärter.",
+    "imageColor": "#c0392b",
+    "servings": 4,
+    "timeMinutes": 35,
+    "difficulty": "lätt",
+    "cuisines": [
+      "Mellanöstern"
+    ],
+    "dietary": [
+      "vegetariskt",
+      "glutenfritt",
+      "laktosfritt"
+    ],
+    "ingredients": [
+      {
+        "name": "Ägg",
+        "amount": 8,
+        "unit": "st",
+        "estimatedPriceSek": 22.0
+      },
+      {
+        "name": "Lök",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Paprika",
+        "amount": 2,
+        "unit": "st",
+        "estimatedPriceSek": 20.0
+      },
+      {
+        "name": "Vitlök",
+        "amount": 3,
+        "unit": "klyftor",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Olivolja",
+        "amount": 2,
+        "unit": "msk",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Spiskummin",
+        "amount": 1,
+        "unit": "tsk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Paprikapulver",
+        "amount": 2,
+        "unit": "tsk",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Chiliflakes",
+        "amount": 0.5,
+        "unit": "tsk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Tomatpuré",
+        "amount": 1,
+        "unit": "msk",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Krossade tomater",
+        "amount": 800,
+        "unit": "g",
+        "estimatedPriceSek": 20.0
+      },
+      {
+        "name": "Kikärter",
+        "amount": 1,
+        "unit": "burk",
+        "estimatedPriceSek": 11.0
+      },
+      {
+        "name": "Persilja",
+        "amount": 1,
+        "unit": "knippe",
+        "estimatedPriceSek": 12.0
+      }
+    ],
+    "instructions": [
+      "Hacka lök, paprika och vitlök. Fräs dem mjuka i oljan i 8 minuter, i en stor och vid stekpanna med lock.",
+      "Rör ner spiskummin, paprikapulver, chiliflakes och tomatpuré och fräs 1 minut. Häll av och skölj kikärterna från burken. Häll i tomaterna och kikärterna och låt sjuda 10 minuter. Smaka av med salt och peppar.",
+      "Gör 8 gropar i såsen och knäck ner ett ägg i varje. Lägg på lock och sjud på låg värme i 8–10 minuter, tills både vitan och gulan har stelnat.",
+      "Strö över hackad persilja och servera direkt."
+    ],
+    "translations": {
+      "en": {
+        "title": "Shakshuka with chickpeas",
+        "description": "Eggs cooked in a spiced tomato sauce with chickpeas.",
+        "ingredients": {
+          "Ägg": {
+            "name": "eggs",
+            "unit": ""
+          },
+          "Lök": {
+            "name": "onion",
+            "unit": ""
+          },
+          "Paprika": {
+            "name": "bell peppers",
+            "unit": ""
+          },
+          "Vitlök": {
+            "name": "garlic",
+            "unit": "cloves"
+          },
+          "Olivolja": {
+            "name": "olive oil",
+            "unit": "tbsp"
+          },
+          "Spiskummin": {
+            "name": "Cumin",
+            "unit": "tsp"
+          },
+          "Paprikapulver": {
+            "name": "Paprika powder",
+            "unit": "tsp"
+          },
+          "Chiliflakes": {
+            "name": "chilli flakes",
+            "unit": "tsp"
+          },
+          "Tomatpuré": {
+            "name": "tomato purée",
+            "unit": "tbsp"
+          },
+          "Krossade tomater": {
+            "name": "crushed tomatoes",
+            "unit": "g"
+          },
+          "Kikärter": {
+            "name": "chickpeas",
+            "unit": "tin"
+          },
+          "Persilja": {
+            "name": "parsley",
+            "unit": "bunch"
+          }
+        },
+        "instructions": [
+          "Chop the onion, peppers and garlic. Soften them in the oil for 8 minutes in a large, wide frying pan with a lid.",
+          "Stir in the cumin, paprika, chilli flakes and tomato purée and fry for 1 minute. Drain and rinse the tinned chickpeas. Add the tomatoes and chickpeas and simmer for 10 minutes. Season with salt and pepper.",
+          "Make 8 hollows in the sauce and crack an egg into each. Cover and simmer over a low heat for 8–10 minutes, until both the whites and the yolks have set.",
+          "Scatter over chopped parsley and serve straight away."
+        ]
+      }
+    }
+  },
+  {
+    "id": "r-kycklinggryta-lime",
+    "title": "Kycklinggryta med kokos och lime",
+    "description": "Snabb gryta med ingefära, chili och mycket lime.",
+    "imageColor": "#27ae60",
+    "servings": 4,
+    "timeMinutes": 35,
+    "difficulty": "lätt",
+    "cuisines": [
+      "Asiatiskt"
+    ],
+    "dietary": [
+      "glutenfritt",
+      "laktosfritt"
+    ],
+    "ingredients": [
+      {
+        "name": "Jasminris",
+        "amount": 3,
+        "unit": "dl",
+        "estimatedPriceSek": 9.0
+      },
+      {
+        "name": "Kycklinglår",
+        "amount": 600,
+        "unit": "g",
+        "estimatedPriceSek": 60.0
+      },
+      {
+        "name": "Olja",
+        "amount": 2,
+        "unit": "msk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Lök",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Vitlök",
+        "amount": 3,
+        "unit": "klyftor",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Ingefära",
+        "amount": 2,
+        "unit": "msk",
+        "estimatedPriceSek": 4.0
+      },
+      {
+        "name": "Chili",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 4.0
+      },
+      {
+        "name": "Malen koriander",
+        "amount": 1,
+        "unit": "tsk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Gurkmeja",
+        "amount": 1,
+        "unit": "tsk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Paprika",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 10.0
+      },
+      {
+        "name": "Kokosmjölk",
+        "amount": 4,
+        "unit": "dl",
+        "estimatedPriceSek": 20.0
+      },
+      {
+        "name": "Socker",
+        "amount": 1,
+        "unit": "tsk",
+        "estimatedPriceSek": 0.5
+      },
+      {
+        "name": "Lime",
+        "amount": 2,
+        "unit": "st",
+        "estimatedPriceSek": 10.0
+      },
+      {
+        "name": "Koriander",
+        "amount": 1,
+        "unit": "knippe",
+        "estimatedPriceSek": 18.0
+      }
+    ],
+    "instructions": [
+      "Koka riset enligt anvisningen på förpackningen.",
+      "Hacka lök, vitlök och chili, riv ingefäran och strimla paprikan. Skär sist de benfria kycklinglåren i bitar på en egen skärbräda. Tvätta händer, kniv och skärbräda efter den råa kycklingen.",
+      "Bryn kycklingen i oljan i en stor panna eller gryta, i två omgångar så att den får färg. Salta.",
+      "Tillsätt lök, vitlök, ingefära, chili, malen koriander och gurkmeja och fräs 2 minuter.",
+      "Häll i kokosmjölken och tillsätt paprikan och sockret. Låt sjuda 12–15 minuter. Kycklingen är klar när den är genomkokt och inte rosa inuti, minst 70 °C.",
+      "Smaka av med saften av 1 lime och salt. Toppa med hackad koriander och servera med riset och limeklyftor."
+    ],
+    "translations": {
+      "en": {
+        "title": "Chicken stew with coconut and lime",
+        "description": "A quick stew with ginger, chilli and plenty of lime.",
+        "ingredients": {
+          "Jasminris": {
+            "name": "jasmine rice",
+            "unit": "dl"
+          },
+          "Kycklinglår": {
+            "name": "Chicken thighs",
+            "unit": "g"
+          },
+          "Olja": {
+            "name": "cooking oil",
+            "unit": "tbsp"
+          },
+          "Lök": {
+            "name": "onion",
+            "unit": ""
+          },
+          "Vitlök": {
+            "name": "garlic",
+            "unit": "cloves"
+          },
+          "Ingefära": {
+            "name": "Ginger",
+            "unit": "tbsp"
+          },
+          "Chili": {
+            "name": "Chilli pepper",
+            "unit": ""
+          },
+          "Malen koriander": {
+            "name": "ground coriander",
+            "unit": "tsp"
+          },
+          "Gurkmeja": {
+            "name": "turmeric",
+            "unit": "tsp"
+          },
+          "Paprika": {
+            "name": "bell pepper",
+            "unit": ""
+          },
+          "Kokosmjölk": {
+            "name": "coconut milk",
+            "unit": "dl"
+          },
+          "Socker": {
+            "name": "sugar",
+            "unit": "tsp"
+          },
+          "Lime": {
+            "name": "limes",
+            "unit": ""
+          },
+          "Koriander": {
+            "name": "Coriander",
+            "unit": "bunch"
+          }
+        },
+        "instructions": [
+          "Cook the rice as the packet says.",
+          "Chop the onion, garlic and chilli, grate the ginger and slice the pepper. Cut the boneless chicken thighs into pieces last, on a board of its own. Wash your hands, knife and board after handling the raw chicken.",
+          "Brown the chicken in the oil in a large pan or casserole, in two batches so it colours well. Season with salt.",
+          "Add the onion, garlic, ginger, chilli, ground coriander and turmeric and fry for 2 minutes.",
+          "Pour in the coconut milk and add the pepper and sugar. Simmer for 12–15 minutes. The chicken is done when it is cooked through with no pink inside, at least 70 °C.",
+          "Season with the juice of 1 lime and salt. Top with chopped coriander and serve with the rice and lime wedges."
+        ]
+      }
+    }
+  },
+  {
+    "id": "r-ugnskyckling-rotfrukter",
+    "title": "Ugnskyckling med rotfrukter",
+    "description": "Kycklinglår, rotfrukter, vitlök och citron på samma plåt.",
+    "imageColor": "#ca6f1e",
+    "servings": 4,
+    "timeMinutes": 60,
+    "difficulty": "lätt",
+    "cuisines": [
+      "Svenskt"
+    ],
+    "dietary": [
+      "glutenfritt",
+      "laktosfritt"
+    ],
+    "ingredients": [
+      {
+        "name": "Kycklinglår",
+        "amount": 1200,
+        "unit": "g",
+        "estimatedPriceSek": 75.0
+      },
+      {
+        "name": "Potatis",
+        "amount": 800,
+        "unit": "g",
+        "estimatedPriceSek": 12.0
+      },
+      {
+        "name": "Morot",
+        "amount": 3,
+        "unit": "st",
+        "estimatedPriceSek": 6.0
+      },
+      {
+        "name": "Palsternacka",
+        "amount": 2,
+        "unit": "st",
+        "estimatedPriceSek": 10.0
+      },
+      {
+        "name": "Lök",
+        "amount": 2,
+        "unit": "st",
+        "estimatedPriceSek": 5.0
+      },
+      {
+        "name": "Vitlök",
+        "amount": 6,
+        "unit": "klyftor",
+        "estimatedPriceSek": 5.0
+      },
+      {
+        "name": "Citron",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 6.0
+      },
+      {
+        "name": "Rapsolja",
+        "amount": 3,
+        "unit": "msk",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Timjan",
+        "amount": 2,
+        "unit": "tsk",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Paprikapulver",
+        "amount": 1,
+        "unit": "tsk",
+        "estimatedPriceSek": 1.0
+      }
+    ],
+    "instructions": [
+      "Sätt ugnen på 225 °C. Skär potatis, morötter och palsternackor i 2–3 cm stora bitar och löken i klyftor.",
+      "Vänd rotfrukterna, löken och de oskalade vitlöksklyftorna med hälften av oljan, timjan och 1 tsk salt i en stor långpanna.",
+      "Gnid in kycklingen med resten av oljan, paprikapulvret, salt och peppar. Lägg den ovanpå grönsakerna med skinnsidan upp. Skölj inte kycklingen, och tvätta händer och redskap efteråt.",
+      "Stek i mitten av ugnen i 45–50 minuter. Kycklingen är klar när köttsaften är klar, köttet släpper lätt från benet och inget är rosa vid benet. Med termometer: minst 70 °C i den tjockaste delen, utan att nudda benet.",
+      "Pressa över citron och servera. Den mjuka vitlöken kan klämmas ur skalen och ätas till."
+    ],
+    "translations": {
+      "en": {
+        "title": "Oven-roasted chicken with root vegetables",
+        "description": "Chicken legs, root vegetables, garlic and lemon on one tray.",
+        "ingredients": {
+          "Kycklinglår": {
+            "name": "Chicken thighs",
+            "unit": "g"
+          },
+          "Potatis": {
+            "name": "potatoes",
+            "unit": "g"
+          },
+          "Morot": {
+            "name": "carrots",
+            "unit": ""
+          },
+          "Palsternacka": {
+            "name": "parsnips",
+            "unit": ""
+          },
+          "Lök": {
+            "name": "onions",
+            "unit": ""
+          },
+          "Vitlök": {
+            "name": "garlic",
+            "unit": "cloves"
+          },
+          "Citron": {
+            "name": "lemon",
+            "unit": ""
+          },
+          "Rapsolja": {
+            "name": "rapeseed oil",
+            "unit": "tbsp"
+          },
+          "Timjan": {
+            "name": "Thyme",
+            "unit": "tsp"
+          },
+          "Paprikapulver": {
+            "name": "Paprika powder",
+            "unit": "tsp"
+          }
+        },
+        "instructions": [
+          "Heat the oven to 225 °C. Cut the potatoes, carrots and parsnips into 2–3 cm pieces and the onions into wedges.",
+          "Toss the root vegetables, onions and unpeeled garlic cloves in a large roasting tin with half the oil, the thyme and 1 tsp salt.",
+          "Rub the chicken with the rest of the oil, the paprika, salt and pepper. Lay it on top of the vegetables, skin side up. Do not rinse the chicken, and wash your hands and utensils afterwards.",
+          "Roast in the middle of the oven for 45–50 minutes. The chicken is done when the juices run clear, the meat comes away easily from the bone and there is no pink near the bone. With a thermometer: at least 70 °C in the thickest part, not touching the bone.",
+          "Squeeze over the lemon and serve. Squeeze the soft garlic out of its skins to eat alongside."
+        ]
+      }
+    }
+  },
+  {
+    "id": "r-kycklingfajitas",
+    "title": "Kycklingfajitas",
+    "description": "Kryddig kyckling och paprika i varma tortillabröd.",
+    "imageColor": "#d68910",
+    "servings": 4,
+    "timeMinutes": 30,
+    "difficulty": "lätt",
+    "cuisines": [
+      "Mexikanskt"
+    ],
+    "dietary": [],
+    "ingredients": [
+      {
+        "name": "Kycklingfilé",
+        "amount": 500,
+        "unit": "g",
+        "estimatedPriceSek": 55.0
+      },
+      {
+        "name": "Paprika",
+        "amount": 2,
+        "unit": "st",
+        "estimatedPriceSek": 20.0
+      },
+      {
+        "name": "Rödlök",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 4.0
+      },
+      {
+        "name": "Vitlök",
+        "amount": 2,
+        "unit": "klyftor",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Olja",
+        "amount": 2,
+        "unit": "msk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Spiskummin",
+        "amount": 1,
+        "unit": "tsk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Paprikapulver",
+        "amount": 2,
+        "unit": "tsk",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Chilipulver",
+        "amount": 0.5,
+        "unit": "tsk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Oregano",
+        "amount": 1,
+        "unit": "tsk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Lime",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 5.0
+      },
+      {
+        "name": "Tortillabröd",
+        "amount": 8,
+        "unit": "st",
+        "estimatedPriceSek": 25.0
+      },
+      {
+        "name": "Gräddfil",
+        "amount": 2,
+        "unit": "dl",
+        "estimatedPriceSek": 8.0
+      }
+    ],
+    "instructions": [
+      "Strimla paprika och lök och hacka vitlöken. Skär sist kycklingen i tunna strimlor på en egen skärbräda. Tvätta händer, kniv och skärbräda efter den råa kycklingen.",
+      "Stek paprika och lök i 1 msk av oljan på hög värme i 4 minuter, tills de har fått lite färg men fortfarande är krispiga. Lägg upp dem.",
+      "Vänd kycklingen med spiskummin, paprikapulver, chilipulver, oregano och 1 tsk salt. Stek den i resten av oljan i 6–8 minuter och rör ner vitlöken de sista 2 minuterna. Kycklingen ska vara genomstekt och inte rosa inuti, minst 70 °C.",
+      "Vänd tillbaka paprika och lök och pressa över limesaft. Värm tortillabröden och servera med gräddfil."
+    ],
+    "translations": {
+      "en": {
+        "title": "Chicken fajitas",
+        "description": "Spiced chicken and peppers in warm tortillas.",
+        "ingredients": {
+          "Kycklingfilé": {
+            "name": "chicken breast",
+            "unit": "g"
+          },
+          "Paprika": {
+            "name": "bell peppers",
+            "unit": ""
+          },
+          "Rödlök": {
+            "name": "red onion",
+            "unit": ""
+          },
+          "Vitlök": {
+            "name": "garlic",
+            "unit": "cloves"
+          },
+          "Olja": {
+            "name": "cooking oil",
+            "unit": "tbsp"
+          },
+          "Spiskummin": {
+            "name": "Cumin",
+            "unit": "tsp"
+          },
+          "Paprikapulver": {
+            "name": "Paprika powder",
+            "unit": "tsp"
+          },
+          "Chilipulver": {
+            "name": "chilli powder",
+            "unit": "tsp"
+          },
+          "Oregano": {
+            "name": "Oregano",
+            "unit": "tsp"
+          },
+          "Lime": {
+            "name": "lime",
+            "unit": ""
+          },
+          "Tortillabröd": {
+            "name": "wheat tortillas",
+            "unit": ""
+          },
+          "Gräddfil": {
+            "name": "soured cream",
+            "unit": "dl"
+          }
+        },
+        "instructions": [
+          "Slice the peppers and onion and chop the garlic. Cut the chicken into thin strips last, on a board of its own. Wash your hands, knife and board after handling the raw chicken.",
+          "Fry the peppers and onion in 1 tbsp of the oil over a high heat for 4 minutes, until lightly browned but still crisp. Set aside.",
+          "Toss the chicken with the cumin, paprika, chilli powder, oregano and 1 tsp salt. Fry it in the rest of the oil for 6–8 minutes, adding the garlic for the last 2 minutes. The chicken must be cooked through with no pink inside, at least 70 °C.",
+          "Return the peppers and onion to the pan and squeeze over lime juice. Warm the tortillas and serve with soured cream."
+        ]
+      }
+    }
+  },
+  {
+    "id": "r-kottfarssas",
+    "title": "Spaghetti och köttfärssås",
+    "description": "Vardagsfavoriten med morot i såsen, som får sjuda tills den blir mustig.",
+    "imageColor": "#943126",
+    "servings": 4,
+    "timeMinutes": 45,
+    "difficulty": "lätt",
+    "cuisines": [
+      "Italienskt"
+    ],
+    "dietary": [
+      "laktosfritt"
+    ],
+    "ingredients": [
+      {
+        "name": "Köttfärs",
+        "amount": 500,
+        "unit": "g",
+        "estimatedPriceSek": 50.0
+      },
+      {
+        "name": "Spaghetti",
+        "amount": 400,
+        "unit": "g",
+        "estimatedPriceSek": 12.0
+      },
+      {
+        "name": "Lök",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Morot",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Vitlök",
+        "amount": 3,
+        "unit": "klyftor",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Olja",
+        "amount": 1,
+        "unit": "msk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Tomatpuré",
+        "amount": 2,
+        "unit": "msk",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Krossade tomater",
+        "amount": 800,
+        "unit": "g",
+        "estimatedPriceSek": 20.0
+      },
+      {
+        "name": "Oregano",
+        "amount": 1,
+        "unit": "tsk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Basilika",
+        "amount": 1,
+        "unit": "tsk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Lagerblad",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Balsamvinäger",
+        "amount": 1,
+        "unit": "msk",
+        "estimatedPriceSek": 2.0
+      }
+    ],
+    "instructions": [
+      "Hacka lök och vitlök och riv moroten.",
+      "Hetta upp oljan i en stor kastrull och bryn färsen på hög värme. Dela upp den väl och stek tills den har fått färg och inte är rosa någonstans.",
+      "Sänk värmen. Tillsätt lök, vitlök och morot och fräs 3 minuter. Rör ner tomatpurén och fräs 1 minut till.",
+      "Tillsätt tomaterna, oregano, torkad basilika, lagerblad, 1 tsk salt och 1 dl vatten. Låt sjuda under lock i minst 20 minuter, gärna 30. Rör då och då.",
+      "Koka spaghettin enligt anvisningen på förpackningen under tiden. Ta upp lagerbladet, smaka av såsen med balsamvinäger, salt och peppar och servera med spaghettin."
+    ],
+    "translations": {
+      "en": {
+        "title": "Spaghetti with meat sauce",
+        "description": "The weeknight favourite, with carrot in the sauce, simmered until rich.",
+        "ingredients": {
+          "Köttfärs": {
+            "name": "mince",
+            "unit": "g"
+          },
+          "Spaghetti": {
+            "name": "spaghetti",
+            "unit": "g"
+          },
+          "Lök": {
+            "name": "onion",
+            "unit": ""
+          },
+          "Morot": {
+            "name": "carrot",
+            "unit": ""
+          },
+          "Vitlök": {
+            "name": "garlic",
+            "unit": "cloves"
+          },
+          "Olja": {
+            "name": "cooking oil",
+            "unit": "tbsp"
+          },
+          "Tomatpuré": {
+            "name": "tomato purée",
+            "unit": "tbsp"
+          },
+          "Krossade tomater": {
+            "name": "crushed tomatoes",
+            "unit": "g"
+          },
+          "Oregano": {
+            "name": "Oregano",
+            "unit": "tsp"
+          },
+          "Basilika": {
+            "name": "Basil",
+            "unit": "tsp"
+          },
+          "Lagerblad": {
+            "name": "bay leaf",
+            "unit": ""
+          },
+          "Balsamvinäger": {
+            "name": "balsamic vinegar",
+            "unit": "tbsp"
+          }
+        },
+        "instructions": [
+          "Chop the onion and garlic and grate the carrot.",
+          "Heat the oil in a large saucepan and brown the mince over a high heat. Break it up well and fry until browned with no pink left anywhere.",
+          "Lower the heat. Add the onion, garlic and carrot and fry for 3 minutes. Stir in the tomato purée and fry for 1 more minute.",
+          "Add the tomatoes, oregano, dried basil, bay leaf, 1 tsp salt and 1 dl water. Simmer with a lid on for at least 20 minutes, 30 if you can. Stir now and then.",
+          "Cook the spaghetti as the packet says in the meantime. Take out the bay leaf, season the sauce with the balsamic vinegar, salt and pepper, and serve with the spaghetti."
+        ]
+      }
+    }
+  },
+  {
+    "id": "r-chili-con-carne",
+    "title": "Chili con carne",
+    "description": "Mustig gryta med färs och bönor, som gärna får sjuda länge.",
+    "imageColor": "#7b241c",
+    "servings": 4,
+    "timeMinutes": 45,
+    "difficulty": "lätt",
+    "cuisines": [
+      "Mexikanskt"
+    ],
+    "dietary": [
+      "glutenfritt",
+      "laktosfritt"
+    ],
+    "ingredients": [
+      {
+        "name": "Köttfärs",
+        "amount": 500,
+        "unit": "g",
+        "estimatedPriceSek": 50.0
+      },
+      {
+        "name": "Ris",
+        "amount": 3,
+        "unit": "dl",
+        "estimatedPriceSek": 6.0
+      },
+      {
+        "name": "Lök",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Vitlök",
+        "amount": 3,
+        "unit": "klyftor",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Paprika",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 10.0
+      },
+      {
+        "name": "Olja",
+        "amount": 1,
+        "unit": "msk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Chilipulver",
+        "amount": 1,
+        "unit": "tsk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Spiskummin",
+        "amount": 2,
+        "unit": "tsk",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Paprikapulver",
+        "amount": 1,
+        "unit": "msk",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Oregano",
+        "amount": 1,
+        "unit": "tsk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Kakao",
+        "amount": 1,
+        "unit": "msk",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Tomatpuré",
+        "amount": 2,
+        "unit": "msk",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Krossade tomater",
+        "amount": 800,
+        "unit": "g",
+        "estimatedPriceSek": 20.0
+      },
+      {
+        "name": "Kidneybönor",
+        "amount": 2,
+        "unit": "burk",
+        "estimatedPriceSek": 22.0
+      }
+    ],
+    "instructions": [
+      "Hacka lök, vitlök och paprika.",
+      "Bryn färsen i oljan i en stor gryta på hög värme. Dela upp den väl och stek tills den har fått färg och inte är rosa någonstans.",
+      "Tillsätt lök, vitlök och paprika och fräs 3 minuter. Rör ner chilipulver, spiskummin, paprikapulver (gärna rökt), oregano, kakao och tomatpuré och fräs 1 minut till.",
+      "Häll av och skölj bönorna från burkarna. Det ska vara kokta bönor på burk: torkade kidneybönor måste blötläggas och koka länge först. Häll i tomaterna, bönorna, 1 dl vatten och 1 tsk salt. Låt sjuda under lock i 20 minuter och rör då och då.",
+      "Koka riset enligt anvisningen på förpackningen under tiden. Smaka av grytan med salt, och med mer chilipulver om du vill ha den starkare.",
+      "Spara rester: kyl in grytan och riset inom 2 timmar och värm tills allt är rykande hett."
+    ],
+    "translations": {
+      "en": {
+        "title": "Chilli con carne",
+        "description": "A rich stew of mince and beans that is happy to simmer for a while.",
+        "ingredients": {
+          "Köttfärs": {
+            "name": "mince",
+            "unit": "g"
+          },
+          "Ris": {
+            "name": "rice",
+            "unit": "dl"
+          },
+          "Lök": {
+            "name": "onion",
+            "unit": ""
+          },
+          "Vitlök": {
+            "name": "garlic",
+            "unit": "cloves"
+          },
+          "Paprika": {
+            "name": "bell pepper",
+            "unit": ""
+          },
+          "Olja": {
+            "name": "cooking oil",
+            "unit": "tbsp"
+          },
+          "Chilipulver": {
+            "name": "chilli powder",
+            "unit": "tsp"
+          },
+          "Spiskummin": {
+            "name": "Cumin",
+            "unit": "tsp"
+          },
+          "Paprikapulver": {
+            "name": "Paprika powder",
+            "unit": "tbsp"
+          },
+          "Oregano": {
+            "name": "Oregano",
+            "unit": "tsp"
+          },
+          "Kakao": {
+            "name": "cocoa powder",
+            "unit": "tbsp"
+          },
+          "Tomatpuré": {
+            "name": "tomato purée",
+            "unit": "tbsp"
+          },
+          "Krossade tomater": {
+            "name": "crushed tomatoes",
+            "unit": "g"
+          },
+          "Kidneybönor": {
+            "name": "kidney beans",
+            "unit": "tins"
+          }
+        },
+        "instructions": [
+          "Chop the onion, garlic and pepper.",
+          "Brown the mince in the oil in a large casserole over a high heat. Break it up well and fry until browned with no pink left anywhere.",
+          "Add the onion, garlic and pepper and fry for 3 minutes. Stir in the chilli powder, cumin, paprika (smoked if you have it), oregano, cocoa and tomato purée and fry for 1 more minute.",
+          "Drain and rinse the beans. They must be cooked beans from a tin: dried kidney beans need soaking and long boiling first. Add the tomatoes, beans, 1 dl water and 1 tsp salt. Simmer with a lid on for 20 minutes, stirring now and then.",
+          "Cook the rice as the packet says in the meantime. Season the stew with salt, and with more chilli powder if you like it hotter.",
+          "To keep leftovers: chill the stew and rice within 2 hours and reheat until everything is steaming hot."
+        ]
+      }
+    }
+  },
+  {
+    "id": "r-pannbiff",
+    "title": "Pannbiff med lök och kokt potatis",
+    "description": "Klassisk husmanskost med stekt lök och en enkel sky från pannan.",
+    "imageColor": "#6c3f1d",
+    "servings": 4,
+    "timeMinutes": 40,
+    "difficulty": "medel",
+    "cuisines": [
+      "Svenskt"
+    ],
+    "dietary": [
+      "glutenfritt",
+      "laktosfritt"
+    ],
+    "ingredients": [
+      {
+        "name": "Köttfärs",
+        "amount": 500,
+        "unit": "g",
+        "estimatedPriceSek": 50.0
+      },
+      {
+        "name": "Potatis",
+        "amount": 1,
+        "unit": "kg",
+        "estimatedPriceSek": 14.0
+      },
+      {
+        "name": "Lök",
+        "amount": 3,
+        "unit": "st",
+        "estimatedPriceSek": 8.0
+      },
+      {
+        "name": "Potatismjöl",
+        "amount": 1,
+        "unit": "msk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Kryddpeppar",
+        "amount": 0.5,
+        "unit": "tsk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Olja",
+        "amount": 3,
+        "unit": "msk",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Lingonsylt",
+        "amount": 4,
+        "unit": "msk",
+        "estimatedPriceSek": 6.0
+      }
+    ],
+    "instructions": [
+      "Skala potatisen och koka den mjuk i saltat vatten, cirka 20 minuter.",
+      "Skiva 2 av lökarna och stek dem mjuka och gyllene i 1 msk av oljan på medelvärme, cirka 10 minuter. Lägg upp dem.",
+      "Riv den sista löken fint. Rör ut potatismjölet i 1 dl vatten och blanda det med färsen, den rivna löken, kryddpeppar, 1 tsk salt och peppar. Forma 8 biffar, cirka 1½ cm tjocka. Tvätta händerna efteråt.",
+      "Stek biffarna i resten av oljan på medelvärme, 4–5 minuter per sida, i omgångar om pannan blir full. De är klara när de är genomstekta och inte rosa inuti, minst 70 °C.",
+      "Lägg upp biffarna. Häll 1½ dl vatten i pannan och låt koka ihop i 2 minuter medan du skrapar loss stekresterna. Smaka av skyn med salt och peppar.",
+      "Servera biffarna med den stekta löken, skyn, potatisen och lingonsylt."
+    ],
+    "translations": {
+      "en": {
+        "title": "Swedish mince patties with fried onions and potatoes",
+        "description": "Classic Swedish home cooking, with fried onions and the juices from the pan.",
+        "ingredients": {
+          "Köttfärs": {
+            "name": "mince",
+            "unit": "g"
+          },
+          "Potatis": {
+            "name": "potatoes",
+            "unit": "kg"
+          },
+          "Lök": {
+            "name": "onions",
+            "unit": ""
+          },
+          "Potatismjöl": {
+            "name": "potato starch",
+            "unit": "tbsp"
+          },
+          "Kryddpeppar": {
+            "name": "Allspice",
+            "unit": "tsp"
+          },
+          "Olja": {
+            "name": "cooking oil",
+            "unit": "tbsp"
+          },
+          "Lingonsylt": {
+            "name": "lingonsylt (lingonberry jam)",
+            "unit": "tbsp"
+          }
+        },
+        "instructions": [
+          "Peel the potatoes and boil them in salted water until soft, about 20 minutes.",
+          "Slice 2 of the onions and fry them in 1 tbsp of the oil over a medium heat until soft and golden, about 10 minutes. Set aside.",
+          "Finely grate the last onion. Stir the potato starch into 1 dl water and mix it with the mince, grated onion, allspice, 1 tsp salt and pepper. Shape into 8 patties about 1½ cm thick. Wash your hands afterwards.",
+          "Fry the patties in the rest of the oil over a medium heat for 4–5 minutes a side, in batches if the pan gets full. They are done when cooked through with no pink inside, at least 70 °C.",
+          "Lift out the patties. Pour 1½ dl water into the pan and let it bubble for 2 minutes while you scrape up the browned bits. Season the pan juices with salt and pepper.",
+          "Serve the patties with the fried onions, pan juices, potatoes and lingonsylt."
+        ]
+      }
+    }
+  },
+  {
+    "id": "r-torsk-tomatsas",
+    "title": "Torsk i tomatsås med oliver och kapris",
+    "description": "Fisken får sjuda klart direkt i såsen.",
+    "imageColor": "#cb4335",
+    "servings": 4,
+    "timeMinutes": 30,
+    "difficulty": "lätt",
+    "cuisines": [
+      "Italienskt"
+    ],
+    "dietary": [
+      "glutenfritt",
+      "laktosfritt"
+    ],
+    "ingredients": [
+      {
+        "name": "Torskfilé",
+        "amount": 600,
+        "unit": "g",
+        "estimatedPriceSek": 85.0
+      },
+      {
+        "name": "Ris",
+        "amount": 3,
+        "unit": "dl",
+        "estimatedPriceSek": 6.0
+      },
+      {
+        "name": "Lök",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Vitlök",
+        "amount": 3,
+        "unit": "klyftor",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Olivolja",
+        "amount": 2,
+        "unit": "msk",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Chiliflakes",
+        "amount": 0.5,
+        "unit": "tsk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Krossade tomater",
+        "amount": 800,
+        "unit": "g",
+        "estimatedPriceSek": 20.0
+      },
+      {
+        "name": "Svarta oliver",
+        "amount": 1,
+        "unit": "dl",
+        "estimatedPriceSek": 12.0
+      },
+      {
+        "name": "Kapris",
+        "amount": 2,
+        "unit": "msk",
+        "estimatedPriceSek": 6.0
+      },
+      {
+        "name": "Citron",
+        "amount": 0.5,
+        "unit": "st",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Persilja",
+        "amount": 1,
+        "unit": "knippe",
+        "estimatedPriceSek": 12.0
+      }
+    ],
+    "instructions": [
+      "Koka riset enligt anvisningen på förpackningen.",
+      "Hacka lök och vitlök och fräs dem mjuka i oljan med chiliflakes i 5 minuter. Häll i tomaterna och ½ tsk salt och låt sjuda 10 minuter.",
+      "Skär torsken i portionsbitar, salta och lägg ner dem i såsen. Fryst fisk ska vara helt tinad först. Strö över oliver och kapris.",
+      "Sjud under lock på låg värme i 8–10 minuter, tills fisken är vit rakt igenom och lätt delar sig i flagor.",
+      "Pressa över citron och strö över hackad persilja. Servera med riset."
+    ],
+    "translations": {
+      "en": {
+        "title": "Cod in tomato sauce with olives and capers",
+        "description": "The fish cooks gently right in the sauce.",
+        "ingredients": {
+          "Torskfilé": {
+            "name": "cod fillet",
+            "unit": "g"
+          },
+          "Ris": {
+            "name": "rice",
+            "unit": "dl"
+          },
+          "Lök": {
+            "name": "onion",
+            "unit": ""
+          },
+          "Vitlök": {
+            "name": "garlic",
+            "unit": "cloves"
+          },
+          "Olivolja": {
+            "name": "olive oil",
+            "unit": "tbsp"
+          },
+          "Chiliflakes": {
+            "name": "chilli flakes",
+            "unit": "tsp"
+          },
+          "Krossade tomater": {
+            "name": "crushed tomatoes",
+            "unit": "g"
+          },
+          "Svarta oliver": {
+            "name": "black olives",
+            "unit": "dl"
+          },
+          "Kapris": {
+            "name": "capers",
+            "unit": "tbsp"
+          },
+          "Citron": {
+            "name": "lemon",
+            "unit": ""
+          },
+          "Persilja": {
+            "name": "parsley",
+            "unit": "bunch"
+          }
+        },
+        "instructions": [
+          "Cook the rice as the packet says.",
+          "Chop the onion and garlic and soften them in the oil with the chilli flakes for 5 minutes. Add the tomatoes and ½ tsp salt and simmer for 10 minutes.",
+          "Cut the cod into portions, salt it and nestle the pieces into the sauce. Frozen fish must be fully thawed first. Scatter over the olives and capers.",
+          "Simmer with the lid on over a low heat for 8–10 minutes, until the fish is opaque all the way through and flakes easily.",
+          "Squeeze over the lemon and scatter with chopped parsley. Serve with the rice."
+        ]
+      }
+    }
+  },
+  {
+    "id": "r-sej-citron",
+    "title": "Ugnsbakad sej med ärtor och krossad potatis",
+    "description": "Lätt fiskmiddag med citron, dill och kapris.",
+    "imageColor": "#2874a6",
+    "servings": 4,
+    "timeMinutes": 40,
+    "difficulty": "lätt",
+    "cuisines": [
+      "Svenskt"
+    ],
+    "dietary": [
+      "glutenfritt",
+      "laktosfritt"
+    ],
+    "ingredients": [
+      {
+        "name": "Sej",
+        "amount": 600,
+        "unit": "g",
+        "estimatedPriceSek": 55.0
+      },
+      {
+        "name": "Potatis",
+        "amount": 1,
+        "unit": "kg",
+        "estimatedPriceSek": 14.0
+      },
+      {
+        "name": "Rapsolja",
+        "amount": 5,
+        "unit": "msk",
+        "estimatedPriceSek": 4.0
+      },
+      {
+        "name": "Citron",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 6.0
+      },
+      {
+        "name": "Dill",
+        "amount": 1,
+        "unit": "knippe",
+        "estimatedPriceSek": 15.0
+      },
+      {
+        "name": "Kapris",
+        "amount": 2,
+        "unit": "msk",
+        "estimatedPriceSek": 6.0
+      },
+      {
+        "name": "Ärtor",
+        "amount": 300,
+        "unit": "g",
+        "estimatedPriceSek": 10.0
+      }
+    ],
+    "instructions": [
+      "Sätt ugnen på 200 °C. Koka potatisen mjuk i saltat vatten, cirka 20 minuter.",
+      "Pensla en ugnsform med 1 msk av oljan. Lägg i sejfiléerna, salta och peppra och lägg skivor av en halv citron ovanpå. Fryst fisk ska vara helt tinad först.",
+      "Ugnsbaka i 15–20 minuter, tills fisken är vit rakt igenom och lätt delar sig i flagor.",
+      "Koka ärtorna i 2–3 minuter, tills de är heta rakt igenom. Blanda resten av oljan med hackad dill, hackad kapris och saften av den andra citronhalvan.",
+      "Häll av potatisen och krossa den lätt med en gaffel. Servera fisken med potatisen och ärtorna, och ringla dilloljan över."
+    ],
+    "translations": {
+      "en": {
+        "title": "Baked saithe with peas and crushed potatoes",
+        "description": "A light fish dinner with lemon, dill and capers.",
+        "ingredients": {
+          "Sej": {
+            "name": "Saithe",
+            "unit": "g"
+          },
+          "Potatis": {
+            "name": "potatoes",
+            "unit": "kg"
+          },
+          "Rapsolja": {
+            "name": "rapeseed oil",
+            "unit": "tbsp"
+          },
+          "Citron": {
+            "name": "lemon",
+            "unit": ""
+          },
+          "Dill": {
+            "name": "dill",
+            "unit": "bunch"
+          },
+          "Kapris": {
+            "name": "capers",
+            "unit": "tbsp"
+          },
+          "Ärtor": {
+            "name": "peas",
+            "unit": "g"
+          }
+        },
+        "instructions": [
+          "Heat the oven to 200 °C. Boil the potatoes in salted water until soft, about 20 minutes.",
+          "Brush an ovenproof dish with 1 tbsp of the oil. Put in the saithe fillets, season with salt and pepper, and lay slices from half the lemon on top. Frozen fish must be fully thawed first.",
+          "Bake for 15–20 minutes, until the fish is opaque all the way through and flakes easily.",
+          "Boil the peas for 2–3 minutes until hot all the way through. Mix the rest of the oil with chopped dill, chopped capers and the juice of the other lemon half.",
+          "Drain the potatoes and lightly crush them with a fork. Serve the fish with the potatoes and peas, and drizzle over the dill oil."
+        ]
+      }
+    }
+  },
+  {
+    "id": "r-stekt-ris-agg",
+    "title": "Stekt ris med ägg och grönsaker",
+    "description": "Perfekt för grönsaker som måste gå åt, och för gårdagens ris.",
+    "imageColor": "#b7950b",
+    "servings": 4,
+    "timeMinutes": 35,
+    "difficulty": "lätt",
+    "cuisines": [
+      "Asiatiskt"
+    ],
+    "dietary": [
+      "vegetariskt",
+      "glutenfritt",
+      "laktosfritt"
+    ],
+    "ingredients": [
+      {
+        "name": "Jasminris",
+        "amount": 3,
+        "unit": "dl",
+        "estimatedPriceSek": 9.0
+      },
+      {
+        "name": "Ägg",
+        "amount": 4,
+        "unit": "st",
+        "estimatedPriceSek": 11.0
+      },
+      {
+        "name": "Ärtor",
+        "amount": 200,
+        "unit": "g",
+        "estimatedPriceSek": 7.0
+      },
+      {
+        "name": "Morot",
+        "amount": 2,
+        "unit": "st",
+        "estimatedPriceSek": 4.0
+      },
+      {
+        "name": "Salladslök",
+        "amount": 3,
+        "unit": "st",
+        "estimatedPriceSek": 9.0
+      },
+      {
+        "name": "Vitlök",
+        "amount": 3,
+        "unit": "klyftor",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Ingefära",
+        "amount": 1,
+        "unit": "msk",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Olja",
+        "amount": 3,
+        "unit": "msk",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Sesamolja",
+        "amount": 1,
+        "unit": "msk",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Chiliflakes",
+        "amount": 0.5,
+        "unit": "tsk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Lime",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 5.0
+      }
+    ],
+    "instructions": [
+      "Koka riset enligt anvisningen på förpackningen. Bred ut det på ett fat så att det svalnar och torkar lite, och använd det inom en timme. Kokt ris från dagen innan som har stått i kylen fungerar ännu bättre.",
+      "Vispa äggen med en nypa salt. Stek dem i 1 msk av oljan i en stor stekpanna eller wok tills de har stelnat helt och lägg dem åt sidan.",
+      "Fräs tärnad morot, hackad vitlök och riven ingefära i resten av oljan i 3 minuter. Tillsätt ärtorna och riset och stek på hög värme i 5–6 minuter, tills allt är rykande hett. Rör ofta.",
+      "Vänd ner äggen, strimlad salladslök, sesamolja och chiliflakes. Smaka av med 1 tsk salt, gärna vitpeppar och limesaft."
+    ],
+    "translations": {
+      "en": {
+        "title": "Egg fried rice with vegetables",
+        "description": "Ideal for using up vegetables, and yesterday's rice.",
+        "ingredients": {
+          "Jasminris": {
+            "name": "jasmine rice",
+            "unit": "dl"
+          },
+          "Ägg": {
+            "name": "eggs",
+            "unit": ""
+          },
+          "Ärtor": {
+            "name": "peas",
+            "unit": "g"
+          },
+          "Morot": {
+            "name": "carrots",
+            "unit": ""
+          },
+          "Salladslök": {
+            "name": "spring onions",
+            "unit": ""
+          },
+          "Vitlök": {
+            "name": "garlic",
+            "unit": "cloves"
+          },
+          "Ingefära": {
+            "name": "Ginger",
+            "unit": "tbsp"
+          },
+          "Olja": {
+            "name": "cooking oil",
+            "unit": "tbsp"
+          },
+          "Sesamolja": {
+            "name": "sesame oil",
+            "unit": "tbsp"
+          },
+          "Chiliflakes": {
+            "name": "chilli flakes",
+            "unit": "tsp"
+          },
+          "Lime": {
+            "name": "lime",
+            "unit": ""
+          }
+        },
+        "instructions": [
+          "Cook the rice as the packet says. Spread it on a plate so it cools and dries a little, and use it within an hour. Cooked rice from the day before that has been kept in the fridge works even better.",
+          "Beat the eggs with a pinch of salt. Scramble them in 1 tbsp of the oil in a large frying pan or wok until fully set, then set aside.",
+          "Fry the diced carrots, chopped garlic and grated ginger in the rest of the oil for 3 minutes. Add the peas and rice and fry over a high heat for 5–6 minutes until everything is steaming hot. Stir often.",
+          "Fold in the eggs, sliced spring onions, sesame oil and chilli flakes. Season with 1 tsp salt, white pepper if you have it, and lime juice."
+        ]
+      }
+    }
+  },
+  {
+    "id": "r-potatis-purjosoppa",
+    "title": "Potatis- och purjolökssoppa",
+    "description": "Len och mättande soppa, krämig av vita bönor.",
+    "imageColor": "#58d68d",
+    "servings": 4,
+    "timeMinutes": 40,
+    "difficulty": "lätt",
+    "cuisines": [
+      "Svenskt"
+    ],
+    "dietary": [
+      "veganskt",
+      "glutenfritt",
+      "laktosfritt"
+    ],
+    "ingredients": [
+      {
+        "name": "Potatis",
+        "amount": 700,
+        "unit": "g",
+        "estimatedPriceSek": 11.0
+      },
+      {
+        "name": "Purjolök",
+        "amount": 2,
+        "unit": "st",
+        "estimatedPriceSek": 24.0
+      },
+      {
+        "name": "Lök",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Vitlök",
+        "amount": 2,
+        "unit": "klyftor",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Vita bönor",
+        "amount": 1,
+        "unit": "burk",
+        "estimatedPriceSek": 11.0
+      },
+      {
+        "name": "Rapsolja",
+        "amount": 3,
+        "unit": "msk",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Timjan",
+        "amount": 1,
+        "unit": "tsk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Lagerblad",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Vinäger",
+        "amount": 1,
+        "unit": "tsk",
+        "estimatedPriceSek": 0.5
+      },
+      {
+        "name": "Gräslök",
+        "amount": 1,
+        "unit": "knippe",
+        "estimatedPriceSek": 15.0
+      }
+    ],
+    "instructions": [
+      "Dela purjolöken på längden, skölj bort all jord mellan lagren och skiva den. Hacka lök och vitlök och skär potatisen i bitar.",
+      "Fräs lök, vitlök och purjolök i 2 msk av oljan i en stor kastrull i 5 minuter, utan att de tar färg.",
+      "Häll av och skölj bönorna från burken. Tillsätt potatis, bönor, 1 liter vatten, timjan, lagerblad och 1½ tsk salt. Koka under lock i 20 minuter, tills potatisen är helt mjuk.",
+      "Ta upp lagerbladet och mixa soppan slät. Mixa kort, annars blir potatisen seg. Smaka av med vinäger, salt och peppar.",
+      "Toppa med hackad gräslök och en skvätt av resten av oljan."
+    ],
+    "translations": {
+      "en": {
+        "title": "Potato and leek soup",
+        "description": "A smooth, filling soup made creamy with white beans.",
+        "ingredients": {
+          "Potatis": {
+            "name": "potatoes",
+            "unit": "g"
+          },
+          "Purjolök": {
+            "name": "leeks",
+            "unit": ""
+          },
+          "Lök": {
+            "name": "onion",
+            "unit": ""
+          },
+          "Vitlök": {
+            "name": "garlic",
+            "unit": "cloves"
+          },
+          "Vita bönor": {
+            "name": "white beans",
+            "unit": "tin"
+          },
+          "Rapsolja": {
+            "name": "rapeseed oil",
+            "unit": "tbsp"
+          },
+          "Timjan": {
+            "name": "Thyme",
+            "unit": "tsp"
+          },
+          "Lagerblad": {
+            "name": "bay leaf",
+            "unit": ""
+          },
+          "Vinäger": {
+            "name": "Wine vinegar",
+            "unit": "tsp"
+          },
+          "Gräslök": {
+            "name": "chives",
+            "unit": "bunch"
+          }
+        },
+        "instructions": [
+          "Halve the leeks lengthways, rinse out any soil between the layers and slice them. Chop the onion and garlic and cut the potatoes into pieces.",
+          "Fry the onion, garlic and leeks in 2 tbsp of the oil in a large saucepan for 5 minutes without browning.",
+          "Drain and rinse the tinned beans. Add the potatoes, beans, 1 litre of water, the thyme, bay leaf and 1½ tsp salt. Cover and boil for 20 minutes until the potatoes are completely soft.",
+          "Take out the bay leaf and blend the soup until smooth. Blend briefly, or the potatoes turn gluey. Season with the vinegar, salt and pepper.",
+          "Top with chopped chives and a drizzle of the rest of the oil."
+        ]
+      }
+    }
+  },
+  {
+    "id": "r-morotssoppa",
+    "title": "Morotssoppa med ingefära",
+    "description": "Värmande soppa med kokos och lime, och röda linser som gör den mättande.",
+    "imageColor": "#e67e22",
+    "servings": 4,
+    "timeMinutes": 35,
+    "difficulty": "lätt",
+    "cuisines": [
+      "Asiatiskt"
+    ],
+    "dietary": [
+      "veganskt",
+      "glutenfritt",
+      "laktosfritt"
+    ],
+    "ingredients": [
+      {
+        "name": "Morot",
+        "amount": 800,
+        "unit": "g",
+        "estimatedPriceSek": 12.0
+      },
+      {
+        "name": "Linser",
+        "amount": 1.5,
+        "unit": "dl",
+        "estimatedPriceSek": 6.0
+      },
+      {
+        "name": "Lök",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Vitlök",
+        "amount": 2,
+        "unit": "klyftor",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Ingefära",
+        "amount": 2,
+        "unit": "msk",
+        "estimatedPriceSek": 4.0
+      },
+      {
+        "name": "Olja",
+        "amount": 1,
+        "unit": "msk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Malen koriander",
+        "amount": 1,
+        "unit": "tsk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Chiliflakes",
+        "amount": 0.5,
+        "unit": "tsk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Kokosmjölk",
+        "amount": 4,
+        "unit": "dl",
+        "estimatedPriceSek": 20.0
+      },
+      {
+        "name": "Lime",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 5.0
+      },
+      {
+        "name": "Pumpafrön",
+        "amount": 0.5,
+        "unit": "dl",
+        "estimatedPriceSek": 8.0
+      }
+    ],
+    "instructions": [
+      "Skiva morötterna, hacka lök och vitlök och riv ingefäran. Fräs dem i oljan med malen koriander och chiliflakes i en stor kastrull i 3 minuter.",
+      "Skölj de röda linserna och tillsätt dem med 9 dl vatten och 1½ tsk salt. Koka under lock i 20 minuter, tills morötterna och linserna är helt mjuka.",
+      "Häll i kokosmjölken och mixa soppan slät. Värm upp den igen och smaka av med limesaft, salt och peppar.",
+      "Rosta pumpafröna i en torr panna tills de börjar poppa, och strö över."
+    ],
+    "translations": {
+      "en": {
+        "title": "Carrot and ginger soup",
+        "description": "A warming soup with coconut and lime, and red lentils to make it filling.",
+        "ingredients": {
+          "Morot": {
+            "name": "carrots",
+            "unit": "g"
+          },
+          "Linser": {
+            "name": "Lentils",
+            "unit": "dl"
+          },
+          "Lök": {
+            "name": "onion",
+            "unit": ""
+          },
+          "Vitlök": {
+            "name": "garlic",
+            "unit": "cloves"
+          },
+          "Ingefära": {
+            "name": "Ginger",
+            "unit": "tbsp"
+          },
+          "Olja": {
+            "name": "cooking oil",
+            "unit": "tbsp"
+          },
+          "Malen koriander": {
+            "name": "ground coriander",
+            "unit": "tsp"
+          },
+          "Chiliflakes": {
+            "name": "chilli flakes",
+            "unit": "tsp"
+          },
+          "Kokosmjölk": {
+            "name": "coconut milk",
+            "unit": "dl"
+          },
+          "Lime": {
+            "name": "lime",
+            "unit": ""
+          },
+          "Pumpafrön": {
+            "name": "pumpkin seeds",
+            "unit": "dl"
+          }
+        },
+        "instructions": [
+          "Slice the carrots, chop the onion and garlic and grate the ginger. Fry them in the oil with the ground coriander and chilli flakes in a large saucepan for 3 minutes.",
+          "Rinse the red lentils and add them with 9 dl water and 1½ tsp salt. Cover and boil for 20 minutes until the carrots and lentils are completely soft.",
+          "Pour in the coconut milk and blend the soup until smooth. Heat it through again and season with lime juice, salt and pepper.",
+          "Toast the pumpkin seeds in a dry pan until they start to pop, and scatter over."
+        ]
+      }
+    }
+  },
+  {
+    "id": "r-raraka-bonor",
+    "title": "Rårakor med rökiga vita bönor och lingonsylt",
+    "description": "Frasiga kakor av riven potatis, med rökiga bönor och lingonsylt.",
+    "imageColor": "#d4ac0d",
+    "servings": 4,
+    "timeMinutes": 50,
+    "difficulty": "medel",
+    "cuisines": [
+      "Svenskt"
+    ],
+    "dietary": [
+      "veganskt",
+      "glutenfritt",
+      "laktosfritt"
+    ],
+    "ingredients": [
+      {
+        "name": "Potatis",
+        "amount": 1,
+        "unit": "kg",
+        "estimatedPriceSek": 14.0
+      },
+      {
+        "name": "Potatismjöl",
+        "amount": 1,
+        "unit": "msk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Olja",
+        "amount": 6,
+        "unit": "msk",
+        "estimatedPriceSek": 4.0
+      },
+      {
+        "name": "Vita bönor",
+        "amount": 2,
+        "unit": "burk",
+        "estimatedPriceSek": 22.0
+      },
+      {
+        "name": "Rödlök",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 4.0
+      },
+      {
+        "name": "Paprikapulver",
+        "amount": 2,
+        "unit": "tsk",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Äppelcidervinäger",
+        "amount": 1,
+        "unit": "msk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Persilja",
+        "amount": 1,
+        "unit": "knippe",
+        "estimatedPriceSek": 12.0
+      },
+      {
+        "name": "Lingonsylt",
+        "amount": 4,
+        "unit": "msk",
+        "estimatedPriceSek": 6.0
+      }
+    ],
+    "instructions": [
+      "Sätt ugnen på 100 °C, så att du kan hålla rårakorna varma.",
+      "Häll av och skölj bönorna från burkarna och skär rödlöken i tunna klyftor. Fräs löken i 1 msk av oljan i en kastrull i 3 minuter. Tillsätt bönor, rökt paprikapulver, vinäger, 1 dl vatten och ½ tsk salt och låt puttra på låg värme i 5 minuter. Ställ åt sidan.",
+      "Skala och grovriv potatisen, gärna en mjölig sort. Krama ur så mycket vätska som möjligt i en ren kökshandduk. Blanda genast potatisen med potatismjölet och 1 tsk salt, innan den hinner mörkna.",
+      "Hetta upp 2 msk av oljan i en stor stekpanna på medelvärme. Klicka ut tunna kakor, cirka 1 dl var, och platta till dem. Stek 4–5 minuter per sida, tills de är frasiga och gyllene utanpå och mjuka inuti. Håll dem varma i ugnen medan du steker resten, och fyll på med olja mellan omgångarna.",
+      "Värm bönorna, strö över hackad persilja och servera med rårakorna och lingonsylt."
+    ],
+    "translations": {
+      "en": {
+        "title": "Crisp potato cakes with smoky white beans and lingonsylt",
+        "description": "Crisp grated potato cakes with smoky beans and lingonsylt.",
+        "ingredients": {
+          "Potatis": {
+            "name": "potatoes",
+            "unit": "kg"
+          },
+          "Potatismjöl": {
+            "name": "potato starch",
+            "unit": "tbsp"
+          },
+          "Olja": {
+            "name": "cooking oil",
+            "unit": "tbsp"
+          },
+          "Vita bönor": {
+            "name": "white beans",
+            "unit": "tins"
+          },
+          "Rödlök": {
+            "name": "red onion",
+            "unit": ""
+          },
+          "Paprikapulver": {
+            "name": "Paprika powder",
+            "unit": "tsp"
+          },
+          "Äppelcidervinäger": {
+            "name": "cider vinegar",
+            "unit": "tbsp"
+          },
+          "Persilja": {
+            "name": "parsley",
+            "unit": "bunch"
+          },
+          "Lingonsylt": {
+            "name": "lingonsylt (lingonberry jam)",
+            "unit": "tbsp"
+          }
+        },
+        "instructions": [
+          "Heat the oven to 100 °C so you can keep the potato cakes warm.",
+          "Drain and rinse the tinned beans and cut the red onion into thin wedges. Fry the onion in 1 tbsp of the oil in a saucepan for 3 minutes. Add the beans, smoked paprika, vinegar, 1 dl water and ½ tsp salt and simmer gently for 5 minutes. Set aside.",
+          "Peel and coarsely grate the potatoes, preferably a floury kind. Squeeze out as much liquid as you can in a clean kitchen towel. Straight away, mix the potatoes with the potato starch and 1 tsp salt before they darken.",
+          "Heat 2 tbsp of the oil in a large frying pan over a medium heat. Spoon in thin cakes of about 1 dl each and flatten them. Fry 4–5 minutes a side until crisp and golden outside and soft inside. Keep them warm in the oven while you fry the rest, adding more oil between batches.",
+          "Warm the beans, scatter with chopped parsley and serve with the potato cakes and lingonsylt."
+        ]
+      }
+    }
+  },
+  {
+    "id": "r-halloumi-gronsaker",
+    "title": "Halloumi med ugnsrostade grönsaker",
+    "description": "Salt halloumi mot söta, rostade grönsaker.",
+    "imageColor": "#5b2c6f",
+    "servings": 4,
+    "timeMinutes": 40,
+    "difficulty": "lätt",
+    "cuisines": [
+      "Mellanöstern"
+    ],
+    "dietary": [
+      "vegetariskt",
+      "glutenfritt"
+    ],
+    "ingredients": [
+      {
+        "name": "Halloumi",
+        "amount": 400,
+        "unit": "g",
+        "estimatedPriceSek": 50.0
+      },
+      {
+        "name": "Sötpotatis",
+        "amount": 600,
+        "unit": "g",
+        "estimatedPriceSek": 20.0
+      },
+      {
+        "name": "Zucchini",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 12.0
+      },
+      {
+        "name": "Paprika",
+        "amount": 2,
+        "unit": "st",
+        "estimatedPriceSek": 20.0
+      },
+      {
+        "name": "Rödlök",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 4.0
+      },
+      {
+        "name": "Olivolja",
+        "amount": 3,
+        "unit": "msk",
+        "estimatedPriceSek": 4.0
+      },
+      {
+        "name": "Oregano",
+        "amount": 2,
+        "unit": "tsk",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Chiliflakes",
+        "amount": 0.5,
+        "unit": "tsk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Citron",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 6.0
+      }
+    ],
+    "instructions": [
+      "Sätt ugnen på 225 °C. Skär sötpotatisen i 2 cm stora tärningar och paprika, zucchini och rödlök i bitar.",
+      "Vänd sötpotatis, paprika och lök med 2 msk av oljan, oregano, chiliflakes och ½ tsk salt på en stor plåt. Rosta i 15 minuter.",
+      "Vänd zucchinin i resten av oljan och lägg den på plåten. Skär halloumin i skivor och lägg dem ovanpå. Rosta 12–15 minuter till, tills sötpotatisen är mjuk och halloumin har fått färg.",
+      "Pressa över citron och servera."
+    ],
+    "translations": {
+      "en": {
+        "title": "Halloumi with roast vegetables",
+        "description": "Salty halloumi against sweet roast vegetables.",
+        "ingredients": {
+          "Halloumi": {
+            "name": "halloumi",
+            "unit": "g"
+          },
+          "Sötpotatis": {
+            "name": "sweet potatoes",
+            "unit": "g"
+          },
+          "Zucchini": {
+            "name": "courgette",
+            "unit": ""
+          },
+          "Paprika": {
+            "name": "bell peppers",
+            "unit": ""
+          },
+          "Rödlök": {
+            "name": "red onion",
+            "unit": ""
+          },
+          "Olivolja": {
+            "name": "olive oil",
+            "unit": "tbsp"
+          },
+          "Oregano": {
+            "name": "Oregano",
+            "unit": "tsp"
+          },
+          "Chiliflakes": {
+            "name": "chilli flakes",
+            "unit": "tsp"
+          },
+          "Citron": {
+            "name": "lemon",
+            "unit": ""
+          }
+        },
+        "instructions": [
+          "Heat the oven to 225 °C. Cut the sweet potatoes into 2 cm cubes and the peppers, courgette and red onion into pieces.",
+          "Toss the sweet potatoes, peppers and onion with 2 tbsp of the oil, the oregano, chilli flakes and ½ tsp salt on a large tray. Roast for 15 minutes.",
+          "Toss the courgette in the rest of the oil and add it to the tray. Slice the halloumi and lay it on top. Roast for another 12–15 minutes until the sweet potatoes are soft and the halloumi is golden.",
+          "Squeeze over the lemon and serve."
+        ]
+      }
+    }
+  },
+  {
+    "id": "r-omelett-spenat",
+    "title": "Spenatomelett med fetaost",
+    "description": "Lätt middag på en kvart.",
+    "imageColor": "#229954",
+    "servings": 4,
+    "timeMinutes": 15,
+    "difficulty": "lätt",
+    "cuisines": [
+      "Svenskt"
+    ],
+    "dietary": [
+      "vegetariskt",
+      "glutenfritt"
+    ],
+    "ingredients": [
+      {
+        "name": "Ägg",
+        "amount": 8,
+        "unit": "st",
+        "estimatedPriceSek": 22.0
+      },
+      {
+        "name": "Smör",
+        "amount": 25,
+        "unit": "g",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Vitlök",
+        "amount": 2,
+        "unit": "klyftor",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Spenat",
+        "amount": 200,
+        "unit": "g",
+        "estimatedPriceSek": 18.0
+      },
+      {
+        "name": "Fetaost",
+        "amount": 150,
+        "unit": "g",
+        "estimatedPriceSek": 18.0
+      },
+      {
+        "name": "Tomat",
+        "amount": 4,
+        "unit": "st",
+        "estimatedPriceSek": 16.0
+      }
+    ],
+    "instructions": [
+      "Vispa ihop äggen med ½ dl vatten, ½ tsk salt och peppar.",
+      "Smält smöret i en stor stekpanna på medelvärme. Fräs hackad vitlök en halv minut och låt sedan spenaten sjunka ihop. Låt vätskan koka bort.",
+      "Häll på äggsmeten. Lyft kanterna då och då med en stekspade så att det rinnande ägget når pannan, tills ytan inte längre är rinnig, cirka 5 minuter. Har du ingen stor panna, gör två omeletter med hälften var.",
+      "Smula över fetaosten, vik ihop omeletten och dela den i fyra. Servera med tomater i klyftor."
+    ],
+    "translations": {
+      "en": {
+        "title": "Spinach and feta omelette",
+        "description": "A light dinner in fifteen minutes.",
+        "ingredients": {
+          "Ägg": {
+            "name": "eggs",
+            "unit": ""
+          },
+          "Smör": {
+            "name": "butter",
+            "unit": "g"
+          },
+          "Vitlök": {
+            "name": "garlic",
+            "unit": "cloves"
+          },
+          "Spenat": {
+            "name": "spinach",
+            "unit": "g"
+          },
+          "Fetaost": {
+            "name": "Feta cheese",
+            "unit": "g"
+          },
+          "Tomat": {
+            "name": "tomatoes",
+            "unit": ""
+          }
+        },
+        "instructions": [
+          "Whisk the eggs with ½ dl water, ½ tsp salt and pepper.",
+          "Melt the butter in a large frying pan over a medium heat. Fry the chopped garlic for half a minute, then wilt the spinach in the pan. Let any liquid cook off.",
+          "Pour in the eggs. Lift the edges now and then with a spatula so the runny egg reaches the pan, until the top is no longer runny, about 5 minutes. Without a large pan, make two omelettes with half each.",
+          "Crumble over the feta, fold the omelette and cut it into four. Serve with the tomatoes cut into wedges."
+        ]
+      }
+    }
+  },
+  {
+    "id": "r-risnudlar-tofu",
+    "title": "Risnudlar med tofu, lime och chili",
+    "description": "Krispig tofu och wokade grönsaker i en krämig sås av sesam och lime.",
+    "imageColor": "#148f77",
+    "servings": 4,
+    "timeMinutes": 35,
+    "difficulty": "medel",
+    "cuisines": [
+      "Asiatiskt"
+    ],
+    "dietary": [
+      "veganskt",
+      "glutenfritt",
+      "laktosfritt"
+    ],
+    "ingredients": [
+      {
+        "name": "Risnudlar",
+        "amount": 250,
+        "unit": "g",
+        "estimatedPriceSek": 20.0
+      },
+      {
+        "name": "Naturell tofu",
+        "amount": 400,
+        "unit": "g",
+        "estimatedPriceSek": 35.0
+      },
+      {
+        "name": "Majsstärkelse",
+        "amount": 3,
+        "unit": "msk",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Olja",
+        "amount": 4,
+        "unit": "msk",
+        "estimatedPriceSek": 3.0
+      },
+      {
+        "name": "Broccoli",
+        "amount": 400,
+        "unit": "g",
+        "estimatedPriceSek": 20.0
+      },
+      {
+        "name": "Morot",
+        "amount": 2,
+        "unit": "st",
+        "estimatedPriceSek": 4.0
+      },
+      {
+        "name": "Vitlök",
+        "amount": 2,
+        "unit": "klyftor",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Ingefära",
+        "amount": 1,
+        "unit": "msk",
+        "estimatedPriceSek": 2.0
+      },
+      {
+        "name": "Chili",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 4.0
+      },
+      {
+        "name": "Tahini",
+        "amount": 0.5,
+        "unit": "dl",
+        "estimatedPriceSek": 8.0
+      },
+      {
+        "name": "Lime",
+        "amount": 2,
+        "unit": "st",
+        "estimatedPriceSek": 10.0
+      },
+      {
+        "name": "Socker",
+        "amount": 1,
+        "unit": "msk",
+        "estimatedPriceSek": 1.0
+      },
+      {
+        "name": "Salladslök",
+        "amount": 2,
+        "unit": "st",
+        "estimatedPriceSek": 6.0
+      },
+      {
+        "name": "Sesamfrön",
+        "amount": 2,
+        "unit": "msk",
+        "estimatedPriceSek": 3.0
+      }
+    ],
+    "instructions": [
+      "Vispa ihop en sås av tahini, saften av limefrukterna, riven ingefära, pressad vitlök, finhackad chili, socker, 1 tsk salt och ½ dl vatten.",
+      "Tärna tofun och torka den torr med hushållspapper. Välj fast tofu, inte silkestofu. Vänd den i majsstärkelsen och ½ tsk salt. Stek den krispig i 3 msk av oljan på medelhög värme i 8–10 minuter och lägg upp den.",
+      "Lägg nudlarna i blöt eller koka dem enligt anvisningen på förpackningen. Häll av och skölj dem i kallt vatten så att de inte klibbar ihop.",
+      "Woka broccolibuketter och strimlad morot i resten av oljan i 4 minuter. Tillsätt en skvätt vatten och låt ånga 2 minuter till, tills broccolin precis har mjuknat.",
+      "Vänd ner nudlarna och såsen och värm allt. Toppa med tofun, strimlad salladslök och sesamfrön."
+    ],
+    "translations": {
+      "en": {
+        "title": "Rice noodles with tofu, lime and chilli",
+        "description": "Crisp tofu and stir-fried vegetables in a creamy sesame and lime sauce.",
+        "ingredients": {
+          "Risnudlar": {
+            "name": "rice noodles",
+            "unit": "g"
+          },
+          "Naturell tofu": {
+            "name": "Plain tofu",
+            "unit": "g"
+          },
+          "Majsstärkelse": {
+            "name": "cornflour",
+            "unit": "tbsp"
+          },
+          "Olja": {
+            "name": "cooking oil",
+            "unit": "tbsp"
+          },
+          "Broccoli": {
+            "name": "broccoli",
+            "unit": "g"
+          },
+          "Morot": {
+            "name": "carrots",
+            "unit": ""
+          },
+          "Vitlök": {
+            "name": "garlic",
+            "unit": "cloves"
+          },
+          "Ingefära": {
+            "name": "Ginger",
+            "unit": "tbsp"
+          },
+          "Chili": {
+            "name": "Chilli pepper",
+            "unit": ""
+          },
+          "Tahini": {
+            "name": "tahini",
+            "unit": "dl"
+          },
+          "Lime": {
+            "name": "limes",
+            "unit": ""
+          },
+          "Socker": {
+            "name": "sugar",
+            "unit": "tbsp"
+          },
+          "Salladslök": {
+            "name": "spring onions",
+            "unit": ""
+          },
+          "Sesamfrön": {
+            "name": "sesame seeds",
+            "unit": "tbsp"
+          }
+        },
+        "instructions": [
+          "Whisk together a sauce of the tahini, the juice of the limes, grated ginger, crushed garlic, finely chopped chilli, the sugar, 1 tsp salt and ½ dl water.",
+          "Dice the tofu and pat it dry with kitchen paper. Use firm tofu, not silken. Toss it in the cornflour and ½ tsp salt. Fry it in 3 tbsp of the oil over a medium-high heat for 8–10 minutes until crisp, then set aside.",
+          "Soak or boil the noodles as the packet says. Drain and rinse them in cold water so they do not stick together.",
+          "Stir-fry the broccoli florets and sliced carrots in the rest of the oil for 4 minutes. Add a splash of water and steam for 2 more minutes until the broccoli is just tender.",
+          "Toss in the noodles and sauce and heat everything through. Top with the tofu, sliced spring onions and sesame seeds."
+        ]
+      }
+    }
+  },
+  {
+    "id": "r-ugnspannkaka",
+    "title": "Ugnspannkaka med lingonsylt",
+    "description": "Mindre jobb än vanliga pannkakor: ugnen sköter resten.",
+    "imageColor": "#f4d03f",
+    "servings": 4,
+    "timeMinutes": 45,
+    "difficulty": "lätt",
+    "cuisines": [
+      "Svenskt"
+    ],
+    "dietary": [
+      "vegetariskt"
+    ],
+    "ingredients": [
+      {
+        "name": "Vetemjöl",
+        "amount": 4,
+        "unit": "dl",
+        "estimatedPriceSek": 5.0
+      },
+      {
+        "name": "Mjölk",
+        "amount": 8,
+        "unit": "dl",
+        "estimatedPriceSek": 12.0
+      },
+      {
+        "name": "Ägg",
+        "amount": 4,
+        "unit": "st",
+        "estimatedPriceSek": 11.0
+      },
+      {
+        "name": "Smör",
+        "amount": 50,
+        "unit": "g",
+        "estimatedPriceSek": 6.0
+      },
+      {
+        "name": "Lingonsylt",
+        "amount": 1,
+        "unit": "dl",
+        "estimatedPriceSek": 10.0
+      },
+      {
+        "name": "Morot",
+        "amount": 4,
+        "unit": "st",
+        "estimatedPriceSek": 8.0
+      },
+      {
+        "name": "Äpple",
+        "amount": 1,
+        "unit": "st",
+        "estimatedPriceSek": 4.0
+      }
+    ],
+    "instructions": [
+      "Sätt ugnen på 225 °C.",
+      "Vispa mjölet med hälften av mjölken till en slät smet. Vispa i resten av mjölken, äggen och ½ tsk salt.",
+      "Lägg smöret i en långpanna, cirka 30 x 40 cm, och låt det smälta i ugnen i ett par minuter. Häll i smeten.",
+      "Grädda i mitten av ugnen i 25–30 minuter, tills pannkakan är gyllene och har stelnat i mitten.",
+      "Riv morötterna och äpplet grovt och blanda. Servera pannkakan med lingonsylt och råkosten."
+    ],
+    "translations": {
+      "en": {
+        "title": "Oven pancake with lingonsylt",
+        "description": "Less work than ordinary pancakes: the oven does the rest.",
+        "ingredients": {
+          "Vetemjöl": {
+            "name": "plain wheat flour",
+            "unit": "dl"
+          },
+          "Mjölk": {
+            "name": "milk",
+            "unit": "dl"
+          },
+          "Ägg": {
+            "name": "eggs",
+            "unit": ""
+          },
+          "Smör": {
+            "name": "butter",
+            "unit": "g"
+          },
+          "Lingonsylt": {
+            "name": "lingonsylt (lingonberry jam)",
+            "unit": "dl"
+          },
+          "Morot": {
+            "name": "carrots",
+            "unit": ""
+          },
+          "Äpple": {
+            "name": "apple",
+            "unit": ""
+          }
+        },
+        "instructions": [
+          "Heat the oven to 225 °C.",
+          "Whisk the flour with half the milk until smooth. Whisk in the rest of the milk, the eggs and ½ tsp salt.",
+          "Put the butter in a roasting tin, about 30 x 40 cm, and let it melt in the oven for a couple of minutes. Pour in the batter.",
+          "Bake in the middle of the oven for 25–30 minutes, until golden and set in the middle.",
+          "Coarsely grate the carrots and apple and mix them. Serve the pancake with lingonsylt and the grated carrot and apple."
+        ]
+      }
+    }
+  }
+]

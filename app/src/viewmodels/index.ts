@@ -14,6 +14,4 @@ export * from './useCartViewModel';
 export * from './useShoppingListViewModel';
 export * from './useAccountViewModel';
 export * from './useAuthState';
-export * from './useStorageStatus';
-export * from './useStorageStatus';
 export * from './useLoginViewModel';

@@ -126,10 +126,6 @@ export const sv = {
   dateFollowedCategory: 'Datumet ändrades när kategorin ändrades.',
   increase: 'Öka',
   decrease: 'Minska',
-  warningWord: 'Varning',
-  dateFarAhead: 'Det är långt fram för färskt kött eller fisk. Kontrollera datumet på förpackningen.',
-  storageReadOnly: 'Telefonen kunde inte läsa det som sparats, så ändringar sparas inte just nu.',
-  storageWriteFailing: 'Ändringar kanske inte sparas på telefonen just nu.',
   pantrySaveFailed: 'Allt kunde inte sparas. Det som inte sparades ligger kvar på listan.',
   gotIt: 'Uppfattat',
   tipToday:

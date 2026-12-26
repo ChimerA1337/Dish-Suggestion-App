@@ -4,11 +4,9 @@ import type { TextKey } from '../i18n/messages';
 import { SMART_DEFAULT_DAYS } from '../models/pantry';
 import { pantryCategoryOf } from '../models/pantryCategory';
 import { PantryCategory } from '../models/types';
-import { uuidV4 } from '../models/uuid';
 import { daysFromNow, daysUntil, isoDate, parseDate } from '../utils';
 
-/** `busy`: a save is already running; this call did nothing and the first one will answer. */
-export type SaveResult = { ok: true } | { ok: false; busy: true } | { ok: false; title: TextKey; message: TextKey };
+export type SaveResult = { ok: true } | { ok: false; title: TextKey; message: TextKey };
 
 export function useAddPantryItemViewModel() {
   const { pantry } = useServices();
@@ -41,10 +39,6 @@ export function useAddPantryItemViewModel() {
     setCategoryFrom(value);
   };
   const [saving, setSaving] = useState(false);
-  // Taken synchronously, so that two taps in the same moment cannot both start a save.
-  const savingNow = useRef(false);
-  // One id for this form: a save that is tried again after a lost answer is the same item.
-  const formId = useRef(uuidV4());
 
   /** Byter kategori och sätter smart förvalt utgångsdatum. */
   /** A new suggestion: when it replaces a date already there, the person is told. */
@@ -141,17 +135,13 @@ export function useAddPantryItemViewModel() {
     if (!category || !expiresAt) {
       return { ok: false, title: 'noCategoryTitle', message: 'noCategory' };
     }
-    if (savingNow.current) return { ok: false, busy: true };
-    savingNow.current = true;
     setSaving(true);
     try {
-      await pantry.add({ id: formId.current, name: name.trim(), quantity: qty, unit, category, expiresAt });
-      formId.current = uuidV4();
+      await pantry.add({ name: name.trim(), quantity: qty, unit, category, expiresAt });
       return { ok: true };
     } catch {
       return { ok: false, title: 'saveFailedTitle', message: 'saveFailed' };
     } finally {
-      savingNow.current = false;
       setSaving(false);
     }
   }, [pantry, name, quantity, unit, category, expiresAt]);
@@ -173,11 +163,6 @@ export function useAddPantryItemViewModel() {
     ownDate,
     /** The date was recalculated when the category changed: say so. */
     dateFollowedCategory,
-    /** Fresh meat or fish with a date far ahead: it may be a typo or frozen. Still saves. */
-    dateFarAhead:
-      expiresAt !== null &&
-      (category === 'kött' || category === 'fisk') &&
-      daysUntil(expiresAt) > SMART_DEFAULT_DAYS[category] + 14,
     datePassed: expiresAt !== null && daysUntil(expiresAt) < 0,
     smartDefaultDays: category && SMART_DEFAULT_DAYS[category],
     saving,

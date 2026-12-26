@@ -4,7 +4,6 @@ import { rankSuggestions } from '../models/scoring';
 import { addToList, restoreAt } from '../models/shoppingList';
 import { fastestTravel } from '../models/transport';
 import { RecipeIngredient } from '../models/types';
-import { pantryIdForListItem } from '../models/uuid';
 import {
   LanguageService,
   PantryService,
@@ -17,7 +16,6 @@ import {
   SuggestionService,
   ThemeService,
   TipService,
-  StorageStatusSource,
 } from './types';
 
 export function createSuggestionService(repos: Repositories): SuggestionService {
@@ -98,7 +96,7 @@ export function createShoppingListService(repos: Repositories): ShoppingListServ
         for (const { listItemId, ...item } of entries) {
           try {
             // The same list item always gives the same pantry id: a repeat is a no-op.
-            await repos.pantry.add({ ...item, id: pantryIdForListItem(listItemId) });
+            await repos.pantry.add({ ...item, id: `from-list-${listItemId}` });
             await list.update((items) => items.filter((i) => i.id !== listItemId));
           } catch {
             failed = true;
@@ -186,14 +184,8 @@ export function createTipService(repos: Repositories): TipService {
 /** What the app needs when it has a login. */
 export interface Account {
   auth: AuthService;
-  /**
-   * Repositories for whoever has the phone: `null` is nobody yet (nothing read, nothing saved);
-   * otherwise an owner, whose saved data is used and anyone else's is not.
-   */
-  repositoriesFor: (owner: string | null) => Repositories;
-  storageStatus?: StorageStatusSource;
-  /** Removes what is stored for the last user. */
-  clearStored: () => Promise<void>;
+  /** Repositories with nothing about any user in them. */
+  emptyRepositories: () => Repositories;
 }
 
 /** Composition root for services: wires every use case to the given repositories. */
@@ -205,19 +197,10 @@ export function createServices(
     language: createLanguageService(repos),
     tips: createTipService(repos),
   },
-  owner: string | null = 'device',
 ): Services {
   return {
     auth: account?.auth ?? null,
-    owner,
-    ...(account?.storageStatus && { storageStatus: account.storageStatus }),
-    ...(account && {
-      forNextUser: () => {
-        void account.clearStored();
-        return createServices(account.repositoriesFor(null), account, device, null);
-      },
-      forOwner: (next: string) => createServices(account.repositoriesFor(next), account, device, next),
-    }),
+    ...(account && { forNextUser: () => createServices(account.emptyRepositories(), account, device) }),
     suggestions: createSuggestionService(repos),
     pantry: createPantryService(repos),
     stores: createStoreService(repos),
