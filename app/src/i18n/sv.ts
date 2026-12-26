@@ -124,6 +124,8 @@ export const sv = {
   saveToPantry: (count: number) => `Lägg ${count} ${count === 1 ? 'vara' : 'varor'} i skafferiet`,
   saveFailedTitle: 'Kunde inte spara',
   dateFollowedCategory: 'Datumet ändrades när kategorin ändrades.',
+  increase: 'Öka',
+  decrease: 'Minska',
   pantrySaveFailed: 'Allt kunde inte sparas. Det som inte sparades ligger kvar på listan.',
   gotIt: 'Uppfattat',
   tipToday:

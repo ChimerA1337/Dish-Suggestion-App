@@ -135,6 +135,8 @@ export const en: Messages = {
   saveToPantry: (count) => `Put ${count} ${count === 1 ? 'item' : 'items'} in the pantry`,
   saveFailedTitle: 'Could not save',
   dateFollowedCategory: 'The date changed because the category changed.',
+  increase: 'Increase',
+  decrease: 'Decrease',
   pantrySaveFailed: 'Not everything could be saved. What was not saved is still on the list.',
   gotIt: 'Got it',
   tipToday:

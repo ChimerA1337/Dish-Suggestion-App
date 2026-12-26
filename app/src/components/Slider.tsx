@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { PanResponder, Text, View } from 'react-native';
+import { PanResponder, Text, TouchableOpacity, View } from 'react-native';
+import { useI18n } from '../i18n';
 import { makeStyles } from '../theme';
 
 interface Props {
@@ -11,6 +12,8 @@ interface Props {
   /** Called once, with the last value, when the finger lets go. */
   onRelease?: (value: number) => void;
   format?: (value: number) => string;
+  /** What the slider is for, read out by screen readers. */
+  label?: string;
 }
 
 /** Enkel slider byggd på PanResponder — fungerar i Expo Go utan extra native-moduler. */
@@ -20,6 +23,7 @@ const SLOP = 5;
 export function Slider(props: Props) {
   const { min, max, step, value, format } = props;
   const styles = useStyles();
+  const { t } = useI18n();
   const [width, setWidth] = useState(0);
   const widthRef = useRef(0);
   // The responder is created once, so it reads the props of the latest render from here.
@@ -66,29 +70,85 @@ export function Slider(props: Props) {
     }),
   ).current;
 
+  /** One step, for the buttons and for screen readers: it counts as a finished change. */
+  const stepBy = (direction: 1 | -1) => {
+    const next = Math.min(max, Math.max(min, Math.round((value + direction * step) / step) * step));
+    if (next === value) return;
+    props.onChange(next);
+    props.onRelease?.(next);
+  };
+  const text = format ? format(value) : `${value}`;
   const ratio = width > 0 ? (value - min) / (max - min) : 0;
 
   return (
     <View style={styles.container}>
-      <View
-        style={styles.track}
-        testID="slider-track"
-        onLayout={(e) => {
-          widthRef.current = e.nativeEvent.layout.width;
-          setWidth(e.nativeEvent.layout.width);
-        }}
-        {...panResponder.panHandlers}
-      >
-        <View pointerEvents="none" style={[styles.fill, { width: `${ratio * 100}%` }]} />
-        <View pointerEvents="none" style={[styles.thumb, { left: `${ratio * 100}%` }]} />
+      <View style={styles.row}>
+        <TouchableOpacity
+          style={styles.stepButton}
+          onPress={() => stepBy(-1)}
+          disabled={value <= min}
+          accessibilityRole="button"
+          accessibilityLabel={props.label ? `${t.decrease}: ${props.label}` : t.decrease}
+          accessibilityState={{ disabled: value <= min }}
+        >
+          <Text style={styles.stepText} importantForAccessibility="no" accessibilityElementsHidden>
+            −
+          </Text>
+        </TouchableOpacity>
+        {/* The touch area is 44 high; the line itself is thin. */}
+        <View
+          style={styles.hit}
+          testID="slider-track"
+          accessible
+          accessibilityRole="adjustable"
+          accessibilityLabel={props.label}
+          accessibilityValue={{ min, max, now: value, text }}
+          accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+          onAccessibilityAction={(e) => stepBy(e.nativeEvent.actionName === 'increment' ? 1 : -1)}
+          onLayout={(e) => {
+            widthRef.current = e.nativeEvent.layout.width;
+            setWidth(e.nativeEvent.layout.width);
+          }}
+          {...panResponder.panHandlers}
+        >
+          <View pointerEvents="none" style={styles.track}>
+            <View style={[styles.fill, { width: `${ratio * 100}%` }]} />
+            <View style={[styles.thumb, { left: `${ratio * 100}%` }]} />
+          </View>
+        </View>
+        <TouchableOpacity
+          style={styles.stepButton}
+          onPress={() => stepBy(1)}
+          disabled={value >= max}
+          accessibilityRole="button"
+          accessibilityLabel={props.label ? `${t.increase}: ${props.label}` : t.increase}
+          accessibilityState={{ disabled: value >= max }}
+        >
+          <Text style={styles.stepText} importantForAccessibility="no" accessibilityElementsHidden>
+            +
+          </Text>
+        </TouchableOpacity>
       </View>
-      <Text style={styles.valueText}>{format ? format(value) : `${value}`}</Text>
+      <Text style={styles.valueText}>{text}</Text>
     </View>
   );
 }
 
 const useStyles = makeStyles((c) => ({
   container: { paddingVertical: 8 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  hit: { flex: 1, height: 44, justifyContent: 'center' },
+  stepButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1.5,
+    borderColor: c.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: c.surface,
+  },
+  stepText: { fontSize: 22, color: c.text, fontWeight: '700' },
   track: {
     height: 6,
     borderRadius: 3,

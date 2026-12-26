@@ -54,6 +54,7 @@ export function ProfileScreen() {
         min={20}
         max={200}
         step={5}
+        label={t.budgetPerMeal}
         value={prefs.budgetPerMealSek}
         onChange={vm.previewBudget}
         onRelease={(v) => report(vm.saveBudget(v))}
@@ -65,6 +66,7 @@ export function ProfileScreen() {
         min={1}
         max={8}
         step={1}
+        label={t.householdSize}
         value={user.householdSize}
         onChange={vm.previewHouseholdSize}
         onRelease={(v) => report(vm.saveHouseholdSize(v))}

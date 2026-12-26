@@ -4,6 +4,7 @@ import { PanResponder, PanResponderCallbacks } from 'react-native';
 import { Slider } from '../../src/components';
 import { ServicesProvider } from '../../src/di/ServicesContext';
 import { createTestServices } from '../../src/testing/testServices';
+import { LanguageProvider } from '../../src/i18n';
 import { ThemeProvider } from '../../src/theme';
 
 // Drives the slider's gesture callbacks directly; the track is 100 wide, values 0–100.
@@ -20,9 +21,11 @@ async function slider() {
   const onRelease = jest.fn();
   const view = await render(
     <ServicesProvider services={createTestServices().services}>
+      <LanguageProvider>
       <ThemeProvider>
         <Slider min={0} max={100} step={1} value={50} onChange={onChange} onRelease={onRelease} />
       </ThemeProvider>
+      </LanguageProvider>
     </ServicesProvider>,
   );
   // The layout event sets the width the positions are read against.
