@@ -1,8 +1,9 @@
 # Dish Suggestion App — mobilapp (React Native / Expo)
 
 Sverige-anpassad prototype som föreslår maträtter utifrån dina smaker, budget (SEK),
-skafferivaror med utgångsdatum och vad som finns i närheten hos ICA, Hemköp, Coop
-och Willys i Stockholm. Appen kör helt fristående med mock-data — ingen backend behövs.
+skafferivaror med utgångsdatum och hur långt det är till butikerna i Stockholm. Appen visar
+inga priser eller lager från kedjorna. Den kör helt fristående med mock-data — ingen backend
+behövs; bara inloggning och kontoanrop går mot servern (se nedan).
 
 ## Kom igång
 
@@ -31,7 +32,7 @@ npm test            # Jest: modeller, tjänster, view models och klickflöden
 app/
 ├── index.ts                    # ingångspunkt: registrerar App hos Expo
 ├── App.tsx                     # NavigationContainer + root stack
-├── app.json                    # Expo-konfiguration (namn, slug, sdkVersion, plattformar)
+├── app.json                    # Expo-konfiguration (namn, slug, plattformar); SDK-versionen står i package.json
 ├── package.json
 ├── tsconfig.json
 └── src/
@@ -40,16 +41,17 @@ app/
     ├── models/                 # domäntyper + ren logik (scoring, receptkostnad, skafferi)
     ├── data/
     │   ├── repositories.ts     # repository-gränssnitt
-    │   └── mock/               # minnesbaserad implementation + svenska mock-data
+    │   ├── mock/               # minnesbaserad implementation + svenska mock-data
+    │   └── http/               # inloggning, konto och API-klient (apiClient.ts); ännu ingen datarepository
     ├── services/               # tjänstegränssnitt (use cases) + implementation
     ├── di/                     # ServicesProvider + useServices()
     ├── viewmodels/             # en hook per skärm: tillstånd + åtgärder
     ├── i18n/                   # meddelandetabeller (sv, en), LanguageProvider, useI18n()
     ├── theme/                  # ljus/mörk palett, ThemeProvider, useTheme(), makeStyles()
-    ├── components/             # SuggestionCard, PantryItemRow, ExpiryBadge, PriceTag, StoreRow, Slider
-    ├── screens/                # vyer: Onboarding, Idag, Skafferi, Lägg till vara, Butiker, Recept, Profil
+    ├── components/             # SuggestionCard, PantryItemRow, ExpiryBadge, PriceTag, StoreRow, Slider, ChipGroup, AccountSection, AllergyNote m.fl.
+    ├── screens/                # vyer: Login, Onboarding, Idag, Skafferi, Lägg till vara, Butiker, Recept, Inköpslista, Profil
     └── testing/                # testhjälpare (isolerade tjänster utan fördröjning)
-__tests__/                      # Jest-tester: models, services, viewmodels, flows, theme
+__tests__/                      # Jest-tester: auth, data, models, services, viewmodels, flows, theme, entry
 ```
 
 Arkitekturen är MVVM: vy → view model → tjänstegränssnitt → repository-gränssnitt → implementation.
@@ -81,7 +83,7 @@ Valet gäller direkt och nollställs vid omstart, precis som övrig data.
    `src/models/scoring.ts`). Ett okänt ord ger ingen träff: "Mjölk" täcker inte "Laktosfri
    mjölk". Inget av detta påverkar allergifiltret.
 4. **Lägg till vara** – manuellt formulär med smart förvalt utgångsdatum per kategori,
-   samt placeholder-flöden för streckkodsskanning och kvittofoto via expo-camera.
+   streckkodsskanning via expo-camera (fungerar) och kvittofoto (bara kameravy så länge; läsningen finns på servern men inte i appen).
 5. **Butiker** – butiker sorterade efter restid med det snabbaste av dina färdsätt, med taggen "Billigast just nu".
 6. **Recept** – receptlista och detaljvy med ingredienser ("har jag detta hemma?"), instruktioner och näringsvärden.
    **Inköpslistan** nås med kundvagnen (med antal kvar) överst på Idag och Recept, och från
@@ -129,15 +131,17 @@ valen på telefonen, och nästa person får svara på allergifrågorna själv. T
 
 Källor: Supabases guider *auth-smtp*, *auth-email-passwordless*, *rate-limits* och *signing-keys*.
 
-## Peka appen mot den riktiga backend-servern senare
+## Peka appen mot den riktiga backend-servern
 
-All data går via repository-gränssnitten i `src/data/repositories.ts`. Skriv en
-HTTP-implementation av samma gränssnitt (t.ex. `src/data/http/`) som läser
-`process.env.EXPO_PUBLIC_API_URL`, och koppla in den i `createDefaultServices()` i
-`src/di/ServicesContext.tsx`:
+Inloggning och konto går redan mot servern (`src/data/http/`, se ovan). Skafferi, inköpslista och
+val går ännu via mock-repositories. Nästa steg är HTTP-implementationer av
+repository-gränssnitten i `src/data/repositories.ts`, ihopkopplade i `createDefaultServices()` i
+`src/di/ServicesContext.tsx`. De läser `EXPO_PUBLIC_API_URL`, som på en telefon måste vara datorns
+adress i nätet, inte `localhost`:
 
 ```bash
-EXPO_PUBLIC_API_URL=http://localhost:8000 npx expo start
+# servern: uvicorn app.main:app --host 0.0.0.0 --port 8000
+EXPO_PUBLIC_API_URL=http://192.168.1.10:8000 npx expo start -c
 ```
 
 Inga tjänster, view models eller skärmar behöver ändras.
@@ -147,4 +151,4 @@ Inga tjänster, view models eller skärmar behöver ändras.
 - Alla priser i SEK: `45,00 kr` på svenska, `45.00 kr` på engelska.
 - All UI-text finns på svenska och engelska i `src/i18n/` (bygget faller om en nyckel saknas).
   Engelskan är bara visning: lagrade val, ingredienser och skafferinamn förblir svenska.
-- Endast Expo-Go-kompatibla beroenden (expo-camera är enda "kameran"-modulen; slidern är byggd på PanResponder).
+- Endast Expo-Go-kompatibla beroenden (expo-camera är enda "kameran"-modulen; slidern är byggd på PanResponder; `@react-native-community/datetimepicker` och `expo-secure-store` fungerar i Expo Go).
