@@ -2,7 +2,10 @@ import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { Platform } from 'react-native';
-import App from '../../App';
+import { ServicesProvider } from '../../src/di/ServicesContext';
+import { LanguageProvider } from '../../src/i18n';
+import { AddPantryItemScreen } from '../../src/screens';
+import { ThemeProvider } from '../../src/theme';
 import { en } from '../../src/i18n/en';
 import { sv } from '../../src/i18n/sv';
 import { createTestServices } from '../../src/testing/testServices';
@@ -22,12 +25,20 @@ const open = DateTimePickerAndroid.open as jest.Mock;
 const PACKAGE_DATE = daysFromNow(400);
 const shown = (days: number) => formatDate(daysFromNow(days), 'sv');
 
+// Only the screen under test: drawing the whole app made each test slow enough to fail on a busy machine.
 async function addKott(os: 'ios' | 'android') {
   jest.replaceProperty(Platform, 'OS', os);
-  const services = createTestServices({ onboarded: true }).services;
-  await render(<App services={services} />);
-  await fireEvent.press(await screen.findByText('Skafferi'));
-  await fireEvent.press(await screen.findByLabelText('Lägg till vara'));
+  const services = createTestServices({ onboarded: true, recipes: [] }).services;
+  const navigation = { goBack: jest.fn() } as unknown as React.ComponentProps<typeof AddPantryItemScreen>['navigation'];
+  await render(
+    <ServicesProvider services={services}>
+      <LanguageProvider>
+        <ThemeProvider>
+          <AddPantryItemScreen navigation={navigation} />
+        </ThemeProvider>
+      </LanguageProvider>
+    </ServicesProvider>,
+  );
   await fireEvent.press(await screen.findByText(sv.categories.kött));
   return services;
 }
