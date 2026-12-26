@@ -1,23 +1,30 @@
 import React, { createContext, ReactNode, useContext, useEffect, useMemo, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createAccountApi } from '../data/http/accountApi';
 import { envAuthConfig } from '../data/http/authConfig';
 import { secureTokenStore } from '../data/http/secureTokenStore';
 import { createSupabaseAuth } from '../data/http/supabaseAuth';
-import { createMockRepositories, EMPTY_SEED } from '../data/mock/mockRepositories';
+import { createLocalStorage } from '../data/local/localStorage';
+import { createMockRepositories, EMPTY_SEED, MockSeed } from '../data/mock/mockRepositories';
 import { createAuthService } from '../services/createAuthService';
 import { createServices } from '../services/createServices';
 import { Services } from '../services/types';
 
 const ServicesContext = createContext<Services | null>(null);
 
-/** Default wiring for the app: in-memory mock data until the backend is connected. */
+/** Default wiring for the app: demo data saved on the phone until the backend is connected. */
 export function createDefaultServices(): Services {
   const config = envAuthConfig();
   const auth =
     config && createAuthService(createSupabaseAuth(config), createAccountApi(config), secureTokenStore);
+  // Saved on the phone: a restart keeps the pantry, the list and the choices.
+  const storage = createLocalStorage(AsyncStorage);
+  const device = storage.deviceData();
+  const persistentRepositories = (seed?: MockSeed, startOver = false) =>
+    createMockRepositories(seed, { persist: { user: storage.openUserData(), device, startOver } });
   return createServices(
-    createMockRepositories(),
-    auth && { auth, emptyRepositories: () => createMockRepositories(EMPTY_SEED) },
+    persistentRepositories(),
+    auth && { auth, emptyRepositories: () => persistentRepositories(EMPTY_SEED, true) },
   );
 }
 

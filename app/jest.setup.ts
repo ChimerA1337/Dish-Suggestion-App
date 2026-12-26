@@ -6,3 +6,7 @@ jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('expo-localization', () => ({
   useLocales: () => [{ languageCode: (globalThis as { mockPhoneLanguage?: string }).mockPhoneLanguage ?? 'sv' }],
 }));
+
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);

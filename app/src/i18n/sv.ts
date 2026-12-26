@@ -158,7 +158,7 @@ export const sv = {
   changeEmail: 'Byt e-postadress',
   tryWithoutAccount: 'Prova utan konto',
   signedInAs: (email: string) => `Inloggad som ${email}`,
-  notSyncedYet: 'Det du lägger in sparas ännu inte, varken på kontot eller på telefonen. Det försvinner när du stänger appen.',
+  notSyncedYet: 'Det du lägger in sparas på den här telefonen, men ännu inte på ditt konto.',
   downloadData: 'Ladda ner mina uppgifter',
   deleteAccount: 'Ta bort kontot',
   deleteExplanation:

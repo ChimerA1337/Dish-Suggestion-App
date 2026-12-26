@@ -169,7 +169,7 @@ export const en: Messages = {
   changeEmail: 'Use another address',
   tryWithoutAccount: 'Try without an account',
   signedInAs: (email) => `Signed in as ${email}`,
-  notSyncedYet: "What you add isn't saved yet, neither to your account nor on the phone. It disappears when you close the app.",
+  notSyncedYet: "What you add is saved on this phone, but not to your account yet.",
   downloadData: 'Download my data',
   deleteAccount: 'Delete account',
   deleteExplanation:
