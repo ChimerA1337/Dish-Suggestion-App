@@ -87,7 +87,8 @@ goods. The other columns are the fields of `PriceRecord` in `app/jobs/import_pri
 Every route with user data needs a Supabase access token (`Authorization: Bearer ...`) and takes the
 user from it (`app/auth.py`). Only stores, products and health are open. Set `SUPABASE_URL`; without
 it those routes answer 503, and so they do when Supabase's public keys cannot be fetched. Keys are
-renewed every 5 minutes and used for at most an hour. There is no way around login for development. In
+renewed every 5 minutes and used for at most an hour. Right after a start, requests wait up
+to 4 seconds for the first fetch. There is no way around login for development. In
 tests, the `client` fixture is logged in as the demo user, and `as_user(id)` makes headers for another
 user.
 

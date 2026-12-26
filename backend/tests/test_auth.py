@@ -7,6 +7,7 @@ import json
 import re
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -249,13 +250,50 @@ def test_nobody_waits_for_somebody_elses_fetch(key_server, monkeypatch):
     began = time.monotonic()
     assert key_server.store.get("first")  # with the keys we have
     assert key_server.store.get("junk") is None
-    cold = auth.KeyStore("https://test.invalid/auth/v1")
-    cold._fetching.acquire()
-    with pytest.raises(auth.KeysUnavailable):
-        cold.get("first")
     assert time.monotonic() - began < 1
     finish.set()
     fetching.join(5)
+
+
+def first_requests_at_once(key_server, monkeypatch, answer, wait_s=5.0) -> list[str]:
+    """20 requests to a server that has just started, while `answer` takes 0.2 seconds."""
+    calls = []
+
+    def slow(issuer):
+        calls.append(issuer)
+        time.sleep(0.2)
+        return answer(issuer)
+
+    def ask(_):
+        try:
+            return "in" if key_server.store.get("first") else "refused"
+        except auth.KeysUnavailable:
+            return "503"
+
+    monkeypatch.setattr(auth, "_download_keys", slow)
+    monkeypatch.setattr(auth.KeyStore, "WAIT_S", wait_s)
+    with ThreadPoolExecutor(20) as pool:
+        answers = list(pool.map(ask, range(20)))
+    assert len(calls) == 1
+    return answers
+
+
+def test_the_first_requests_after_a_start_wait_for_the_same_fetch(key_server, monkeypatch):
+    assert first_requests_at_once(key_server, monkeypatch, key_server.download) == ["in"] * 20
+
+
+def test_they_all_get_503_when_that_fetch_fails_and_start_no_new_one(key_server, monkeypatch):
+    key_server.up = False
+    assert first_requests_at_once(key_server, monkeypatch, key_server.download) == ["503"] * 20
+
+
+def test_they_do_not_wait_long(key_server, monkeypatch):
+    answers = first_requests_at_once(key_server, monkeypatch, key_server.download, wait_s=0.01)
+    assert sorted(answers) == ["503"] * 19 + ["in"]
+
+
+def test_the_wait_is_short():
+    assert auth.KeyStore.WAIT_S <= 5
 
 
 def test_other_kinds_of_keys_are_not_used(key_server, monkeypatch):
@@ -357,6 +395,29 @@ def test_bad_values_are_refused_with_422(anonymous, people, as_user, method, pat
         method, path.format(**people), json=body, headers=as_user("auth-anna")
     )
     assert answer.status_code == 422
+
+
+@pytest.mark.parametrize("number", ["Infinity", "-Infinity", "NaN", "1e999"])
+@pytest.mark.parametrize(
+    ("method", "path", "body"),
+    [
+        ("POST", "/api/pantry", '{"name": "x", "quantity": %s}'),
+        ("PUT", "/api/pantry/{item}", '{"quantity": %s}'),
+        ("PUT", "/api/shopping-lists/{list}/items/{row}", '{"quantity": %s}'),
+        ("PUT", "/api/preferences", '{"budget_per_meal_sek": %s}'),
+        ("PUT", "/api/preferences", '{"home_lat": %s}'),
+        ("POST", "/api/suggestions", '{"weights": {"budget_fit": %s}}'),
+        ("POST", "/api/suggestions", '{"limit": %s}'),
+    ],
+)
+def test_numbers_that_are_not_finite_are_refused_with_422(
+    anonymous, people, as_user, method, path, body, number
+):
+    headers = {**as_user("auth-anna"), "Content-Type": "application/json"}
+    url = path.format(**people)
+    answer = anonymous.request(method, url, content=body % number, headers=headers)
+    assert answer.status_code == 422
+    assert answer.json()["detail"][0].keys() >= {"loc", "msg", "type"}
 
 
 def test_values_that_may_be_empty_can_be_cleared(anonymous, people, as_user):
@@ -552,6 +613,17 @@ def test_delete_needs_a_recent_login(anonymous, people, as_user, amr):
     headers = as_user("auth-anna", amr=amr)
     assert anonymous.delete("/api/account", headers=headers).status_code == 403
     assert anonymous.get("/api/account/export", headers=headers).status_code == 200
+
+
+@pytest.mark.parametrize(("seconds_ahead", "status"), [(5, 204), (60, 403)])
+def test_a_login_in_the_future_does_not_count(anonymous, as_user, seconds_ahead, status):
+    """Clocks may differ a little."""
+    amr = [{"method": "otp", "timestamp": int(time.time()) + seconds_ahead}]
+    headers = as_user("ahead", amr=amr)
+    anonymous.post("/api/account", json={}, headers=headers)
+    assert anonymous.delete("/api/account", headers=headers).status_code == status
+    with SessionLocal() as db:
+        delete_account(db, "ahead")
 
 
 @pytest.mark.parametrize("method", ["password", "otp", "magiclink", "oauth"])

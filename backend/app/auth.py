@@ -64,15 +64,16 @@ def _download_keys(issuer: str) -> Any:
 class KeyStore:
     """Supabase's public keys, by key id.
 
-    One request at a time fetches them. The others go on with the keys we have, or fail at once,
-    so a slow key server cannot hold up everybody. Neither failures nor tokens with made-up key
-    ids lead to a fetch each.
+    One request at a time fetches them. The others go on with the keys we have. Without any, as
+    after a start, they wait a short while for that one fetch. Neither failures nor tokens with
+    made-up key ids lead to a fetch each.
     """
 
     REFRESH_S = 5 * 60
     MAX_AGE_S = 60 * 60  # older keys are not trusted, also when there are no newer ones
     RETRY_S = 30
     RETRY_FAILED_S = 5
+    WAIT_S = 4
 
     def __init__(self, issuer: str) -> None:
         self._issuer = issuer
@@ -83,12 +84,15 @@ class KeyStore:
     def get(self, key_id: str) -> Any | None:
         if key_id not in self._keys or _now() - self._fetched_at > self.REFRESH_S:
             self._refresh()
-        if _now() - self._fetched_at > self.MAX_AGE_S:
+        if self._too_old():
             raise KeysUnavailable
         return self._keys.get(key_id)
 
+    def _too_old(self) -> bool:
+        return _now() - self._fetched_at > self.MAX_AGE_S
+
     def _refresh(self) -> None:
-        if not self._fetching.acquire(blocking=False):
+        if not self._fetching.acquire(timeout=self.WAIT_S if self._too_old() else 0):
             return
         try:
             if _now() < self._next_fetch:
@@ -187,5 +191,7 @@ def recent_login(claims: Claims) -> None:
         and entry["method"] in LOGIN_METHODS
     ]
     now = time.time()
-    if not any(isinstance(t, int | float) and now - t <= RECENT_LOGIN_S for t in logins):
+    if not any(
+        isinstance(t, int | float) and -CLOCK_SKEW_S <= now - t <= RECENT_LOGIN_S for t in logins
+    ):
         raise HTTPException(403, "recent login required")
