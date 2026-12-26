@@ -66,7 +66,7 @@ it('adds a pantry item and shows it in Skafferi', async () => {
   expect(await screen.findByText('Skafferiet är tomt. Lägg till din första vara!')).toBeTruthy();
 
   await fireEvent.press(screen.getByLabelText('Lägg till vara'));
-  await fireEvent.changeText(await screen.findByPlaceholderText('t.ex. Mjölk 3%'), 'Gurka');
+  await fireEvent.changeText(await screen.findByPlaceholderText('t.ex. Mjölk 3%'), 'Surströmming');
   await fireEvent.press(screen.getByText('Spara vara'));
   await waitFor(() =>
     expect(Alert.alert).toHaveBeenCalledWith('Kategori saknas', 'Välj en kategori. Den bestämmer utgångsdatumet.'),
@@ -76,7 +76,7 @@ it('adds a pantry item and shows it in Skafferi', async () => {
   await fireEvent.press(screen.getByText('Grönsaker'));
   await fireEvent.press(screen.getByText('Spara vara'));
 
-  expect(await screen.findByText('Gurka')).toBeTruthy();
+  expect(await screen.findByText('Surströmming')).toBeTruthy();
 });
 
 it('warns instead of saving a pantry item without a name', async () => {

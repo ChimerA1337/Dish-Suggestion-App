@@ -88,7 +88,7 @@ describe('useAddPantryItemViewModel', () => {
     const refused = { ok: false, title: 'noCategoryTitle', message: 'noCategory' };
     expect(result.current).toMatchObject({ category: null, expiresAt: null, smartDefaultDays: null });
 
-    await act(() => result.current.setName('Kycklingfilé'));
+    await act(() => result.current.setName('Surströmming'));
     await act(() => result.current.shiftDays(7));
     expect(result.current.expiresAt).toBeNull();
     expect(await act(() => result.current.save())).toEqual(refused);
@@ -99,7 +99,7 @@ describe('useAddPantryItemViewModel', () => {
       await act(() => result.current.applyBarcode(barcode));
       expect(result.current).toMatchObject({ category: null, expiresAt: null });
     }
-    await act(() => result.current.setName('Köttfärs'));
+    await act(() => result.current.setName('Surströmming 300 g'));
     expect(await act(() => result.current.save())).toEqual(refused);
     expect(await services.pantry.list()).toEqual([]);
   });

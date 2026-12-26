@@ -105,6 +105,7 @@ export const sv = {
   changeDate: 'Välj datum',
   dateDone: 'Klar',
   datePassed: 'Datumet har redan passerat.',
+  categorySuggested: 'Kategorin är föreslagen utifrån namnet. Välj en annan om den inte stämmer.',
   dateIsSuggestion: 'Datumet är bara ett förslag. Datumet på förpackningen gäller först.',
   unopenedOnly: (days: number) => `${days} dagar gäller en oöppnad förpackning.`,
   chooseCategoryForDate: 'Välj en kategori så föreslår vi ett utgångsdatum.',

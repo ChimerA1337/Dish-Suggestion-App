@@ -183,6 +183,8 @@ export function AddPantryItemScreen({ navigation }: Props) {
         ))}
       </View>
 
+      {vm.categorySuggested && <Text style={styles.hint}>{t.categorySuggested}</Text>}
+
       {category && vm.expiresAt && vm.smartDefaultDays ? (
         <>
           <Text style={styles.label}>{t.expiryDate}</Text>

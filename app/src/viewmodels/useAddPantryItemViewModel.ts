@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { useServices } from '../di/ServicesContext';
 import type { TextKey } from '../i18n/messages';
 import { SMART_DEFAULT_DAYS } from '../models/pantry';
+import { pantryCategoryOf } from '../models/pantryCategory';
 import { PantryCategory } from '../models/types';
 import { daysFromNow, daysUntil, isoDate, parseDate } from '../utils';
 
@@ -9,7 +10,7 @@ export type SaveResult = { ok: true } | { ok: false; title: TextKey; message: Te
 
 export function useAddPantryItemViewModel() {
   const { pantry } = useServices();
-  const [name, setName] = useState('');
+  const [name, setNameState] = useState('');
   // The name the last scan filled in: it may be replaced, unlike what the user typed.
   const scannedName = useRef('');
   const [quantity, setQuantity] = useState('1');
@@ -19,23 +20,59 @@ export function useAddPantryItemViewModel() {
   const [expiresAt, setExpiresAt] = useState<string | null>(null);
   // Read off the package: a change of category must not replace it with a suggestion.
   const [ownDate, setOwnDate] = useState(false);
+  // A date moved by hand, with the buttons or the calendar, is never replaced by a suggestion.
+  const dateEdited = useRef(false);
+  // Where the category came from: only one that was suggested from the name may be replaced.
+  const [categoryFrom, setCategoryFrom] = useState<'name' | 'user' | null>(null);
+  const from = useRef<'name' | 'user' | null>(null);
+  const setFrom = (value: 'name' | 'user' | null) => {
+    from.current = value;
+    setCategoryFrom(value);
+  };
   const [saving, setSaving] = useState(false);
 
   /** Byter kategori och sätter smart förvalt utgångsdatum. */
+  /** A category and date that follow from the name, unless the user has chosen. */
+  const suggestFor = useCallback((nextName: string) => {
+    if (from.current === 'user') return;
+    const found = pantryCategoryOf(nextName.trim());
+    if (found) {
+      setCategory(found);
+      setFrom('name');
+      if (!dateEdited.current) setExpiresAt(daysFromNow(SMART_DEFAULT_DAYS[found]));
+    } else if (from.current === 'name') {
+      // The name changed to something unknown: what it suggested no longer applies.
+      setCategory(null);
+      setFrom(null);
+      if (!dateEdited.current) setExpiresAt(null);
+    }
+  }, []);
+
+  const setName = useCallback(
+    (next: string) => {
+      setNameState(next);
+      suggestFor(next);
+    },
+    [suggestFor],
+  );
+
   const changeCategory = useCallback(
     (c: PantryCategory) => {
+      setFrom('user');
       setCategory(c);
-      if (!ownDate) setExpiresAt(daysFromNow(SMART_DEFAULT_DAYS[c]));
+      if (!dateEdited.current) setExpiresAt(daysFromNow(SMART_DEFAULT_DAYS[c]));
     },
-    [ownDate],
+    [],
   );
 
   const pickDate = useCallback((date: Date) => {
+    dateEdited.current = true;
     setExpiresAt(isoDate(date));
     setOwnDate(true);
   }, []);
 
   const shiftDays = useCallback((d: number) => {
+    dateEdited.current = true;
     setExpiresAt((current) => {
       if (!current) return current;
       const base = parseDate(current);
@@ -52,14 +89,18 @@ export function useAddPantryItemViewModel() {
       const product = await pantry.findProductByBarcode(barcode);
       const previous = scannedName.current;
       scannedName.current = product?.name ?? '';
-      setName((current) => product?.name ?? (current === previous ? '' : current));
+      const nextName = product?.name ?? (name === previous ? '' : name);
+      setNameState(nextName);
       setUnknownBarcode(product ? null : barcode);
       // What was chosen for the previous item says nothing about this one.
       setCategory(null);
       setExpiresAt(null);
       setOwnDate(false);
+      dateEdited.current = false;
+      setFrom(null);
+      suggestFor(nextName);
     },
-    [pantry],
+    [pantry, name, suggestFor],
   );
 
   const save = useCallback(async (): Promise<SaveResult> => {
@@ -87,6 +128,8 @@ export function useAddPantryItemViewModel() {
     unit,
     setUnit,
     category,
+    /** True while the category is a suggestion from the name. */
+    categorySuggested: categoryFrom === 'name',
     changeCategory,
     expiresAt,
     shiftDays,

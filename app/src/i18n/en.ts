@@ -123,6 +123,7 @@ export const en: Messages = {
   changeDate: 'Choose a date',
   dateDone: 'Done',
   datePassed: 'This date has already passed.',
+  categorySuggested: 'The category is suggested from the name. Pick another if it is wrong.',
   dateIsSuggestion: 'The date is only a suggestion. The date on the package comes first.',
   unopenedOnly: (days) => `${days} days is for an unopened package.`,
   chooseCategoryForDate: 'Choose a category and we will suggest an expiry date.',
