@@ -155,6 +155,8 @@ export function createAuthService(auth: AuthApi, account: AccountApi, store: Tok
         throw error;
       }
       stillWanted();
+      // Someone else's login: what the phone holds is not theirs. Signing out is what clears it.
+      if (state.status === 'signedIn' && state.email?.toLowerCase() !== session.email.toLowerCase()) await forget();
       dropPending();
       generation++;
       refreshing = null;
@@ -177,8 +179,20 @@ export function createAuthService(auth: AuthApi, account: AccountApi, store: Tok
       // Signed out meanwhile: the new tokens must not bring the login back.
       if (started !== generation) throw new AuthError('sessionEnded');
       await keep(session);
-      await authorized((token) => account.delete(token));
-      await forget();
+      // Once the server has deleted the account that is the answer, also if the user signed
+      // out meanwhile: reporting "signed out" for a deleted account would be wrong.
+      const deletedAt = generation;
+      let deleted = false;
+      try {
+        await authorized(async (token) => {
+          await account.delete(token);
+          deleted = true;
+        });
+      } catch (error) {
+        if (!deleted) throw error;
+      }
+      // Not if someone else has signed in since: that login is not ours to end.
+      if (generation === deletedAt) await forget();
     },
   };
 }

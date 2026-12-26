@@ -304,3 +304,52 @@ describe('addresses and keys', () => {
     jest.restoreAllMocks();
   });
 });
+
+describe('another address, and a delete that was on its way', () => {
+  it('starts the next address from nothing, once it is verified', async () => {
+    const { auth } = await signedIn();
+    const signedOut: string[] = [];
+    auth.subscribe(() => signedOut.push(auth.state().status));
+    // A wrong code changes nothing.
+    expect(await code(auth.signIn('bo@example.se', '000000'))).toBe('wrongCode');
+    expect(signedOut).toEqual([]);
+    await auth.signIn('bo@example.se', CODE);
+    // Passes through signed out, which is what clears the phone.
+    expect(signedOut).toEqual(['signedOut', 'signedIn']);
+    expect(auth.state()).toEqual({ status: 'signedIn', email: 'bo@example.se' });
+  });
+
+  it('keeps the same address as it is, whatever its case', async () => {
+    const { auth } = await signedIn();
+    const seen: string[] = [];
+    auth.subscribe(() => seen.push(auth.state().status));
+    await auth.signIn(EMAIL.toUpperCase(), CODE);
+    expect(seen).not.toContain('signedOut');
+  });
+
+  it('finishes a delete although the user signs out meanwhile, and says so', async () => {
+    const { auth, server } = await signedIn();
+    let release!: () => void;
+    server.holding['DELETE /api/account'] = new Promise((resolve) => (release = resolve));
+    const deleting = code(auth.deleteAccount(CODE));
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    await auth.signOut();
+    release();
+    expect(await deleting).toBe('no error');
+    expect(server.accounts).not.toContain(EMAIL);
+    expect(auth.state()).toEqual({ status: 'signedOut' });
+  });
+
+  it('leaves a new login alone when an old delete finishes', async () => {
+    const { auth, server } = await signedIn();
+    let release!: () => void;
+    server.holding['DELETE /api/account'] = new Promise((resolve) => (release = resolve));
+    const deleting = code(auth.deleteAccount(CODE));
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    await auth.signOut();
+    await auth.signIn('bo@example.se', CODE);
+    release();
+    await deleting;
+    expect(auth.state()).toEqual({ status: 'signedIn', email: 'bo@example.se' });
+  });
+});

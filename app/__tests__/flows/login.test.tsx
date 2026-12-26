@@ -205,3 +205,19 @@ it('opens no share sheet for an export that was on its way at log out', async ()
   });
   expect(share).not.toHaveBeenCalled();
 });
+
+it.each([
+  ['sv', sv],
+  ['en', en],
+] as const)('tells a user who was signed out by the server that the phone was emptied (%s)', async (language, t) => {
+  const { server } = await renderApp(language);
+  await logIn(t);
+  await act(async () => {
+    server.deleteAccountElsewhere(EMAIL);
+  });
+  await fireEvent.press(await screen.findByText(t.tabs.Profil));
+  await fireEvent.press(await screen.findByText(t.downloadData));
+  expect(await screen.findByText(t.authAccountGone)).toBeTruthy();
+  expect(t.authAccountGone).toMatch(language === 'sv' ? /telefonen/ : /phone/);
+  expect(t.authSessionEnded).toMatch(language === 'sv' ? /telefonen/ : /phone/);
+});
