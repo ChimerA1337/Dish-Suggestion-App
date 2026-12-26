@@ -111,7 +111,8 @@ export interface Recipe {
   dietary: string[];
   ingredients: RecipeIngredient[];
   instructions: string[];
-  nutrition: {
+  /** Missing when it has not been worked out: never filled in with zeros or a guess. */
+  nutrition?: {
     kcalPerServing: number;
     proteinG: number;
     carbsG: number;

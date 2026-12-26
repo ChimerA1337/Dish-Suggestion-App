@@ -38,7 +38,7 @@ export function SuggestionCard({ suggestion, onShowRecipe, onAddToShoppingList }
 
         <View style={styles.metaRow}>
           <PriceTag amountSek={suggestion.costPerServingSek} label={t.perPortion} emphasize />
-          <Text style={styles.totalText}>{t.total(formatSek(suggestion.totalCostSek, language))}</Text>
+          <Text style={styles.totalText}>{t.total(t.approx(formatSek(suggestion.totalCostSek, language)))}</Text>
         </View>
 
         <View style={styles.metaRow}>

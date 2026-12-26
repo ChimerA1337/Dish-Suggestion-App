@@ -49,9 +49,11 @@ export const sv = {
   noFitTitle: 'Inga recept passar dina allergier och din kost',
   noFit: (restrictions: string) => `Vi har inget recept som passar: ${restrictions}. Du kan ändra det i Profil.`,
   noSuggestions: 'Inga förslag just nu. Kontrollera dina preferenser i Profil.',
+  /** Every recipe price is a rough guess. */
+  approx: (price: string) => `ca ${price}`,
   total: (price: string) => `Totalt ${price}`,
   perPortion: '/portion',
-  perPortionEstimate: '/portion (uppskattat)',
+  perPortionEstimate: '/portion',
   travel: (minutes: number, modes: TransportMode[]) => `${minutes} min ${transportPhrase(modes)}`,
   expiringSoon: (count: number) => `${items(count, 'vara går', 'varor går')} ut snart`,
   missingAtHome: 'Saknas hemma:',

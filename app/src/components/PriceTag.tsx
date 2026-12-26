@@ -11,11 +11,11 @@ interface Props {
 }
 
 export function PriceTag({ amountSek, label, emphasize = false }: Props) {
-  const { language } = useI18n();
+  const { t, language } = useI18n();
   const styles = useStyles();
   return (
     <View style={styles.container}>
-      <Text style={[styles.amount, emphasize && styles.emphasize]}>{formatSek(amountSek, language)}</Text>
+      <Text style={[styles.amount, emphasize && styles.emphasize]}>{t.approx(formatSek(amountSek, language))}</Text>
       {label ? <Text style={styles.label}>{label}</Text> : null}
     </View>
   );

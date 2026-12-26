@@ -63,7 +63,7 @@ export function RecipeListScreen({ navigation }: Props) {
               <View style={styles.info}>
                 <Text style={styles.title}>{localizeRecipe(recipe, language).title}</Text>
                 <Text style={styles.meta}>
-                  {t.recipeMeta(recipe.timeMinutes, t.difficulty[recipe.difficulty], formatSek(costPerServingSek, language))}
+                  {t.recipeMeta(recipe.timeMinutes, t.difficulty[recipe.difficulty], t.approx(formatSek(costPerServingSek, language)))}
                 </Text>
                 {violations.map((v) => (
                   <WarningTag key={v.restriction} text={violationText(t, v)} />

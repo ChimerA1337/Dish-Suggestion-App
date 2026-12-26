@@ -131,13 +131,17 @@ export function RecipeScreen({ route, navigation }: Props) {
         </View>
       ))}
 
-      <Text style={styles.sectionTitle}>{t.nutrition}</Text>
-      <View style={styles.nutritionRow}>
-        <Text style={styles.nutritionText}>{t.kcal(recipe.nutrition.kcalPerServing)}</Text>
-        <Text style={styles.nutritionText}>{t.protein(recipe.nutrition.proteinG)}</Text>
-        <Text style={styles.nutritionText}>{t.carbs(recipe.nutrition.carbsG)}</Text>
-        <Text style={styles.nutritionText}>{t.fat(recipe.nutrition.fatG)}</Text>
-      </View>
+      {recipe.nutrition && (
+        <>
+          <Text style={styles.sectionTitle}>{t.nutrition}</Text>
+          <View style={styles.nutritionRow}>
+            <Text style={styles.nutritionText}>{t.kcal(recipe.nutrition.kcalPerServing)}</Text>
+            <Text style={styles.nutritionText}>{t.protein(recipe.nutrition.proteinG)}</Text>
+            <Text style={styles.nutritionText}>{t.carbs(recipe.nutrition.carbsG)}</Text>
+            <Text style={styles.nutritionText}>{t.fat(recipe.nutrition.fatG)}</Text>
+          </View>
+        </>
+      )}
 
       <TouchableOpacity
         style={styles.addButton}

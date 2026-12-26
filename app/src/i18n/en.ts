@@ -70,9 +70,10 @@ export const en: Messages = {
   noFit: (restrictions) =>
     `We don't have a recipe that works with: ${restrictions}. You can change this in Profile.`,
   noSuggestions: 'No suggestions right now. Check your preferences in Profile.',
+  approx: (price) => `approx. ${price}`,
   total: (price) => `Total ${price}`,
   perPortion: '/portion',
-  perPortionEstimate: '/portion (estimate)',
+  perPortionEstimate: '/portion',
   travel: (minutes, modes) => `${minutes} min ${transportPhrase(modes)}`,
   expiringSoon: (count) => `${items(count, 'item expires', 'items expire')} soon`,
   missingAtHome: "You'll need:",
