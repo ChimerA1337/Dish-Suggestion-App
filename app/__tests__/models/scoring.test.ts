@@ -413,3 +413,27 @@ describe('recipe and pantry helpers', () => {
     expect(input.map((i) => i.name)).toEqual(['b', 'a', 'c']);
   });
 });
+
+describe('identical names always match', () => {
+  const stock = (name: string) => ({ ...DEMO_PANTRY[0], name });
+  it.each([
+    ['Mjölk 3%', 'Mjölk 3%'],
+    ['Ättiksprit 12%', 'Ättiksprit 12%'],
+    ['Yoghurt 10%', 'Yoghurt 10%'],
+    ['Grädde 40%', 'Grädde 40%'],
+    ['Mjölk 3%', 'Arla mjölk 3% 1 l'],
+    ['Grädde 40%', 'Grädde 40% 5 dl'],
+    ['Köttfärs 12%', 'ICA Ekologisk köttfärs 12% 500 g'],
+  ])('%s is covered by %s', (ingredient, pantry) => {
+    expect(ingredientMatchesPantry(ingredient, stock(pantry))).toBe(true);
+  });
+
+  it.each([
+    ['Grädde 40%', 'Grädde 15%'],
+    ['Grädde 15%', 'Grädde 40% 5 dl'],
+    ['Ättiksprit 24%', 'Ättiksprit 12%'],
+    ['Mjölk 3%', 'Mjölk 1.5%'],
+  ])('%s is not covered by %s', (ingredient, pantry) => {
+    expect(ingredientMatchesPantry(ingredient, stock(pantry))).toBe(false);
+  });
+});

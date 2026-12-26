@@ -70,9 +70,13 @@ const FRESH_IS_NEUTRAL = [
 ].map(normalize);
 // Sizes and fat percentages on a pack: "3", "500g", "1 l".
 const SIZE = /^(\d+(l|dl|ml|g|kg|st)?|l|dl|ml|g|kg|st|forp|nat)$/;
+const UNIT = /^(l|dl|ml|g|kg|st|forp)$/;
+
+/** "3" in "Mjölk 3%" (percent signs are gone by now) is a fat percentage, "1" in "1 l" is not. */
+const isPercentage = (word: string, next?: string) => /^\d+$/.test(word) && !(next && UNIT.test(next));
 
 /** The name without neutral words, as one of the names used for that food. */
-function foodName(name: string, fromPack: boolean): string {
+function foodName(name: string, fromPack: boolean, keepPercentages = false): string {
   const words = normalize(name).split(' ');
   const kept = words.filter(
     (word, i) =>
@@ -81,7 +85,7 @@ function foodName(name: string, fromPack: boolean): string {
       !(word === 'ko' && words[i - 1] === 'arla') &&
       !(word === 'farsk' && FRESH_IS_NEUTRAL.includes(words[i + 1])) &&
       // Recipe ingredients keep their numbers: "Ättiksprit 12%" is not 24%.
-      !(fromPack && SIZE.test(word)),
+      !(fromPack && SIZE.test(word) && !(keepPercentages && isPercentage(word, words[i + 1]))),
   );
   const bare = kept.join(' ');
   const singular = PLURALS.get(bare) ?? bare;
@@ -162,8 +166,14 @@ const STAND_INS = new Map(
 export function pantryCovers(pantryName: string): Set<string> {
   const name = foodName(pantryName, true);
   if (!name) return new Set();
-  const meant = ENGLISH.get(name);
-  const names = meant ? [name, foodName(meant, false)] : [name];
+  // The same name as on a recipe always matches, and so does the recipe's own "Mjölk 3%"
+  // with the pack size left out. Without the percentage "Grädde 15%" would be covered by
+  // "Grädde 40%", so it is only ever dropped, never added.
+  const forms = [name, foodName(pantryName, true, true), foodName(pantryName, false)];
+  const names = forms.flatMap((form) => {
+    const meant = ENGLISH.get(form);
+    return meant ? [form, foodName(meant, false)] : [form];
+  });
   const covered = new Set(names);
   for (const [ingredient, others] of STAND_INS) {
     if (names.some((n) => others.includes(n))) covered.add(ingredient);
