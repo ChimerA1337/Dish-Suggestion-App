@@ -72,16 +72,16 @@ it('never replaces a category the user chose', async () => {
   expect(screen.queryByText(sv.categorySuggested)).toBeNull();
 });
 
-it('never replaces a date the user moved', async () => {
+it('keeps a date moved with the buttons as an offset that follows the category', async () => {
   await openScreen();
   await typeName('Laxfilé');
   await fireEvent.press(screen.getByText(sv.plusWeek));
-  const moved = formatDate(daysFromNow(SMART_DEFAULT_DAYS.fisk + 7), 'sv');
-  expect(screen.getByText(moved)).toBeTruthy();
+  expect(screen.getByText(formatDate(daysFromNow(SMART_DEFAULT_DAYS.fisk + 7), 'sv'))).toBeTruthy();
   await typeName('Mjölk');
-  expect(screen.getByText(moved)).toBeTruthy();
+  expect(screen.getByText(formatDate(daysFromNow(SMART_DEFAULT_DAYS.mejeri + 7), 'sv'))).toBeTruthy();
+  expect(screen.getByText(sv.dateFollowedCategory)).toBeTruthy();
   await fireEvent.press(screen.getByText(sv.categories.kött));
-  expect(screen.getByText(moved)).toBeTruthy();
+  expect(screen.getByText(formatDate(daysFromNow(SMART_DEFAULT_DAYS.kött + 7), 'sv'))).toBeTruthy();
 });
 
 it('saves a suggested item with its category and date', async () => {
