@@ -127,6 +127,10 @@ What the app relies on (`tests/test_app_contract.py`):
 
 - **`allergies` and `dietary` are null until the user has answered them.** An empty list means "none".
   They are different in the database too. `onboarded: true` must come with both.
+  `onboarded: false` asks again: it clears both, so it cannot be sent together with them.
+- **Lists have limits** (422 beyond them): up to 30 `cuisines` and 50 `recipe_ids` of at most
+  64 characters each, 100 `dislikes`, 20 `allergies` or `dietary`. Suggestion `weights` take
+  the six names below, each 0 to 10; they are scaled to sum 1.
 - **PUT changes only the fields that are sent**, so two quick changes to an item do not undo each other.
 - **The app may choose the `id` of a pantry or shopping item** (a UUID). Sending it again answers 200
   with the saved item instead of 201, so a retry adds nothing. An id that somebody else has gives 409.

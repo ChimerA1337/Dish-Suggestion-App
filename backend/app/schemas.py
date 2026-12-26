@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Annotated, Any, ClassVar, Optional, Self
+from typing import Annotated, Any, ClassVar, Literal, Optional, Self, get_args
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -11,6 +11,8 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from .models import PantryCategory, PantrySource, TransportMode
 
 ShortText = Annotated[str, Field(min_length=1, max_length=255)]
+# A cuisine or a recipe id: a short name, never free text.
+Tag = Annotated[str, Field(min_length=1, max_length=64)]
 
 
 class RequestBody(BaseModel):
@@ -142,10 +144,10 @@ class PreferenceUpdate(UpdateBody):
     may_be_null = {"home_lat", "home_lon"}
 
     onboarded: Optional[bool] = None
-    allergies: Optional[list[str]] = None
-    dietary: Optional[list[str]] = None
-    dislikes: Optional[list[ShortText]] = None
-    cuisines: Optional[list[ShortText]] = None
+    allergies: Optional[list[str]] = Field(default=None, max_length=20)
+    dietary: Optional[list[str]] = Field(default=None, max_length=20)
+    dislikes: Optional[list[ShortText]] = Field(default=None, max_length=100)
+    cuisines: Optional[list[Tag]] = Field(default=None, max_length=30)
     household_size: Optional[int] = Field(default=None, ge=1, le=8)
     budget_per_meal_sek: Optional[float] = Field(default=None, ge=0)
     budget_per_week_sek: Optional[float] = Field(default=None, ge=0)
@@ -157,6 +159,9 @@ class PreferenceUpdate(UpdateBody):
     def _onboarding_has_the_allergy_answers(self) -> Self:
         if self.onboarded and (self.allergies is None or self.dietary is None):
             raise ValueError("onboarded needs allergies and dietary in the same request")
+        # False means "ask again": the answers are cleared, so they cannot come along.
+        if self.onboarded is False and {"allergies", "dietary"} & self.model_fields_set:
+            raise ValueError("onboarded false clears allergies and dietary; send them with true")
         return self
 
     @field_validator("allergies", "dietary")
@@ -207,12 +212,17 @@ DEFAULT_WEIGHTS: dict[str, float] = {
     "accessibility": 0.10,
     "availability": 0.05,
 }
+WeightName = Literal[
+    "pantry_coverage", "expiry_urgency", "budget_fit", "taste_match", "accessibility",
+    "availability",
+]  # fmt: skip
+assert set(get_args(WeightName)) == set(DEFAULT_WEIGHTS)
 
 
 class SuggestionRequest(RequestBody):
     max_travel_min: int = Field(default=20, ge=1, le=240)
     limit: int = Field(default=10, ge=1, le=50)
-    weights: Optional[dict[str, float]] = None
+    weights: Optional[dict[WeightName, Annotated[float, Field(ge=0, le=10)]]] = None
 
 
 class MissingIngredient(BaseModel):
@@ -257,7 +267,7 @@ class ShoppingListItemCreate(RequestBody):
     product_id: Optional[str] = None
     quantity: Optional[float] = Field(default=None, gt=0)
     unit: Optional[str] = Field(default=None, max_length=32)
-    recipe_ids: list[ShortText] = []
+    recipe_ids: list[Tag] = Field(default=[], max_length=50)
     checked: bool = False
     position: Optional[float] = None  # last, when not given
 
@@ -269,7 +279,7 @@ class ShoppingListItemUpdate(UpdateBody):
     product_id: Optional[str] = None
     quantity: Optional[float] = Field(default=None, gt=0)
     unit: Optional[str] = Field(default=None, max_length=32)
-    recipe_ids: Optional[list[ShortText]] = None
+    recipe_ids: Optional[list[Tag]] = Field(default=None, max_length=50)
     checked: Optional[bool] = None
     position: Optional[float] = None
 

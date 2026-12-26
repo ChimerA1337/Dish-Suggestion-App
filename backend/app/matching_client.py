@@ -15,7 +15,6 @@ from typing import Any
 import httpx
 
 from .config import get_settings
-from .schemas import DEFAULT_WEIGHTS
 
 # matching/ sits next to backend/ and the server starts from backend/, so the repo root
 # is not on sys.path. Appended last, so it cannot shadow anything. A missing matching/
@@ -25,7 +24,12 @@ if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)
 
 from matching.restrictions import is_known_restriction  # noqa: E402, F401 (used by schemas.py)
-from matching.scorer import UNKNOWN_PRICE_BUDGET_FIT, budget_fit, restriction_reason  # noqa: E402
+from matching.scorer import (  # noqa: E402
+    UNKNOWN_PRICE_BUDGET_FIT,
+    budget_fit,
+    normalize_weights,
+    restriction_reason,
+)
 
 
 class MatchingEngineError(Exception):
@@ -57,7 +61,7 @@ def _norm(name: str) -> str:
 
 def fallback_score(payload: dict[str, Any]) -> dict[str, Any]:
     """Compute the /score response shape inline with a simple weighted model."""
-    weights = {**DEFAULT_WEIGHTS, **(payload.get("weights") or {})}
+    weights = normalize_weights(payload.get("weights"))
     budget = float(payload.get("budget_per_meal_sek") or 0.0)
     taste_vector = payload.get("taste_vector") or {}
     cuisines: dict[str, float] = taste_vector.get("cuisines") or {}

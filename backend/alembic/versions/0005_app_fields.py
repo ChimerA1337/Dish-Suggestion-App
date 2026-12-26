@@ -6,6 +6,7 @@ Create Date: 2026-12-18 00:00:00
 
 Null allergies or dietary means "not asked", an empty list means "none". Until now an empty list
 could mean either. A row with any allergy or diet is taken as answered, all others as not asked.
+Each user's newest shopping list becomes the current one.
 """
 
 from typing import Sequence, Union
@@ -58,6 +59,12 @@ def upgrade() -> None:
     op.drop_column("preferences", "transport_mode")
 
     _add_filled("shopping_lists", sa.Column("is_current", sa.Boolean()), "false")
+    # The app shows only the current list, so each user's newest list stays in view.
+    op.execute(
+        "UPDATE shopping_lists SET is_current = true WHERE id IN ("
+        " SELECT DISTINCT ON (user_id) id FROM shopping_lists"
+        " ORDER BY user_id, created_at DESC, id DESC)"
+    )
     op.execute(
         "CREATE UNIQUE INDEX uq_shopping_lists_current ON shopping_lists (user_id) WHERE is_current"
     )

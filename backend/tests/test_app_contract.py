@@ -11,6 +11,7 @@ from sqlalchemy.orm import sessionmaker
 
 from app.db import SessionLocal
 from app.models import PantryItem, Preference, ShoppingList, ShoppingListItem, User
+from app.schemas import DEFAULT_WEIGHTS
 from app.services.account import delete_account
 
 PREFERENCES = "/api/preferences"
@@ -201,6 +202,41 @@ def test_the_database_refuses_onboarded_without_answers(kim):
         db.commit()
 
 
+def test_onboarded_false_asks_the_allergy_questions_again(kim):
+    done = {"onboarded": True, "allergies": ["Ägg"], "dietary": [], "dislikes": ["Lök"]}
+    kim("PUT", PREFERENCES, done)
+    again = kim("PUT", PREFERENCES, {"onboarded": False})
+    assert again.status_code == 200
+    # Not answered, not "none"; the other answers stay.
+    assert {k: again.json()[k] for k in done} == {
+        "onboarded": False, "allergies": None, "dietary": None, "dislikes": ["Lök"]
+    }  # fmt: skip
+    assert kim("GET", PREFERENCES).json() == again.json()
+    assert kim("POST", "/api/suggestions", {}).status_code == 409
+
+
+@pytest.mark.parametrize("answers", [{"allergies": []}, {"dietary": ["Veganskt"]}])
+def test_onboarded_false_cannot_keep_answers(kim, answers):
+    kim("PUT", PREFERENCES, {"onboarded": True, "allergies": ["Ägg"], "dietary": []})
+    before = kim("GET", PREFERENCES).json()
+    assert kim("PUT", PREFERENCES, {"onboarded": False, **answers}).status_code == 422
+    assert kim("GET", PREFERENCES).json() == before
+
+
+def _many(n: int, size: int = 5) -> list[str]:
+    return [f"{i:0{size}d}" for i in range(n)]
+
+
+@pytest.mark.parametrize(
+    ("change", "status"),
+    [({"cuisines": _many(30, 64)}, 200), ({"cuisines": _many(31)}, 422),
+     ({"cuisines": ["x" * 65]}, 422), ({"dislikes": _many(100, 255)}, 200),
+     ({"dislikes": _many(101)}, 422), ({"allergies": ["Ägg"] * 21}, 422)],
+)  # fmt: skip
+def test_preference_lists_have_a_length_limit(kim, change, status):
+    assert kim("PUT", PREFERENCES, change).status_code == status
+
+
 # --- suggestions ------------------------------------------------------------ #
 
 
@@ -239,6 +275,30 @@ def test_the_chosen_cuisines_and_the_fastest_way_to_travel_count(kim, monkeypatc
     assert seen["taste_vector"]["cuisines"] == {"svensk": 1.0, "mellanöstern": 1.0}
 
 
+@pytest.mark.parametrize(
+    ("weights", "status"),
+    [({"budget_fit": 0, "taste_match": 10}, 200), ({"budget_fit": -0.1}, 422),
+     ({"budget_fit": 10.01}, 422), ({"cheapness": 1}, 422)],
+)  # fmt: skip
+def test_weights_have_a_range_and_known_names(kim, weights, status):
+    kim("PUT", PREFERENCES, {"allergies": [], "dietary": []})
+    assert kim("POST", "/api/suggestions", {"weights": weights}).status_code == status
+
+
+def test_the_fallback_weighs_like_the_engine():
+    from app.matching_client import fallback_score
+    from matching.tests.price_cases import CASES, request
+
+    def scores(weights):
+        ranked = fallback_score({**request(CASES[0]), "weights": weights})["ranked"]
+        return [r["score"] for r in ranked]
+
+    tenfold = {k: 10 * v for k, v in DEFAULT_WEIGHTS.items()}
+    assert scores(tenfold) == pytest.approx(scores(DEFAULT_WEIGHTS))
+    assert scores(dict.fromkeys(DEFAULT_WEIGHTS, 0)) == pytest.approx(scores(None))
+    assert all(0 <= x <= 1 for x in scores({"budget_fit": 10}))
+
+
 # --- the shopping list ------------------------------------------------------ #
 
 
@@ -269,6 +329,18 @@ def test_the_current_list_can_be_deleted_and_comes_back_empty(kim, items):
     old = kim("GET", CURRENT).json()["id"]
     assert kim("DELETE", f"/api/shopping-lists/{old}").status_code == 204
     assert kim("GET", CURRENT).json()["items"] == []
+
+
+@pytest.mark.parametrize(
+    ("recipe_ids", "allowed"),
+    [(_many(50, 64), True), (_many(51), False), (["x" * 65], False), ([""], False)],
+)
+def test_recipe_ids_have_a_length_limit(kim, items, recipe_ids, allowed):
+    new = kim("POST", items, {"name": "mjölk", "recipe_ids": recipe_ids})
+    assert new.status_code == (201 if allowed else 422)
+    some = kim("POST", items, {"name": "ost"}).json()
+    change = kim("PUT", f"{items}/{some['id']}", {"recipe_ids": recipe_ids})
+    assert change.status_code == (200 if allowed else 422)
 
 
 def test_a_typed_item_has_no_amount(kim, items):

@@ -77,6 +77,8 @@ Response: `{"ranked": [{"recipe_id", "score", "breakdown", "missing",
      known price (no offer, or an offer without a price), `budget_fit` is `0`, its
      `price_sek` and both totals are `null`: unknown is never taken as free.
      `tests/price_cases.json` holds the cases, which the backend's fallback runs too.
+     Known and accepted for now: one cheap item without a price (salt, say) makes
+     `budget_fit` 0 for the whole recipe. Real store prices will cover the staples.
    - `taste_match` = cosine(recipe tags, user cuisine scores)
      − `0.5 * (# disliked ingredients present)`, clamped to 0..1.
    - `accessibility` = `clamp(1 - t_chosen / t_max, 0, 1)` where the chosen store

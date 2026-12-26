@@ -56,3 +56,10 @@ def test_pool_fits_a_small_hosted_database():
     options = pool_options(POSTGRES_URL)
     assert options["pool_size"] + options["max_overflow"] <= 7
     assert pool_options("sqlite:///x.db") == {}
+
+
+def test_existing_shopping_lists_stay_in_view(migration_sql):
+    """Only the current list is shown, so 0005 makes each user's newest list current."""
+    newest = migration_sql.index("SET is_current = true WHERE id IN ( SELECT DISTINCT ON (user_id)")
+    assert "ORDER BY user_id, created_at DESC, id DESC" in migration_sql[newest:]
+    assert newest < migration_sql.index("CREATE UNIQUE INDEX uq_shopping_lists_current")
